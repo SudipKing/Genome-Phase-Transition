@@ -1017,5 +1017,266 @@ function summarizeExperiment(result, {seed = 1} = {}) {
 }
 Object.assign(FGEA, {summarizeExperiment});
 
+// ═════════════════════════════════════════════════════════════ 8. genealogy files (.hxlg) in bounded memory
+// Format "hex-ca-lineage-genomes-v1", as written by organismlog.js toArrayBuffer (the source of truth):
+//   "HXLG" | u32 version (1) | u32 headerBytes | header JSON (UTF-8) | pad to 4 | sections
+// header.sections = [{name, type, length, offset}] for parent, founder, birth, death (Int32, one per
+// organism), deltaStart (Uint32, organisms+1), deltaCond (Uint16), deltaVal (Int8); offsets are from
+// the padded start of the data. Organism ids are in birth order; a genome is its parent's plus deltas.
+const HXLG_SECTIONS = {parent: 'Int32Array', founder: 'Int32Array', birth: 'Int32Array', death: 'Int32Array', deltaStart: 'Uint32Array', deltaCond: 'Uint16Array', deltaVal: 'Int8Array'};
+const HXLG_BYTES = {Int32Array: 4, Uint32Array: 4, Uint16Array: 2, Int8Array: 1};
+function isHxlg(u8) { return u8.length >= 4 && u8[0] === 72 && u8[1] === 88 && u8[2] === 76 && u8[3] === 71; }
+// First 12 bytes → {version, headerLength}.
+function hxlgPrefix(u8) {
+    if (!isHxlg(u8)) throw new Error('not a lineage + genomes file (it does not start with the HXLG marker)');
+    if (u8.length < 12) throw new Error('file is too short to be a lineage + genomes file');
+    const dv = new DataView(u8.buffer, u8.byteOffset, 12), version = dv.getUint32(4, true), headerLength = dv.getUint32(8, true);
+    if (version !== 1) throw new Error(`unsupported lineage + genomes file version ${version} (this page reads version 1)`);
+    return {version, headerLength, dataStart: (12 + headerLength + 3) & ~3};
+}
+// Header bytes → header; checks every section against the format and the file size.
+function hxlgHeader(headerBytes, fileSize, dataStart) {
+    let H;
+    try { H = JSON.parse(new TextDecoder().decode(headerBytes)); } catch (e) { throw new Error('the file header is damaged (its JSON does not parse: ' + e.message + ')'); }
+    if (H.format !== 'hex-ca-lineage-genomes-v1') throw new Error(`unknown genealogy format ${JSON.stringify(H.format)}`);
+    if (!(H.organisms >= 0) || !(H.ncond > 0) || !Array.isArray(H.sections)) throw new Error('the file header lacks organisms, ncond or sections');
+    const sec = {};
+    for (const s of H.sections) sec[s.name] = s;
+    for (const [name, type] of Object.entries(HXLG_SECTIONS)) {
+        const s = sec[name];
+        if (!s) throw new Error(`section ${name} is missing`);
+        if (s.type !== type) throw new Error(`section ${name} has type ${s.type}, expected ${type}`);
+        const want = name === 'deltaStart' ? H.organisms + 1 : name === 'deltaCond' || name === 'deltaVal' ? H.deltas : H.organisms;
+        if (want !== undefined && s.length !== want) throw new Error(`section ${name} has ${s.length} entries, expected ${want}`);
+        if (fileSize !== undefined && dataStart + s.offset + s.length * HXLG_BYTES[type] > fileSize) throw new Error(`the file is truncated: section ${name} ends past the end of the file (incomplete download?)`);
+    }
+    if (!H.n && !(H.params && H.params.n)) throw new Error('the file header does not give the number of colours (n)');
+    return {header: H, sections: sec};
+}
+
+// Streams organisms in id order and keeps a genome only while its organism is alive (a parent is
+// alive when its child is born), plus the organisms alive at export: memory is bounded by the
+// population, not by the length of the history. Computes the same inheritance counts, carriers
+// and sample-tick reconstruction as evolutionFromLog / analysis/prepare.js, and generations.
+// Chunk c: {start, count, parent, founder, birth, death, deltaStart (count+1 absolute entries),
+// deltaBase (= deltaStart[0]), deltaCond, deltaVal}.
+class GenealogyStream {
+    constructor({ncond, n, organisms, exportTick, windowTicks, sampleTicks = []}) {
+        Object.assign(this, {ncond, n, organisms, T: exportTick, W: windowTicks, ST: sampleTicks});
+        this.nWin = Math.floor(exportTick / windowTicks) + 1; this.nS = sampleTicks.length;
+        this.series = {}; for (const k of ['transmissions', 'unchanged', 'outputChanged', 'lost', 'gained']) this.series[k] = new Float64Array(this.nWin * ncond);
+        this.carriersAlive = new Float64Array(ncond); this.aliveByOut = new Float64Array(ncond * n);
+        this.live = new Int32Array(this.nS + 1); this.dOut = new Int32Array((this.nS + 1) * ncond * n);
+        this.cap = 0; this.genomes = new Int8Array(0); this.gen = new Int32Array(0); this.fdr = new Int32Array(0); this.free = [];
+        this.slotOf = new Map(); this.release = new Map(); this.relTick = -1;
+        this.done = 0; this.edges = 0; this.founders = 0; this.maxGeneration = 0; this.aliveIds = []; this.lastBirth = -Infinity; this.peakSlots = 0;
+    }
+    _alloc() {
+        if (this.free.length) return this.free.pop();
+        if (this.slotOf.size >= this.cap) {
+            const cap = Math.max(1024, this.cap * 2), g = new Int8Array(cap * this.ncond), ge = new Int32Array(cap), f = new Int32Array(cap);
+            g.set(this.genomes); ge.set(this.gen); f.set(this.fdr);
+            for (let s = cap - 1; s >= this.cap; s--) this.free.push(s);
+            this.genomes = g; this.gen = ge; this.fdr = f; this.cap = cap;
+        }
+        return this.free.pop();
+    }
+    _firstAbove(x) { const ST = this.ST; let lo = 0, hi = this.nS; while (lo < hi) { const m = (lo + hi) >> 1; if (ST[m] > x) hi = m; else lo = m + 1; } return lo; }
+    add(c) {
+        const {ncond, n, T, W, nWin, nS} = this, S = this.series;
+        if (c.start !== this.done) throw new Error(`chunk starts at organism ${c.start}, expected ${this.done}`);
+        for (let i = 0; i < c.count; i++) {
+            const id = c.start + i, b = c.birth[i], dth = c.death[i], p = c.parent[i];
+            if (b < this.lastBirth) throw new Error(`organism ${id} is born at tick ${b}, before organism ${id - 1} (tick ${this.lastBirth}): the file is not in birth order or is damaged`);
+            this.lastBirth = b;
+            // Free organisms that died before this birth: they can no longer be parents.
+            for (; this.relTick < b; this.relTick++) {
+                const list = this.release.get(this.relTick);
+                if (list) { for (const x of list) { this.free.push(this.slotOf.get(x)); this.slotOf.delete(x); } this.release.delete(this.relTick); }
+            }
+            const s = this._alloc(), o = s * ncond, G = this.genomes;
+            let ps = -1;
+            if (p < 0) { G.fill(-1, o, o + ncond); this.gen[s] = 0; this.founders++; }
+            else {
+                ps = this.slotOf.get(p);
+                if (ps === undefined) throw new Error(`organism ${id}'s parent ${p} is not alive at its birth (tick ${b}): the file is damaged`);
+                G.copyWithin(o, ps * ncond, ps * ncond + ncond); this.gen[s] = this.gen[ps] + 1; this.edges++;
+            }
+            this.fdr[s] = c.founder[i];
+            if (this.gen[s] > this.maxGeneration) this.maxGeneration = this.gen[s];
+            for (let d = c.deltaStart[i] - c.deltaBase, e = c.deltaStart[i + 1] - c.deltaBase; d < e; d++) {
+                const cc = c.deltaCond[d], v = c.deltaVal[d];
+                if (cc >= ncond || v < -1 || v >= n) throw new Error(`organism ${id} has an invalid rule change (condition ${cc}, output ${v}): the file is damaged`);
+                G[o + cc] = v;
+            }
+            if (ps >= 0) {
+                const po = ps * ncond, w0 = Math.min(nWin - 1, Math.floor(b / W)) * ncond;
+                for (let cc = 0; cc < ncond; cc++) {
+                    const pv = G[po + cc], v = G[o + cc], w = w0 + cc;
+                    if (pv !== -1) { S.transmissions[w]++; if (v === pv) S.unchanged[w]++; else if (v === -1) S.lost[w]++; else S.outputChanged[w]++; }
+                    else if (v !== -1) S.gained[w]++;
+                }
+            }
+            const alive = b < T && (dth < 0 || dth >= T);
+            if (alive) { this.aliveIds.push(id); for (let cc = 0; cc < ncond; cc++) { const v = G[o + cc]; if (v !== -1) { this.carriersAlive[cc]++; this.aliveByOut[cc * n + v]++; } } }
+            if (nS) {
+                const s0 = this._firstAbove(b), s1 = dth < 0 ? nS : this._firstAbove(dth);
+                if (s1 > s0) {
+                    this.live[s0]++; this.live[s1]--;
+                    const A = s0 * ncond * n, B = s1 * ncond * n;
+                    for (let cc = 0; cc < ncond; cc++) { const v = G[o + cc]; if (v !== -1) { this.dOut[A + cc * n + v]++; this.dOut[B + cc * n + v]--; } }
+                }
+            }
+            this.slotOf.set(id, s);
+            if (dth >= 0 && !alive) { let l = this.release.get(dth); if (!l) this.release.set(dth, l = []); l.push(id); }
+        }
+        this.done += c.count;
+        if (this.slotOf.size > this.peakSlots) this.peakSlots = this.slotOf.size;
+    }
+    genome(id) { const s = this.slotOf.get(id); if (s === undefined) throw new Error(`genome of organism ${id} is not held (not alive at export)`); return this.genomes.slice(s * this.ncond, (s + 1) * this.ncond); }
+    founder(id) { return this.fdr[this.slotOf.get(id)]; }
+    // Bytes held for genomes, generations and founders (the bounded part of the memory).
+    heldBytes() { return this.cap * (this.ncond + 8); }
+    finish() {
+        if (this.done !== this.organisms) throw new Error(`read ${this.done} of ${this.organisms} organisms`);
+        const {ncond, n, nWin, nS} = this, div = (a, b) => b > 0 ? a / b : null, rows = [];
+        for (let c = 0; c < ncond; c++) {
+            const t = {};
+            for (const k of Object.keys(this.series)) { let s = 0; for (let w = 0; w < nWin; w++) s += this.series[k][w * ncond + c]; t[k] = s; }
+            rows.push({c, ...t, unchangedRate: div(t.unchanged, t.transmissions), lossRate: div(t.lost, t.transmissions), gainRate: div(t.gained, this.edges - t.transmissions),
+                carriersAlive: this.carriersAlive[c], aliveCarriersByOutput: Array.from(this.aliveByOut.subarray(c * n, c * n + n))});
+        }
+        const live = [], carriers = new Int32Array(nS * ncond), run = new Int32Array(ncond * n);
+        for (let k = 0, l = 0; k < nS; k++) {
+            l += this.live[k]; live.push(l);
+            for (let j = 0; j < ncond * n; j++) run[j] += this.dOut[k * ncond * n + j];
+            for (let c = 0; c < ncond; c++) { let s = 0; for (let o = 0; o < n; o++) s += run[c * n + o]; carriers[k * ncond + c] = s; }
+        }
+        return {rows, series: Object.fromEntries(Object.entries(this.series).map(([k, v]) => [k, Array.from(v)])), nWin, windowTicks: this.W,
+            organisms: this.organisms, edges: this.edges, founders: this.founders, maxGeneration: this.maxGeneration, exportTick: this.T,
+            aliveIds: this.aliveIds, reconstruction: nS ? {ticks: this.ST.slice(), live, carriers} : null, peakSlots: this.peakSlots};
+    }
+}
+
+// Population series exported with a browser .hxlg, as samples (same as analysis/fgea.js).
+function samplesFromHxlgSeries(H) {
+    const ser = H.series; if (!ser) return null;
+    return ser.population.map((p, i) => ({tick: (i + 1) * ser.reportingPeriod, pop: p, colors: ser.colors.map(c => c[i]), meanGenome: ser.meanGenomeSize[i],
+        births: ser.births[i], ruleDeaths: ser.ruleDeaths[i], randomDeaths: null, velocity: ser.velocity[i]}));
+}
+const round6 = (v, d = 6) => v === null || v === undefined || !Number.isFinite(v) ? v : +v.toPrecision(d);
+function defaultAnalysisConfig(params) {
+    return {windowTicks: (params && params.reportingPeriod) || 1000, sample: 150, minExposure: 2, minShared: 3, minAge: 0, seed: 1,
+        cpGrid: FGEA.DEFAULT_CP_GRID, thresholdGrid: FGEA.DEFAULT_THRESHOLD_GRID, edges: null, halfWidth: null,
+        distanceMetrics: 'genetic: presence/output/fine Hamming; behaviour: share of jointly-observed conditions with different outputs'};
+}
+// bundle.evolution from inheritance counts computed without allele origins (prepared dataset or
+// streamed .hxlg). src: {rows, series, nWin, windowTicks, organisms, edges, maxGeneration, exportTick,
+// reconstruction, aliveIds, genome(id), founder(id)}.
+function evolutionWithoutOrigins(src, samples, cfg) {
+    const patterns = evolutionPatterns({rows: src.rows, series: src.series, nWin: src.nWin, windowTicks: src.windowTicks}, samples);
+    patterns.repeatedAcquisition = null; patterns.convergentAlleles = null;   // need allele origins
+    const r = mulberry32(cfg.seed), pick = src.aliveIds.slice();
+    for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
+    const sub = pick.slice(0, 400);
+    patterns.founderDivergence = founderDivergence(sub.map(id => src.genome(id)), sub.map(id => src.founder(id)), {seed: cfg.seed});
+    const rec = src.reconstruction;
+    return {
+        rows: src.rows.map(row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? round6(v) : v]))),
+        series: src.series, nWin: src.nWin, windowTicks: src.windowTicks,
+        organisms: src.organisms, edges: src.edges, aliveAtExport: src.aliveIds.length, exportTick: src.exportTick, maxGeneration: src.maxGeneration,
+        reconstruction: rec && rec.ticks.length ? {ticks: rec.ticks, live: rec.live, carriers: Array.from(rec.carriers)} : null,
+        patterns,
+    };
+}
+// bundle.phases from the population series (shared by analysis/fgea.js and the page).
+function phasesFromSeries(series, samples, activity, info, params, cfg) {
+    const robust = robustTransitions(series, cfg.cpGrid);
+    const thr = samples[0].colors ? thresholdSensitivity(samples, cfg.thresholdGrid) : null;
+    const defaultPhases = samples[0].colors ? thresholdPhases(samples) : null;
+    const span = series.tick[series.tick.length - 1], rp = params.reportingPeriod;
+    const scale = Math.max(1, Math.round(span / 20 / rp)) * rp;
+    const edges = cfg.edges || [-2 * scale, -scale, scale, 2 * scale], halfWidth = cfg.halfWidth || Math.max(rp, Math.round(scale / 2 / rp) * rp);
+    const transitions = robust.transitions.map(tr => {
+        const out = {...tr, windows: transitionWindows(tr.tick, {edges, halfWidth})};
+        out.leadLag = leadLag(series, tr.tick, {baseline: [edges[0], -halfWidth], halfWidth});
+        if (activity) {
+            const before = aggregateActivity(activity, {fromTick: tr.tick + edges[0], toTick: tr.tick - halfWidth});
+            const after = aggregateActivity(activity, {fromTick: tr.tick + halfWidth, toTick: tr.tick + edges[edges.length - 1]});
+            const cmp = compareWindows(before, after, info, {top: 12});
+            if (cmp) { delete cmp.rows; out.beforeAfter = cmp; } else out.beforeAfter = null;
+        }
+        return out;
+    });
+    return {changePoints: {...robust, transitions}, thresholds: thr, defaultThresholdPhases: defaultPhases, windowEdges: edges, halfWidth};
+}
+const PREPARED_NOTE = 'inheritance counts, carriers and reconstruction are exact; allele origins, persistence, allele age and convergence are not computed on this path';
+// A whole fgea-bundle-v1 for a lone .hxlg (what `fgea.js analyze file.hxlg --prepared` writes),
+// from its header and a finished GenealogyStream.
+function genealogyBundle(H, streamed, {name, sources = {}, software = {analysisVersion: FGEA.VERSION}, cfg} = {}) {
+    const params = H.params, n = H.n || params.n, useHistory = !!params.historyRules, conds = H.conditions, ncond = conds.length;
+    cfg = cfg || defaultAnalysisConfig(params);
+    const info = conditionInfo(conds, n, useHistory), prior = initialPrior(info, params), samples = samplesFromHxlgSeries(H);
+    const bundle = {
+        format: 'fgea-bundle-v1', name,
+        meta: {runId: name, seed: params.seed ?? null, params, ticks: H.exportedAtTick, stopReason: null, instrumented: false, sources,
+            analysisConfig: cfg, software, reportingPeriod: params.reportingPeriod, gridCells: params.gridCols * params.gridRows, notes: []},
+        n, ncond, useHistory, conditions: conds, ruleLabels: info.map(i => i.label), prior: Array.from(prior, v => round6(v)),
+        availability: {populationSeries: !!samples, activation: false, outcomes: false, mutationMechanisms: false, profiles: false, genealogy: true, snapshots: false,
+            presenceSeries: true, exposureSeries: false},
+    };
+    const notes = bundle.meta.notes;
+    notes.push('Not instrumented: exposure-by-carrier, activation, outcomes and mutation mechanisms are unavailable. Rerun with run.js --instrument.');
+    if (samples) notes.push('Population series taken from the .hxlg header (browser export); random deaths and genome-diversity series are not in it.');
+    if (samples) {
+        const series = fixTurnover(buildSeries(samples, null), samples, bundle.meta.gridCells);
+        bundle.series = Object.fromEntries(Object.entries(series).map(([k, v]) => [k, Array.from(v, x => round6(x, 6))]));
+    }
+    bundle.evolution = evolutionWithoutOrigins(streamed, samples, cfg);
+    notes.push('Genealogy streamed from the .hxlg: ' + PREPARED_NOTE + '.');
+    if (bundle.series) bundle.phases = phasesFromSeries(bundle.series, samples, null, info, params, cfg);
+    return bundle;
+}
+// Reads a .hxlg from a Blob/File (browser upload, or fs.openAsBlob in Node) a chunk at a time with
+// blob.slice — only one chunk's ranges are in memory — and returns its fgea-bundle-v1.
+// opts: {name, chunk (organisms, default 100000), onProgress(done, total, stream, ms) (may be async)}.
+async function readHxlgBlob(blob, opts = {}) {
+    const chunk = opts.chunk || 100000, now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()), t0 = now();
+    const read = async (off, len) => new Uint8Array(await blob.slice(off, off + len).arrayBuffer());
+    const pre = hxlgPrefix(await read(0, 12));
+    if (12 + pre.headerLength > blob.size) throw new Error('the file is truncated inside its header');
+    const {header: H, sections} = hxlgHeader(await read(12, pre.headerLength), blob.size, pre.dataStart);
+    const params = H.params || {}, L = H.organisms;
+    if (!H.conditions || !params.reportingPeriod) throw new Error('the header lacks the condition table or simulation parameters (export from an older version?)');
+    const cfg = defaultAnalysisConfig(params), samples = samplesFromHxlgSeries(H);
+    const sampleTicks = samples ? samples.map(s => s.tick).filter(t => t <= H.exportedAtTick) : [];
+    const types = {Int32Array, Uint32Array, Uint16Array, Int8Array};
+    const sec = async (name, start, count) => {
+        const s = sections[name], Ty = types[s.type], b = Ty.BYTES_PER_ELEMENT, u8 = await read(pre.dataStart + s.offset + start * b, count * b);
+        return new Ty(u8.buffer, u8.byteOffset, count);
+    };
+    const gs = new GenealogyStream({ncond: H.ncond, n: H.n || params.n, organisms: L, exportTick: H.exportedAtTick, windowTicks: cfg.windowTicks, sampleTicks});
+    for (let start = 0; start < L; start += chunk) {
+        const count = Math.min(chunk, L - start);
+        const c = {start, count, parent: await sec('parent', start, count), founder: await sec('founder', start, count),
+            birth: await sec('birth', start, count), death: await sec('death', start, count), deltaStart: await sec('deltaStart', start, count + 1)};
+        c.deltaBase = c.deltaStart[0];
+        const nd = c.deltaStart[count] - c.deltaBase;
+        if (nd < 0 || c.deltaBase + nd > H.deltas) throw new Error(`organisms ${start}–${start + count - 1} point outside the rule changes: the file is damaged`);
+        c.deltaCond = await sec('deltaCond', c.deltaBase, nd); c.deltaVal = await sec('deltaVal', c.deltaBase, nd);
+        gs.add(c);
+        if (opts.onProgress) await opts.onProgress(start + count, L, gs, now() - t0);
+    }
+    const streamed = gs.finish();
+    streamed.genome = id => gs.genome(id); streamed.founder = id => gs.founder(id);
+    const name = opts.name || 'lineage-genomes';
+    const bundle = genealogyBundle(H, streamed, {name: name.replace(/\.hxlg$/i, ''), cfg,
+        sources: {hxlg: {file: name, bytes: blob.size, lastModified: blob.lastModified ?? null, sha256: null}},
+        software: {analysisVersion: FGEA.VERSION, computedInPage: true, reader: `streamed (blob.slice, ${chunk} organisms per chunk)`}});
+    bundle.meta.readStats = {seconds: +((now() - t0) / 1000).toFixed(2), chunk, peakGenomesHeld: streamed.peakSlots, genomeBytesHeld: gs.heldBytes(), organisms: L, deltas: H.deltas};
+    return bundle;
+}
+Object.assign(FGEA, {readHxlgBlob, HXLG_SECTIONS, isHxlg, hxlgPrefix, hxlgHeader, GenealogyStream, samplesFromHxlgSeries, defaultAnalysisConfig, evolutionWithoutOrigins, phasesFromSeries, genealogyBundle, PREPARED_NOTE});
+
 if (typeof module !== 'undefined' && module.exports) module.exports = FGEA; else root.FGEA = FGEA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

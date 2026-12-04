@@ -135,6 +135,25 @@ Measured on Windows, Node 24, 8 logical CPUs, 7.4 GB RAM. Each job was run alone
 - **Results.** On the 5.67 M-organism file, all three prepared versions are byte-identical. They match the in-memory pass on every inheritance count, rate, window series, carrier count and the full tick reconstruction (35 sample ticks), and on 2 000 sampled genomes.
 - **Disk.** The prepared data takes 363 MB (genomes 63 B and generation 4 B per organism) next to the 189 MB source.
 
+### Browser uploads of `.hxlg` (no disk, no prepared dataset)
+
+The analyzer page cannot write a prepared dataset, and it does not need one.
+
+- **Why the live population is enough.** Organism ids are in birth order, and a parent is always alive when its child is born. This was checked on the exports: a parent always died at least one tick after its child's birth. So `FGEA.GenealogyStream` keeps a genome only while its organism can still have children, plus the organisms alive at export, and frees each one at its death tick.
+- **Memory.** It therefore depends on the living population, not on the length of the history.
+- **Reading.** `FGEA.readHxlgBlob` reads 100 000 organisms at a time with `Blob.slice`, which works on a `File` in the browser and on `fs.openAsBlob` in Node.
+- **Checks.** It validates the format against `organismlog.js`: marker, version, each section's type, length and bounds, rule codes and birth order.
+
+| export | organisms | genomes held at most | Node: time, retained heap | browser page: time, peak JS heap |
+|---|---|---|---|---|
+| tick 5 500 (27 MB) | 841 865 | 2 454 (1.1 MB) | 1.7 s, 34 MB* | 1.9 s, 36 MB |
+| tick 35 400 (189 MB) | 5 666 973 | 2 784 (1.1 MB) | 9.8 s, 79 MB* | – |
+| tick 113 750 (510 MB) | 15 540 413 | 6 014 (2.1 MB) | 25.2 s, 11 MB after GC (140 MB before) | 30.5 s, 52 MB |
+
+\* Before garbage collection. With forced collection, the retained memory on the largest file peaked at 11 MB.
+
+For all three files, the bundle equals `fgea.js analyze file.hxlg --prepared` on every field. Allele-origin statistics are left out on both paths.
+
 ## 6. Not yet moved to the prepared path
 
 These still use whole-file loading. Each is a candidate for a new stage when it is needed:
