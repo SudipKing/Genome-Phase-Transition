@@ -51,6 +51,9 @@ class HexCA {
         this.nextOrganismId = 0;
         // Permanent records preserve ancestry and genomes after an organism dies or its cell is reused.
         this.log = new OrganismLog(this.ncond);
+        // Optional read-only rule instrumentation (instrumentation.js). null = off.
+        // Its hooks never draw random numbers or write simulation state.
+        this.instr = null;
         this.nextColor  = new Int8Array(this.N).fill(-1);
         this.prevColor  = new Int8Array(this.N).fill(-1);
         this.birthTick  = new Int32Array(this.N);
@@ -342,6 +345,7 @@ class HexCA {
         const counter    = this.counter;
         const genomeSize = this.genomeSize;
         const encounterCount = this.encounterCount;
+        const instr = this.instr;
         let encounterCellTicks = 0;
 
         // Sync: work on nextColor snapshot; async: write directly to color
@@ -386,9 +390,10 @@ class HexCA {
 
             if (condIdx >= 0) { globalEncountered[condIdx] = 1; encounterCount[condIdx]++; }
             encounterCellTicks++;
+            if (instr !== null && condIdx >= 0) instr.encounter(i, condIdx, rule);
 
             if (rule === -1) {
-                this._recordOrganismDeath(i);
+                this._recordOrganismDeath(i, 0);
                 writeColor[i] = -1;
                 ruleDeathsThisTick++;
             } else {
@@ -404,6 +409,7 @@ class HexCA {
                     transitionsThisTick++;
                     for (let j = idx; j > 0; j--) mtf[mtfBase + j] = mtf[mtfBase + j - 1];
                     mtf[mtfBase] = rule;
+                    if (instr !== null) instr.transition(i, condIdx, idx);
 
                     const threshold = k * genomeSize[i];
                     if (threshold > 0) {
@@ -416,13 +422,15 @@ class HexCA {
                             _reprodBuf[rb + 2] = i;
                             _reprodBuf[rb + 3] = Math.min(newMult, 5);
                             this._reprodCount++;
+                            if (instr !== null) instr.queued(i, condIdx);
                         }
                     }
                 }
             }
 
             if (writeColor[i] !== -1 && Math.random() < pDeath) {
-                this._recordOrganismDeath(i);
+                if (instr !== null) instr.randomDeath(i);
+                this._recordOrganismDeath(i, 1);
                 writeColor[i] = -1;
                 randomDeathsThisTick++;
             }
@@ -471,13 +479,13 @@ class HexCA {
             const i     = _reprodBuf[rb + 2];
             const depth = _reprodBuf[rb + 3];
 
-            if (writeColor[i] === -1) continue;
+            if (writeColor[i] === -1) { if (instr !== null) instr.reproOutcome(i, 0); continue; }
 
             const emptyCount = this._findEmptyCells(col, row, depth, writeColor);
-            if (emptyCount === 0) continue;
+            if (emptyCount === 0) { if (instr !== null) instr.reproOutcome(i, 1); continue; }
 
             const targetKey = _bfsEmpty[randomInt(emptyCount)];
-            if (writeColor[targetKey] !== -1) continue;
+            if (writeColor[targetKey] !== -1) { if (instr !== null) instr.reproOutcome(i, 3); continue; }
 
             genomes.copyWithin(targetKey * ncond, i * ncond, (i + 1) * ncond);
             mtf.copyWithin(targetKey * n, i * n, i * n + n);
@@ -488,15 +496,19 @@ class HexCA {
             const iBase = i * ncond;
             let newSize = 0;
             for (let c = 0; c < ncond; c++) {
+                // mech (instrumentation only): 0 copied, 1 point, 2/3 atrophy local/global, 4 positive
+                let mech = 0;
                 if (Math.random() < mutRate) {
                     genomes[base + c] = Math.random() < 0.5 ? -1 : randomInt(n);
+                    mech = 1;
                 } else if (genomes[base + c] !== -1 && firedSelf[iBase + c] === 0 && firedParent[iBase + c] === 0) {
                     const rate = globalEncountered[c] ? PARAMETERS.localAtrophyRate : PARAMETERS.globalAtrophyRate;
-                    if (Math.random() < rate) genomes[base + c] = -1;
+                    if (Math.random() < rate) { genomes[base + c] = -1; mech = globalEncountered[c] ? 2 : 3; }
                 } else if (genomes[base + c] === -1 && globalEncountered[c]) {
-                    if (Math.random() < positiveRate) genomes[base + c] = randomInt(n);
+                    if (Math.random() < positiveRate) { genomes[base + c] = randomInt(n); mech = 4; }
                 }
                 if (genomes[base + c] !== -1) newSize++;
+                if (instr !== null) instr.inherit(c, genomes[iBase + c], genomes[base + c], mech);
             }
             genomeSize[targetKey] = newSize;
             writeColor[targetKey] = color[i];
@@ -510,6 +522,7 @@ class HexCA {
             counter[targetKey]    = 0;
             counter[i]            = 0;
             birthsThisTick++;
+            if (instr !== null) { instr.reproOutcome(i, 2); instr.born(targetKey, i); }
         }
 
         // ── Apply pass ────────────────────────────────────────────────────────
@@ -568,13 +581,16 @@ class HexCA {
             if (live > 0) { clusterSum += same / live; clusterCount++; }
         }
         stats.clusterCoeff = clusterCount > 0 ? clusterSum / clusterCount : 0;
+        if (instr !== null) instr.endTick(stats.liveCount);
 
         this.tick++;
         document.getElementById('tickCount').textContent = `Tick: ${this.tick}`;
     }
 
     // Record the first death only. The permanent history is independent of cell reuse.
-    _recordOrganismDeath(cellIndex) {
+    // cause (instrumentation only): 0 rule death, 1 random death.
+    _recordOrganismDeath(cellIndex, cause) {
+        if (this.instr !== null) this.instr.died(cellIndex, cause);
         this.log.recordDeath(this.organismId[cellIndex], this.tick);
     }
 

@@ -20,10 +20,57 @@ Options:
 - `--stableSamples N` requires both births and total deaths to remain below the threshold for this many consecutive samples (default 5).
 - `genome-snapshots.jsonl.gz` stores the exact genome population distribution at every reporting sample. Each genome is stored once per sample with its population count; it does not store one full genome per organism. Each line is its own gzip member, so the file stays append-only and a partial run is still readable (about 3 MB for a 50,000-tick run instead of about 30 MB). `--plainSnapshots` writes uncompressed `genome-snapshots.jsonl` instead; `readSnapshots(dir)` in `storage/local.js` reads either.
 - `--gridEvery T` also writes `grids.json`: the grid's cell colours every T ticks (at least one reporting period) plus the final grid. Each frame is one string with one character per cell (`.` empty, else `R`/`G`/`B`), indexed `col * rows + row` with odd columns shifted half a hex down, as the simulator draws it. Every 1,000 ticks costs about 6 KB per frame. Reading the grid doesn't touch the random number generator, so a seed still reproduces the same run.
-- `run.json` records the seed, parameters, stop reason and snapshot filename.
+- `run.json` records the seed, parameters, stop reason and snapshot filename. It also records `instrumented`, `activityFile`, `profileFile`, `profileEvery`, `checkpoints` (`[{tick, file}]`), `historyTicks` (null if uncapped) and `software` (analysis version and Node version).
 - `--params '{"mutationRate":0.02}'` overrides parameters.
+- `--instrument` attaches the read-only rule instrumentation (`instrumentation.js`) and writes `activity.jsonl.gz`: one line per reporting sample with per-condition counts of encounters, executions, colour changes, energy, reproduction triggers and their outcomes, deaths, completed-lifetime outcomes and mutation mechanisms. The simulation is unchanged: an instrumented run is bit-identical to a plain run with the same seed.
+- `--profileEvery K` (with `--instrument`; default 10, 0 = never) writes `profiles.jsonl.gz` every K samples: each living organism's id, founder, birth tick, offspring, censored flag and lifetime encounter counts per condition. Its genome is given as `genomeIndex`, the row of the same tick's genome snapshot, so genomes are not repeated.
+- `--checkpointEvery T` and/or `--checkpointAt t1,t2,…` save `checkpoints/tick-T.hxck`: the complete state (including the random number generator) needed to continue the run exactly, used by `experiment.js`. About 4.7 MB each on the default grid.
+- `samples.json` now also has `effFounders`, the effective number of founder lineages (inverse Simpson index of founder shares).
 
-The runner saves `samples.json` every 10 samples and writes genome snapshots incrementally, so partial runs retain their data.
+The runner saves `samples.json` every 10 samples and writes genome snapshots incrementally, so partial runs retain their data. A headless run keeps calling `stats.update()` every tick because the stats code draws random numbers (genome sampling in `rulespace.js`); skipping it would change the simulation.
+
+## Functional Genome Evolution Analyzer
+
+Snapshots show which rules organisms carry; the Functional Genome Evolution Analyzer (FGEA) measures which rules
+they actually execute, what follows, how rules are gained and lost, and whether phases differ in rule use. It
+analyses one run, compares independent runs, and runs rule ablation / add-back experiments from checkpoints. The
+full documentation, including how the simulation's update works, the measurement definitions and the
+interpretation rules, is in [FGEA.md](./FGEA.md).
+
+```
+node analysis/run.js --seed 1 --ticks 40000 --out analysis/runs/f/f1 --instrument --lineageGenomes --checkpointEvery 10000
+node analysis/fgea.js analyze analysis/runs/f/f1                 # writes fgea-bundle.json + CSVs in the run dir
+node analysis/fgea.js analyze path/to/export.hxlg                 # a browser export (genealogy only)
+node analysis/fgea.js compare a/fgea-bundle.json b/fgea-bundle.json --out cross.json
+node analysis/experiment.js --checkpoint analysis/runs/f/f1/checkpoints/tick-20000.hxck --rules 12,45 \
+     --reps 8 --ticks 20000 --arms control,ablation,addback --addBackAfter 2000 --exactControl \
+     --out analysis/experiments/exp1
+node analysis/test-fgea.js
+```
+
+Open `functional-analyzer.html` (repo root) and load a bundle, cross-run or experiment JSON. It has six tabs: Rule
+Activity, Rule Evolution, Functional Similarity, Phase Transitions, Cross-Run Convergence and Experiments. The
+analysis code is `fgea-core.js`; the page embeds a copy, so run `node analysis/build-analyzer.js` after editing it.
+`node analysis/measures-doc.js --write` regenerates the measurement tables in `FGEA.md` from the code.
+
+Old run directories without `--instrument` still analyse (population, phase and, with a `.hxlg`, inheritance
+analyses); activation, outcomes and functional similarity need an instrumented run.
+
+### Large runs: prepare first (bounded memory)
+
+```
+node analysis/prepare.js analysis/runs/f/f1                       # chunked, resumable; writes f1/prepared/
+node analysis/fgea.js analyze analysis/runs/f/f1 --prepared       # reads the prepared layers, not the raw history
+node analysis/test-prepare.js                                      # ~15 s, small run made on the fly
+```
+
+`prepare.js` processes the genealogy `--chunk` organisms at a time (default 200 000). It saves progress after every
+chunk, resumes where it stopped if interrupted, and reuses finished stages. Its memory depends on `--chunk`/`--cache`,
+not on the run's length: about 130–200 MB for a 5.7 M-organism file that needs 825 MB in memory. `fgea.js analyze`
+refuses to parse a genealogy larger than the memory target (`--memory`, default 768 MB) and prints these commands
+instead. Only one heavy job runs at a time unless `--allowConcurrent` is given. Experiments run one simulation at a
+time unless `--parallel K` is given. Design, measurements and how to write modules on prepared data:
+[DATA-ARCHITECTURE.md](DATA-ARCHITECTURE.md).
 
 ## Analyze
 
