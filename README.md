@@ -37,3 +37,11 @@ The genealogy explorer processes the selected file locally in the browser. It re
 3. Use the timeline (population by colour, a Muller plot of clades coloured by genome, the time to the most recent common ancestor, births and deaths) to line up phase changes with extinctions and sweeps. Click to inspect a clade's genome and the rule changes it carries, or to set the tick for the zoomable family tree and the lineage-vs-genome distance plot.
 
 A 45,000-tick run (about 5 million organisms) exports to about 160 MB and analyses in about 5 seconds. See [analysis/README.md](./analysis/README.md) for the file format and the batch analysis scripts.
+
+## Rule use and functional genome analysis
+Genome snapshots show which rules organisms carry, not which rules they use. Headless runs with `--instrument` (see [analysis/README.md](./analysis/README.md)) also record, per condition, how often it was met, how often carriers executed the rule, the energy and reproductions that followed, and how rules were gained and lost at birth. The instrumentation does not change the simulation.
+
+1. Run `node analysis/run.js --seed 1 --ticks 40000 --out analysis/runs/f/f1 --instrument --lineageGenomes --checkpointEvery 10000`, then `node analysis/fgea.js analyze analysis/runs/f/f1`. A `.hxlg` from **Export lineage + genomes** can be analysed the same way, with genealogy-based results only.
+2. Open [functional-analyzer.html](./functional-analyzer.html) in a browser and load the `fgea-bundle.json`. Its tabs cover rule activity, rule evolution, functional similarity, phase transitions, cross-run convergence and ablation experiments.
+
+[analysis/FGEA.md](./analysis/FGEA.md) documents the simulation's update order as implemented, every measurement, what each analysis can and cannot show, and the commands. Executing a rule is not evidence that it helps, and associations between rule use and reproduction are confounded by lifespan; causal claims need the ablation experiments and several independent runs.

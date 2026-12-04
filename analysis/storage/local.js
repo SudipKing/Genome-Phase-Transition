@@ -38,4 +38,20 @@ function readSnapshots(directory) {
     return text.split(String.fromCharCode(10)).filter(l => l.trim()).map(l => JSON.parse(l));
 }
 
-module.exports = {createRun, saveSnapshot, completeRun, readSnapshots};
+// Generic append-only JSON Lines (optionally one gzip member per line), as for snapshots.
+function resetFile(file) { fs.writeFileSync(file, ''); }
+function appendJsonl(file, obj, gzip = true) {
+    const line = JSON.stringify(obj) + String.fromCharCode(10);
+    fs.appendFileSync(file, gzip ? zlib.gzipSync(line, {level: 6}) : line);
+}
+// Reads file or file.gz (whichever exists); returns [] if neither does.
+function readJsonl(file) {
+    const gz = file.endsWith('.gz') ? file : file + '.gz', plain = file.endsWith('.gz') ? file.slice(0, -3) : file;
+    let text;
+    if (fs.existsSync(gz)) text = zlib.gunzipSync(fs.readFileSync(gz)).toString('utf8');
+    else if (fs.existsSync(plain)) text = fs.readFileSync(plain, 'utf8');
+    else return [];
+    return text.split(String.fromCharCode(10)).filter(l => l.trim()).map(l => JSON.parse(l));
+}
+
+module.exports = {createRun, saveSnapshot, completeRun, readSnapshots, resetFile, appendJsonl, readJsonl};

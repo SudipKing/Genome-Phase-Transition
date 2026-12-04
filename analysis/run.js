@@ -3,6 +3,7 @@
 // steps it without drawing, and writes per-sample metrics plus the genealogy export.
 //
 // usage: node analysis/run.js --seed 1 --ticks 200000 --out runs/s1 [--genealogy] [--lineageGenomes]
+//        [--instrument [--profileEvery K]] [--checkpointEvery T | --checkpointAt t1,t2]
 
 const fs = require('fs');
 const path = require('path');
@@ -25,42 +26,12 @@ const out = path.resolve(args.out || path.join(__dirname, 'runs', 's' + seed));
 const overrides = args.params ? JSON.parse(args.params) : {};
 fs.mkdirSync(out, {recursive: true});
 
-// ── Browser stubs ────────────────────────────────────────────────────────────
-const stubCtx = new Proxy({}, {get: () => () => ({width: 0})});
-const blobs = [];
-const sandbox = {
-    console, TextEncoder, TextDecoder,
-    document: {
-        getElementById: () => ({textContent: '', value: '', checked: false}),
-        createElement: () => ({getContext: () => stubCtx, click() {}, remove() {}, style: {}}),
-        body: {appendChild() {}},
-    },
-    // Keeps each export's parts as written: strings for JSON, ArrayBuffers for binary.
-    Blob: class { constructor(parts) { blobs.push(parts); } },
-    URL: {createObjectURL: () => '', revokeObjectURL() {}},
-    gameEngine: {ctx: stubCtx},
-};
-vm.createContext(sandbox);
-
-const files = ['params.js', 'util.js', 'graph.js', 'histogram.js', 'views.js', 'rulespace.js', 'stats.js', 'organismlog.js', 'hexca.js'];
-// Seeded RNG (mulberry32), defined in the same script as the sim so V8 can inline it.
-// State lives in a closure: global vars in a VM context go through a slow interceptor.
-let src = `Math.random = (function () { let s = ${seed >>> 0} ^ 0xA5A5A5A5;
-    return function () { s = (s + 0x6D2B79F5) | 0;
-        let t = Math.imul(s ^ (s >>> 15), 1 | s);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();\n`;
-src += files.map(f => fs.readFileSync(path.join(repo, f), 'utf8')).join('\n;\n');
-src += `
-;Object.assign(PARAMETERS, ${JSON.stringify(overrides)});
-globalThis.__hexca = new HexCA();
-globalThis.__stats = new Stats(globalThis.__hexca);
-globalThis.__PARAMETERS = PARAMETERS;`;
-// One function scope makes the sim's top-level names locals instead of slow VM globals.
-src = `(function () { const Math = globalThis.Math, document = globalThis.document, gameEngine = globalThis.gameEngine;\n${src}\n})();`;
-vm.runInContext(src, sandbox, {filename: 'sim.js'});
-
-const hexca = sandbox.__hexca, stats = sandbox.__stats, P = sandbox.__PARAMETERS;
+const {createSim} = require('./sim.js');
+const checkpoint = require('./checkpoint.js');
+const instrument = !!args.instrument;
+const sim = createSim({seed, params: overrides, repo, instrument});
+const blobs = sim.blobs;
+const hexca = sim.hexca, stats = sim.stats, P = sim.P;
 const {N, ncond, n} = hexca;
 const period = P.reportingPeriod;
 const SYM = '.' + 'RGBYCM'.slice(0, n);   // '.' = no rule, else output colour
@@ -102,6 +73,18 @@ function saveSamples() {
         symbols: SYM, frames: gridFrames}));
 }
 const dominantGenomes = {};   // genome string -> first tick seen as dominant
+// --instrument: per-sample rule activity (instrumentation.js) to activity.jsonl.gz, and every
+// --profileEvery K samples (default 10, 0 = never) each living organism's lifetime encounter
+// profile to profiles.jsonl.gz. Instrumentation is read-only: the run is the same simulation.
+const profileEvery = args.profileEvery !== undefined ? parseInt(args.profileEvery) : 10;
+const activityPath = path.join(out, 'activity.jsonl' + (args.plainSnapshots ? '' : '.gz'));
+const profilePath = path.join(out, 'profiles.jsonl' + (args.plainSnapshots ? '' : '.gz'));
+for (const f of [activityPath, profilePath]) if (fs.existsSync(f)) fs.unlinkSync(f);
+if (instrument) for (const f of [activityPath, profilePath]) runStorage.resetFile(f);
+// --checkpointEvery T / --checkpointAt t1,t2: full resumable state (checkpoint.js) for experiments.
+const ckptEvery = args.checkpointEvery ? parseInt(args.checkpointEvery) : 0;
+const ckptAt = new Set(String(args.checkpointAt || '').split(',').filter(Boolean).map(Number));
+const checkpoints = [];
 const t0 = Date.now();
 for (let t = 1; t <= ticks; t++) {
     if (!historyCapped && hexca.tick >= historyTicks) {
@@ -110,6 +93,12 @@ for (let t = 1; t <= ticks; t++) {
     }
     hexca.update();
     stats.update();
+    if ((ckptEvery && hexca.tick % ckptEvery === 0) || ckptAt.has(hexca.tick)) {
+        fs.mkdirSync(path.join(out, 'checkpoints'), {recursive: true});
+        const file = path.join('checkpoints', 'tick-' + hexca.tick + '.hxck');
+        checkpoint.save(sim, path.join(out, file), {sourceRun: path.basename(out), seed});
+        checkpoints.push({tick: hexca.tick, file: file.split(path.sep).join('/')});
+    }
     if (hexca.tick % period !== 0) continue;
 
     // Extra per-sample metrics the in-browser stats don't compute.
@@ -134,7 +123,21 @@ for (let t = 1; t <= ticks; t++) {
         tick: hexca.tick, population: alive, distinctGenomes: genomeSnapshot.length,
         genomes: genomeSnapshot
     });
+    if (instrument) {
+        const rec = sim.instr.flush();
+        rec.tick = hexca.tick;
+        runStorage.appendJsonl(activityPath, rec, !args.plainSnapshots);
+        if (profileEvery > 0 && samples.length % profileEvery === profileEvery - 1) {
+            // Genomes are referenced by their index in this tick's genome snapshot (not repeated).
+            const gIndex = new Map(gSorted.map(([key], idx) => [key, idx]));
+            const rows = sim.instr.profiles().map(([cell, pairs, off, cens]) => [hexca.organismId[cell], hexca.ancestorId[cell],
+                hexca.birthTick[cell], gIndex.get(genomeKey(cell)), off, cens, pairs]);
+            runStorage.appendJsonl(profilePath, {tick: hexca.tick, columns: ['organismId', 'founderId', 'birthTick', 'genomeIndex', 'offspring', 'censored', 'encounters'], rows}, !args.plainSnapshots);
+        }
+    }
     const fSorted = [...founderCounts.entries()].sort((a, b) => b[1] - a[1]);
+    let founderSimpson = 0;
+    for (const [, c] of founderCounts) founderSimpson += (c / alive) ** 2;
     let simpson = 0;
     for (const [, c] of genomeCounts) simpson += (c / alive) ** 2;
     const domStr = gSorted.length ? genomeString(gSorted[0][0]) : '';
@@ -187,6 +190,7 @@ for (let t = 1; t <= ticks; t++) {
         domGenomeSize: domStr ? domStr.replace(/\./g, '').length : 0,
         domGenome: domStr,
         foundersAlive: founderCounts.size,
+        effFounders: founderSimpson > 0 ? 1 / founderSimpson : 0,
         topFounder: fSorted.length ? fSorted[0][0] : -1,
         topFounderShare: fSorted.length ? fSorted[0][1] / alive : 0,
         top3Founders: fSorted.slice(0, 3).map(([f, c]) => [f, +(c / alive).toFixed(4)]),
@@ -220,7 +224,14 @@ saveSamples();
 runStorage.completeRun(storedRun, {
     format: 'hex-ca-run-v1', seed, ticks: hexca.tick, stopReason,
     quietThreshold, stableSamples, params: P, conditions: hexca.conditions,
-    snapshotFile: storedRun.snapshotFile, sampleCount: samples.length
+    snapshotFile: storedRun.snapshotFile, sampleCount: samples.length,
+    instrumented: instrument, activityFile: instrument ? path.basename(activityPath) : null,
+    profileFile: instrument && profileEvery > 0 ? path.basename(profilePath) : null, profileEvery: instrument ? profileEvery : null,
+    checkpoints, historyTicks: Number.isFinite(historyTicks) ? historyTicks : null,
+    software: (() => { const crypto = require('crypto'), h = crypto.createHash('sha256');
+        for (const f of require('./sim.js').SIM_FILES) h.update(fs.readFileSync(path.join(repo, f)));
+        let gitCommit = null; try { gitCommit = require('child_process').execSync('git rev-parse HEAD', {cwd: repo, stdio: ['ignore', 'pipe', 'ignore']}).toString().trim(); } catch (e) { /* not a git checkout */ }
+        return {analysisVersion: require('./fgea-core.js').VERSION, node: process.version, gitCommit, simulationSourceSha256: h.digest('hex')}; })(),
 });
 
 // Real genealogy export path (hexca.exportGenealogy), captured through the Blob stub.
