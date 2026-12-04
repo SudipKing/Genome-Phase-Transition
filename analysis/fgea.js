@@ -219,25 +219,14 @@ function analyze(target, a) {
         }
     } else if (run.dataset) {
         // Same counts from the prepared dataset (built chunk by chunk; identical to the in-memory pass).
-        const t0 = Date.now(), ds = run.dataset, inh = ds.inheritance(), rec = ds.reconstruction(), T = ds.dims.exportTick;
-        const evo = {rows: inh.rows, series: inh.series, nWin: inh.nWin, windowTicks: inh.windowTicks};
-        const patterns = FGEA.evolutionPatterns(evo, run.samples);
-        patterns.repeatedAcquisition = null; patterns.convergentAlleles = null;   // need allele origins (in-memory path)
-        const alive = []; for (const ids of ds.aliveAt(T)) for (const id of ids) alive.push(id);
-        const r = FGEA.mulberry32(cfg.seed), pick = alive.slice();
-        for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
-        const sub = pick.slice(0, 400), genomes = sub.map(id => ds.genome(id)), founders = sub.map(id => ds.value('founder', id));
-        patterns.founderDivergence = FGEA.founderDivergence(genomes, founders, {seed: cfg.seed});
-        const org = ds.manifest.layers.organisms;
-        bundle.evolution = {
-            rows: inh.rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? round(v) : v]))),
-            series: inh.series, nWin: inh.nWin, windowTicks: inh.windowTicks,
-            organisms: ds.dims.organisms, edges: org.edges, aliveAtExport: alive.length, exportTick: T, maxGeneration: org.maxGeneration,
-            reconstruction: rec.ticks.length ? {ticks: rec.ticks, live: rec.live, carriers: Array.from(rec.carriers)} : null,
-            patterns, seconds: (Date.now() - t0) / 1000, source: 'prepared', preparedDir: ds.dir,
-        };
+        const t0 = Date.now(), ds = run.dataset, inh = ds.inheritance(), org = ds.manifest.layers.organisms;
+        const aliveIds = []; for (const ids of ds.aliveAt(ds.dims.exportTick)) for (const id of ids) aliveIds.push(id);
+        bundle.evolution = FGEA.evolutionWithoutOrigins({rows: inh.rows, series: inh.series, nWin: inh.nWin, windowTicks: inh.windowTicks,
+            organisms: ds.dims.organisms, edges: org.edges, maxGeneration: org.maxGeneration, exportTick: ds.dims.exportTick, reconstruction: ds.reconstruction(),
+            aliveIds, genome: id => ds.genome(id), founder: id => ds.value('founder', id)}, run.samples, cfg);
+        Object.assign(bundle.evolution, {seconds: (Date.now() - t0) / 1000, source: 'prepared', preparedDir: ds.dir});
         if (bundle.ruleTable) for (const row of bundle.ruleTable) row.fidelityGenealogy = inh.rows[row.c].unchangedRate;
-        notes.push('Genealogy read from a prepared dataset: inheritance counts, carriers and reconstruction are exact; allele origins, persistence, allele age and convergence are not computed on this path (rerun with --inMemory where memory allows).');
+        notes.push('Genealogy read from a prepared dataset: ' + FGEA.PREPARED_NOTE + ' (rerun with --inMemory where memory allows).');
     }
 
     // ── functional similarity (profiles)
@@ -276,28 +265,7 @@ function analyze(target, a) {
     }
 
     // ── phases
-    if (bundle.series) {
-        const series = bundle.series;
-        const robust = FGEA.robustTransitions(series, cfg.cpGrid);
-        const thr = run.samples[0].colors ? FGEA.thresholdSensitivity(run.samples, cfg.thresholdGrid) : null;
-        const defaultPhases = run.samples[0].colors ? FGEA.thresholdPhases(run.samples) : null;
-        const span = series.tick[series.tick.length - 1];
-        const scale = Math.max(1, Math.round(span / 20 / run.params.reportingPeriod)) * run.params.reportingPeriod;
-        const edges = cfg.edges || [-2 * scale, -scale, scale, 2 * scale], halfWidth = cfg.halfWidth || Math.max(run.params.reportingPeriod, Math.round(scale / 2 / run.params.reportingPeriod) * run.params.reportingPeriod);
-        const transitions = robust.transitions.map(tr => {
-            const out = {...tr, windows: FGEA.transitionWindows(tr.tick, {edges, halfWidth})};
-            out.leadLag = FGEA.leadLag(series, tr.tick, {baseline: [edges[0], -halfWidth], halfWidth});
-            if (run.activity) {
-                const before = FGEA.aggregateActivity(run.activity, {fromTick: tr.tick + edges[0], toTick: tr.tick - halfWidth});
-                const after = FGEA.aggregateActivity(run.activity, {fromTick: tr.tick + halfWidth, toTick: tr.tick + edges[edges.length - 1]});
-                const cmp = FGEA.compareWindows(before, after, info, {top: 12});
-                if (cmp) { delete cmp.rows; out.beforeAfter = cmp; }
-                else out.beforeAfter = null;
-            }
-            return out;
-        });
-        bundle.phases = {changePoints: {...robust, transitions}, thresholds: thr, defaultThresholdPhases: defaultPhases, windowEdges: edges, halfWidth};
-    }
+    if (bundle.series) bundle.phases = FGEA.phasesFromSeries(bundle.series, run.samples, run.activity, info, run.params, cfg);
     return bundle;
 }
 
