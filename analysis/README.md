@@ -64,12 +64,11 @@ The page recognises each file from its first bytes, not its name:
 |---|---|---|
 | `fgea-bundle.json` (`fgea-bundle-v1`) | parsed as JSON | everything `fgea.js analyze` computed for the run |
 | cross-run JSON (`fgea-cross-run-v1`), `experiment.json` (`fgea-experiment-v1`) | parsed as JSON | cross-run and experiment tabs |
-| `.hxlg` lineage + genomes export (starts with `HXLG`) | binary, read 100 000 organisms at a time with `File.slice`; never decoded as text or JSON | genealogy: inheritance per rule and window, carriers alive, generations, founder divergence, the sample-tick reconstruction; for browser exports (which carry the population series) also the population series and phase transitions |
+| `.hxlg` lineage + genomes export (starts with `HXLG`) | binary, read 100 000 organisms at a time with `File.slice`; never decoded as text or JSON | genealogy: inheritance per rule and window, carriers alive, generations, founder divergence, the sample-tick reconstruction, allele origins, persistence, convergence and rule histories; for browser exports (which carry the population series) also the population series and phase transitions |
 
 - **Same result as the batch tool.** For an `.hxlg` the page builds the same bundle as `node analysis/fgea.js analyze file.hxlg --prepared`, using the same code: `FGEA.readHxlgBlob` and `FGEA.GenealogyStream` in `fgea-core.js`.
-- **Bounded memory.** The page keeps a genome only while its organism is alive, so memory depends on the population, not on the length of the run. A 510 MB export with 15.5 M organisms reads in about 30 s, with at most 6 014 genomes held at once and a peak JS heap of 52 MB.
+- **Bounded memory.** The page keeps a genome only while its organism is alive, so memory depends on the population, not on the length of the run. A 510 MB export with 15.5 M organisms, allele origins included, reads in about 2 minutes in Node. At most 6 014 genomes and about 130 000 open origins are held at once, with a peak heap plus buffers of 80 MB.
 - **Not computed from an `.hxlg` upload:**
-  - allele origins, persistence, allele age and convergence (use `fgea.js analyze --inMemory` where memory allows);
   - activation and functional similarity (need an instrumented run folder).
 - **Damaged files.** Truncated, damaged, wrong-version or misnamed files are refused with a message saying what is wrong.
 - **Gzip.** Compressed files (`.gz`) are not opened; unzip them first.
@@ -80,7 +79,8 @@ The page recognises each file from its first bytes, not its name:
 ```
 node analysis/prepare.js analysis/runs/f/f1                       # chunked, resumable; writes f1/prepared/
 node analysis/fgea.js analyze analysis/runs/f/f1 --prepared       # reads the prepared layers, not the raw history
-node analysis/test-prepare.js                                      # ~15 s, small run made on the fly
+node analysis/test-prepare.js                                      # ~30 s, small run made on the fly
+node analysis/test-origins.js                                      # rule origins on a hand-checked genealogy
 ```
 
 `prepare.js` processes the genealogy `--chunk` organisms at a time (default 200 000). It saves progress after every
@@ -88,7 +88,9 @@ chunk, resumes where it stopped if interrupted, and reuses finished stages. Its 
 not on the run's length: about 130–200 MB for a 5.7 M-organism file that needs 825 MB in memory. `fgea.js analyze`
 refuses to parse a genealogy larger than the memory target (`--memory`, default 768 MB) and prints these commands
 instead. Only one heavy job runs at a time unless `--allowConcurrent` is given. Experiments run one simulation at a
-time unless `--parallel K` is given. Design, measurements and how to write modules on prepared data:
+time unless `--parallel K` is given. The `origins` stage adds rule origins, persistence, emergence events and rule
+histories (definitions: [FGEA.md](FGEA.md), "Rule origins and persistence"); a dataset prepared before it existed
+gets only that stage when `prepare.js` is rerun. Design, measurements and how to write modules on prepared data:
 [DATA-ARCHITECTURE.md](DATA-ARCHITECTURE.md).
 
 ## Analyze

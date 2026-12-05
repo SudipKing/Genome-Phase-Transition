@@ -211,6 +211,14 @@ function analyze(target, a) {
             reconstruction: evo.reconstruction ? {ticks: evo.reconstruction.ticks, live: evo.reconstruction.live, carriers: Array.from(evo.reconstruction.carriers)} : null,
             patterns, seconds: (Date.now() - t0) / 1000,
         };
+        // Rule histories, emergence events, persistence distributions and carriers per output at the
+        // sample ticks: the same streaming pass the prepared dataset and the page use, fed from the log.
+        const gs = new FGEA.GenealogyStream({ncond, n, organisms: H.organisms, exportTick: H.exportedAtTick, windowTicks: cfg.windowTicks, sampleTicks});
+        gs.add({start: 0, count: H.organisms, parent: L.parent, founder: L.founder, birth: L.birth, death: L.death, deltaStart: L.deltaStart, deltaBase: 0, deltaCond: L.deltaCond, deltaVal: L.deltaVal});
+        const st = gs.finish();
+        bundle.evolution.origins = FGEA.roundOrigins(st.origins); bundle.evolution.minConvergentCarriers = st.minConvergentCarriers;
+        if (bundle.evolution.reconstruction) bundle.evolution.reconstruction.carrierOut = Array.from(st.reconstruction.carrierOut);
+        bundle.evolution.seconds = (Date.now() - t0) / 1000;
         if (bundle.ruleTable) for (const row of bundle.ruleTable) {
             const e = evo.rows[row.c];
             Object.assign(row, {origins: e.origins, mutationOrigins: e.mutationOrigins, originsAlive: e.originsAlive, persistenceMedian: e.persistenceMedian,
@@ -219,14 +227,26 @@ function analyze(target, a) {
         }
     } else if (run.dataset) {
         // Same counts from the prepared dataset (built chunk by chunk; identical to the in-memory pass).
-        const t0 = Date.now(), ds = run.dataset, inh = ds.inheritance(), org = ds.manifest.layers.organisms;
+        const t0 = Date.now(), ds = run.dataset, inh = ds.inheritance(), org = ds.manifest.layers.organisms, ori = ds.origins();
         const aliveIds = []; for (const ids of ds.aliveAt(ds.dims.exportTick)) for (const id of ids) aliveIds.push(id);
-        bundle.evolution = FGEA.evolutionWithoutOrigins({rows: inh.rows, series: inh.series, nWin: inh.nWin, windowTicks: inh.windowTicks,
+        // Allele-origin columns and rule histories come from the origins stage when the dataset has it
+        // (datasets prepared before that stage existed are used as they are, without them).
+        let rows = inh.rows, origins = null, minConvergentCarriers;
+        if (ori) {
+            const {rows: oRows, windowTicks: _w, nWin: _n, exportTick: _t, minConvergentCarriers: mc, ...summary} = ori;
+            rows = inh.rows.map((r, c) => ({...r, ...oRows[c]})); origins = summary; minConvergentCarriers = mc;
+        }
+        bundle.evolution = FGEA.evolutionFromStream({rows, series: inh.series, nWin: inh.nWin, windowTicks: inh.windowTicks,
             organisms: ds.dims.organisms, edges: org.edges, maxGeneration: org.maxGeneration, exportTick: ds.dims.exportTick, reconstruction: ds.reconstruction(),
-            aliveIds, genome: id => ds.genome(id), founder: id => ds.value('founder', id)}, run.samples, cfg);
+            aliveIds, genome: id => ds.genome(id), founder: id => ds.value('founder', id), origins, minConvergentCarriers}, run.samples, cfg);
         Object.assign(bundle.evolution, {seconds: (Date.now() - t0) / 1000, source: 'prepared', preparedDir: ds.dir});
-        if (bundle.ruleTable) for (const row of bundle.ruleTable) row.fidelityGenealogy = inh.rows[row.c].unchangedRate;
-        notes.push('Genealogy read from a prepared dataset: ' + FGEA.PREPARED_NOTE + ' (rerun with --inMemory where memory allows).');
+        if (bundle.ruleTable) for (const row of bundle.ruleTable) {
+            const e = rows[row.c];
+            row.fidelityGenealogy = e.unchangedRate;
+            if (ori) Object.assign(row, {origins: e.origins, mutationOrigins: e.mutationOrigins, originsAlive: e.originsAlive, persistenceMedian: e.persistenceMedian,
+                alleleAgeGenerations: e.alleleAgeGenerations, convergentAcrossFounders: e.convergentAcrossFounders});
+        }
+        notes.push('Genealogy read from a prepared dataset: ' + (ori ? FGEA.PREPARED_ORIGINS_NOTE : FGEA.PREPARED_NOTE + ' (rerun prepare.js to add the origins stage, or use --inMemory where memory allows)') + '.');
     }
 
     // ── functional similarity (profiles)

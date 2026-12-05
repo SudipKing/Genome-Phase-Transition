@@ -81,7 +81,9 @@ class Job {
     // spec: {version, params, inputs: [input names], deps: [stage names], total (records),
     //        chunk (records per chunk), init() → acc, resume(recordsDone, acc) (e.g. truncate output
     //        files), runChunk(start, count, acc) (mutates acc), finish(acc) → output summary (JSON),
-    //        check(output) → are the finished stage's files still intact? (optional)}
+    //        check(output) → are the finished stage's files still intact? (optional),
+    //        snapshot(acc) → what to save when acc is not itself typed arrays + meta (optional),
+    //        restore(saved) → acc from a saved snapshot (optional; pairs with snapshot)}
     run(name, spec) {
         const key = hash({name, version: spec.version || 1, params: spec.params || {}, inputs: (spec.inputs || []).map(k => this.inputs[k] && this.inputs[k].sha256),
             deps: (spec.deps || []).map(d => { if (!this.keys[d]) throw new Error(`stage ${name} depends on ${d}, which has not run`); return this.keys[d]; })});
@@ -96,6 +98,7 @@ class Job {
         let acc, done = 0;
         if (st && st.key === key && st.status === 'running' && st.accFile && fs.existsSync(path.join(this.dir, 'state', st.accFile))) {
             acc = loadAcc(path.join(this.dir, 'state', st.accFile)); done = st.recordsDone;
+            if (spec.restore) acc = spec.restore(acc);
             this.log(`  [${name}] resuming after ${done.toLocaleString()} of ${spec.total.toLocaleString()} records`);
         } else {
             if (st) this.log(`  [${name}] ${st.key !== key ? 'inputs or settings changed: recomputing' : 'restarting'}`);
@@ -106,7 +109,7 @@ class Job {
         if (mon) { mon.begin(name, spec.total); mon.done = done; }
         const save = recordsDone => {
             const accFile = `${name}.acc-${recordsDone}.bin`;
-            saveAcc(path.join(this.dir, 'state', accFile), acc);
+            saveAcc(path.join(this.dir, 'state', accFile), spec.snapshot ? spec.snapshot(acc) : acc);
             const prev = this.readState(name);
             atomicWrite(this.statePath(name), JSON.stringify({stage: name, key, status: 'running', recordsDone, total: spec.total, accFile, updated: new Date().toISOString()}));
             if (prev && prev.accFile && prev.accFile !== accFile) fs.rmSync(path.join(this.dir, 'state', prev.accFile), {force: true});

@@ -499,9 +499,13 @@ Generated from `FGEA.MEASURES` (fgea-1.0.0) by `node analysis/measures-doc.js`. 
 | Measure | What it is | How it is computed | Requires | Assumptions | Cannot establish |
 |---|---|---|---|---|---|
 | **Transmissions** (`transmissions`) | Parent→child births where the parent carried the rule. | From the instrumented mutation step, or from parent and child genomes in the .hxlg family tree. | activity.jsonl or .hxlg | — | — |
-| **Independent origins** (`origins`) | Separate events that created a rule allele (condition + output): founders that carried it and mutations that introduced it. | Family-tree pass: an allele's origin is the most recent ancestor whose own genome change set it. | .hxlg (complete genealogy) | Genealogy is complete for the analysed ticks (--historyTicks not capped). | Two mutation origins of the same allele are convergent acquisition, not shared descent. Alleles that two lineages both inherited from their random founder genomes are not counted as convergent. |
+| **Independent origins** (`origins`) | Separate events that created a rule allele (condition + output): founders that carried it and mutations that introduced it. | Family-tree pass: an allele's origin is the most recent ancestor whose own genome change set it. | .hxlg (complete genealogy) | Genealogy is complete for the analysed ticks (--historyTicks not capped). | Two mutation origins of the same allele are convergent acquisition, not shared descent. Convergence flags require each copy to have ≥ minConvergentCarriers living carriers (default 1% of the living population): under mutation pressure almost every allele is re-acquired somewhere in a single organism. Alleles that two lineages both inherited from their random founder genomes are not counted as convergent. |
 | **Allele persistence** (`persistence`) | How long an allele lineage lasted: from its origin's birth to the last death among organisms that inherited it unchanged. | Family-tree pass; alleles still carried at export are right-censored. | .hxlg | Complete genealogy. | Persistence is not selection: hitch-hiking and atrophy protection also preserve rules. |
 | **Allele age in carriers** (`alleleAge`) | For living carriers, generations since the allele they carry arose. | generation(carrier) − generation(origin). | .hxlg | — | — |
+| **Emergence events** (`emergence`) | Mutation origins of a rule (condition + output), classed at the child's birth: novel (no living organism carried that rule), independent (carried only by other founder lineages) or within lineage (already carried in the child's own founder lineage). | Streaming family-tree pass over organisms in birth order, keeping carrier counts of every rule per lineage among organisms alive at that birth. | .hxlg (complete genealogy) | Lineage = founder. Organisms alive at a birth = earlier in birth order and not dead before that tick (an organism dying at the birth tick still counts, as in the alive-at-tick definition: death ≥ t). | Identity is by state (same condition and output), not by descent: an independent emergence is a separate mutation that made the same rule, not a copy. Presence only: says nothing about execution, survival or reproduction. |
+| **Origin depth** (`originDepth`) | How many generations one origin was passed down unchanged: deepest carrier's generation − the origin organism's generation. | Family-tree pass; every carrier's parent carries the same origin one generation earlier, so the origin reached every generation in between. | .hxlg | — | Depth counts generations of descent, not ticks. |
+| **Rule history** (`ruleHistory`) | Per rule (condition + output): first and last tick and generation at which any organism carried it, the number of distinct generations observed, whether it is carried at export, carriers ever, times its living carrier count fell to zero (lost) and times it came back after that (reappearances). | Family-tree pass over all organisms (alive between birth and death). | .hxlg | Generations are counted from each organism's founder (founders = generation 0). | A reappearance is a new origin of the same rule after every carrier had died: a re-emergence, never a survival through the gap. |
+| **Rule age vs carrier age** (`ruleAge`) | Rule age = export tick − first tick any organism carried the rule (rules carried at export). Carrier age = mean over living carriers of export tick − carrier's birth. | Rule histories from the family-tree pass. | .hxlg | — | An old rule can be carried only by young organisms: rule age is not genome age. |
 | **Lineage distance** (`lineageDistance`) | Generations from each organism up to their most recent common ancestor (summed), and that ancestor's age. | Walk both parent chains in the .hxlg. | .hxlg of the same run | Complete genealogy. | Different founders = no common ancestor in the record (∞). |
 
 #### Statistical — a model-based detection (change points, trends, nulls)
@@ -588,6 +592,93 @@ Reading it:
 - Two origins of the same allele are convergent acquisition, not shared descent. Persistence and spread are not
   selection: hitch-hiking with a successful lineage preserves every rule it carries.
 - Statistics cover only ticks the genealogy covers (`--historyTicks` caps it; the bundle notes this).
+
+#### Rule origins and persistence
+
+`FGEA.GenealogyStream` computes the allele-origin columns above, plus the rule histories, emergence events and
+distributions below, in one pass over organisms in birth order. It holds only the organisms alive at the current
+birth and the origins they carry, never the history. The same code runs in three places, and the tests check that
+they give the same numbers as `evolutionFromLog`:
+- the page, when it reads a `.hxlg`;
+- the `origins` stage of `prepare.js`, which writes `aggregates/origins.json`;
+- `fgea.js analyze` in memory.
+The results are in `bundle.evolution.origins`. The page shows them in the Rule evolution tab under
+"Rule origins and persistence".
+
+The definitions reuse those of `evolutionFromLog`:
+
+- **Rule.** A rule is a condition together with an output. Two organisms carry the same rule when their genomes hold
+  the same output for that condition. This is identity by state.
+- **Origin.** An origin is the organism whose own genome change set the rule; a founder is the origin of every rule
+  it starts with. A child whose allele equals its parent's inherits the parent's origin, so organisms sharing an
+  origin are related by descent. In the `.hxlg` a delta is written exactly when the child's allele differs from its
+  parent's, so "new origin" and "delta" are the same event.
+- **Lineage.** A lineage is everyone descended from the same founder (`ancestorId`). Founder genomes are random and
+  independent, so different lineages are unrelated by descent.
+- **Alive at a birth.** An organism is alive at a birth if it comes earlier in birth order and is not dead before
+  that tick. An organism dying at the birth tick still counts, as in the alive-at-tick rule: `death ≥ t`. A parent
+  is always alive at its child's birth; this was checked on the exports.
+- **Emergence events** (`events`, per window × condition; per rule in `novelEmergences`, `independentEmergences`
+  and `withinLineageEmergences`). Each mutation origin is classed when the child is born:
+  - **novel:** no living organism carried the rule;
+  - **independent:** only other lineages carried it, so the same rule was made again in an unrelated lineage. This
+    is convergence, not inheritance;
+  - **within lineage:** the child's own lineage already carried it, for example through a back-mutation or a cousin
+    that has it.
+
+  Founder origins are not mutations and are not counted. Events are counts, not rates: more births give more
+  mutations.
+- **Rule history** (`rules[]`, one per condition and output that any organism ever carried):
+  - `firstTick` and `firstGeneration`: the earliest carrier;
+  - `lastTick`: the last death of a carrier, or the export tick if the rule is still carried;
+  - `lastGeneration` and `durationTicks = lastTick − firstTick`;
+  - `generationsObserved`: the number of distinct generation numbers with at least one carrier. Generations count
+    from each organism's own founder, so lineages are mixed;
+  - `presentAtEnd` and `carriersAtEnd`;
+  - `carriersEver`: all carriers, dead or alive;
+  - `founderOrigins` and `mutationOrigins`;
+  - `timesLost`: how many times the count of living carriers fell to zero;
+  - `reappearances`: new origins after such a loss. A reappearance is a re-emergence, never survival through the
+    gap;
+  - `aliveOrigins`, `aliveFounderLineages`, `lineages` and `mutationLineages` at export, with the same thresholds
+    as the convergence columns.
+- **Rule age vs carrier age.** For rules carried at export, `ruleAgeTicks` is the export tick minus `firstTick`,
+  and `meanCarrierAgeTicks` is the mean age (export tick − birth) of its living carriers. An old rule carried only
+  by young organisms has been passed down, or made again, many times. Rule age is not genome age.
+- **Persistence and depth distributions**, in log₂ bins (bin `j` holds values `2^j − 1 … 2^(j+1) − 2`), per
+  condition and summed:
+  - `persistenceLog2`: lifetimes of extinct origins, from the origin's birth to its last carrier's death. Origins
+    still carried at export are right-censored and left out, as for `persistenceMedian`;
+  - `depthLog2`: for every origin, how many generations it was passed down unchanged. Each carrier's parent carries
+    the same origin one generation earlier, so an origin reaches every generation between its origin organism and
+    its deepest carrier.
+- **Frequency across stages.** `reconstruction.carrierOut` gives the living carriers of each rule at each sample
+  tick. The page divides it by the living population and compares two ticks, for example the start and end of an
+  operational phase.
+
+These quantities stay separate on purpose:
+
+| question | quantity | from |
+|---|---|---|
+| Is the rule in genomes? | carriers, carrier share | genealogy (presence) |
+| Was it copied from the parent? | transmissions, fidelity, origins, depth | genealogy (inheritance) |
+| How long did it last? | persistence, rule history, losses, reappearances | genealogy (persistence) |
+| Did it arise more than once? | emergence events, convergence columns | genealogy (independent emergence) |
+| Was it used? | exposure, activation, outcomes | instrumentation only (Component A, `--instrument`) |
+
+Limitations:
+- None of these quantities say that a rule was executed, helped survival or caused reproduction. Execution comes
+  only from an instrumented run's activity records, which these statistics never read.
+- Persistence is partly mechanical (see above), and hitch-hiking keeps every rule of a successful lineage.
+- Identity is by state, per single rule. Recurring **combinations** of rules, or similar genome **structures** in
+  unrelated lineages, are not detected here. Genome-level similarity within vs between lineages is
+  `founderDivergence`, and similarity across runs is Component E.
+- In runs whose founders carry random full genomes, almost every rule is present at tick 0. Its `firstTick` and
+  rule age then reflect the founders, and new rules show up as mutation origins and reappearances rather than first
+  appearances.
+- Events are binned by the child's birth tick into the analysis windows. The last window ends at the export tick and
+  is usually shorter. Rates need the births per window, which the phase tab shows.
+- A capped genealogy (`--historyTicks`) makes all of this incomplete, as for the rest of Component B.
 
 ### 6.3 Component C — functional similarity
 
@@ -826,6 +917,9 @@ to re-embed it (`test-fgea.js` fails if the copy has drifted).
 
 ```
 node analysis/test-fgea.js
+node analysis/test-origins.js
+node analysis/test-prepare.js
+node analysis/test-hxlg-upload.js
 node analysis/test-lineage-export.js
 node analysis/test-genome-clusters.js
 node analysis/test-cluster-analysis.js
@@ -838,8 +932,10 @@ real run; prevalence; parent–child mutation detection; inheritance on a hand-b
 reconstruction; phase detection; colour relabeling against the simulation and cross-run comparison; checkpoints and
 ablation experiments (add-back after 0 ticks equals control, the exact arm reproduces the source run, the checkpoint
 is unchanged); reproducibility of analysis outputs; and that the page's embedded core matches `fgea-core.js` (skipped
-if the page is absent). The other three
-are the existing lineage-export and cluster tests. `measures-doc.js --write` regenerates section 5 of this file
+if the page is absent). `test-origins.js` checks rule origins, emergence events, rule histories, persistence and
+depth on a genealogy small enough to work out by hand, equality with `evolutionFromLog`, and independence from
+chunking and checkpoint restores. `test-prepare.js` and `test-hxlg-upload.js` check the prepared and browser paths
+(see DATA-ARCHITECTURE.md). The other three are the existing lineage-export and cluster tests. `measures-doc.js --write` regenerates section 5 of this file
 from `FGEA.MEASURES` (without `--write` it prints the tables).
 
 ---

@@ -9,6 +9,8 @@
 //   for (const ids of ds.aliveAt(T, {chunk})) ... — ids alive at tick T, in chunks
 //   ds.inheritance()                              — per-condition / per-window inheritance counts
 //   ds.reconstruction()                           — carriers per condition (and output) at sample ticks
+//   ds.origins()                                  — allele origins, rule histories, emergence events (null if
+//                                                   the dataset was prepared before the origins stage existed)
 //   ds.close()
 
 const fs = require('fs');
@@ -31,7 +33,7 @@ function openDataset(dir, opts = {}) {
     const gen = new RecordStore(path.join(dir, manifest.layers.organisms.file), 4, {cacheBytes: 4 << 20});
     const genomes = new GenomeStore(path.join(dir, manifest.layers.genomes.file), dims.ncond, dims.n, {cacheBytes: cfg.cacheMB << 20});
     if (genomes.records !== dims.organisms || gen.records !== dims.organisms) throw new Error('prepared dataset is incomplete: run prepare.js again (it resumes)');
-    let inh = null;
+    let inh = null, ori;
     const colCache = new Map(), colCacheMax = Math.max(8, Math.floor((cfg.cacheMB << 20) / 4 / ((1 << 15) * 4)));
     const ds = {
         dir, manifest, dims, cfg,
@@ -60,6 +62,11 @@ function openDataset(dir, opts = {}) {
             }
         },
         inheritance() { return inh || (inh = JSON.parse(fs.readFileSync(path.join(dir, manifest.layers.aggregates.inheritanceFile), 'utf8'))); },
+        origins() {
+            if (ori !== undefined) return ori;
+            const o = manifest.layers.origins;
+            return (ori = o && fs.existsSync(path.join(dir, o.file)) ? JSON.parse(fs.readFileSync(path.join(dir, o.file), 'utf8')) : null);
+        },
         reconstruction() {
             const r = ds.inheritance().reconstruction, read = f => { const b = fs.readFileSync(path.join(dir, f)); return new Int32Array(b.buffer, b.byteOffset, b.length / 4); };
             return {ticks: r.ticks, live: r.live, carriers: read(r.carriersFile), carrierOut: read(r.carrierOutFile)};
