@@ -48,13 +48,26 @@ node analysis/experiment.js --checkpoint analysis/runs/f/f1/checkpoints/tick-200
 node analysis/test-fgea.js
 ```
 
-Open `functional-analyzer.html` (repo root) and load a bundle, cross-run or experiment JSON. It has six tabs: Rule
-Activity, Rule Evolution, Functional Similarity, Phase Transitions, Cross-Run Convergence and Experiments. The
+Open `functional-analyzer.html` (repo root) and load a bundle, cross-run or experiment JSON. It has seven tabs: Rule
+Activity, Rule Evolution, Functional Similarity, Phase Transitions, Cross-Run Convergence, Experiments and
+Functional Activity. The
 analysis code is `fgea-core.js`; the page embeds a copy, so run `node analysis/build-analyzer.js` after editing it.
 `node analysis/measures-doc.js --write` regenerates the measurement tables in `FGEA.md` from the code.
 
 Old run directories without `--instrument` still analyse (population, phase and, with a `.hxlg`, inheritance
-analyses); activation, outcomes and functional similarity need an instrumented run.
+analyses); activation, outcomes and functional similarity need an instrumented run. Their exports cannot provide
+execution counts, but a stored run can be re-measured by a **verified replay**, which re-runs its seed with
+instrumentation and stops if any sample or genome snapshot differs from the stored run:
+
+```
+node analysis/replay.js analysis/runs/c6 --out analysis/runs/c6-replay --activityEvery 500
+node analysis/fgea.js analyze analysis/runs/c6-replay
+node analysis/test-activity.js
+```
+
+Which rules are actually executed, by whom and in which generations, functional diversity, lifespan-matched
+outcome associations and stage comparisons are described, with the audit, the c6 results and the limitations, in
+[FUNCTIONAL-ACTIVITY.md](./FUNCTIONAL-ACTIVITY.md).
 
 ### Files the analyzer page opens
 

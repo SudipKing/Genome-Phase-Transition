@@ -87,6 +87,11 @@ function loadRun(target, a) {
             run.profiles = storage.readJsonl(f); run.sources.profiles = {file: path.basename(f), sha256: sha(f)};
         }
         try { run.snapshots = storage.readSnapshots(target); { const f = path.join(target, run.meta.snapshotFile || 'genome-snapshots.jsonl.gz'); run.sources.snapshots = {file: path.basename(f), sha256: fs.existsSync(f) ? sha(f) : null}; } } catch (e) { run.snapshots = null; }
+        // A replay (analysis/replay.js) keeps only the genome lists its profile rows refer to.
+        if (!run.snapshots && run.meta.profileGenomeFile && fs.existsSync(path.join(target, run.meta.profileGenomeFile))) {
+            const f = path.join(target, run.meta.profileGenomeFile);
+            run.snapshots = storage.readJsonl(f); run.sources.snapshots = {file: path.basename(f), sha256: sha(f)};
+        }
         const hx = a.hxlg ? path.resolve(a.hxlg) : path.join(target, 'lineage-genomes.hxlg');
         if (fs.existsSync(hx)) { run.hxlgPath = hx; run.sources.hxlg = {file: path.relative(target, hx), sha256: sha(hx)}; }
     } else {
@@ -145,6 +150,7 @@ function analyze(target, a) {
         meta: {
             runId: run.name, seed: run.seed ?? run.header?.params?.seed ?? null, params: run.params, ticks: run.meta?.ticks ?? run.exportTick ?? null,
             stopReason: run.meta?.stopReason ?? null, instrumented: !!run.activity, sources: run.sources,
+            ...(run.meta?.replay ? {replay: {...run.meta.replay, of: path.basename(String(run.meta.replayOf || ""))}} : {}),
             analysisConfig: cfg, software: softwareRecord(),
             reportingPeriod: run.params.reportingPeriod, gridCells: run.params.gridCols * run.params.gridRows,
             notes: [],
@@ -175,6 +181,8 @@ function analyze(target, a) {
         for (const f of Object.keys(A[0].scalars)) col.scalars[f] = A.map(r => r.scalars[f]);
         for (const f of Object.keys(A[0].fields)) { const flat = new Array(S * ncond); A.forEach((r, s) => { for (let c = 0; c < ncond; c++) flat[s * ncond + c] = r.fields[f][c]; }); col.fields[f] = flat; }
         col.output = [].concat(...A.map(r => r.output)); col.carriers = [].concat(...A.map(r => r.carriers)); col.carrierOut = [].concat(...A.map(r => r.carrierOut));
+        // Instrumentation v2 extras (executions by generation, genome share used, lifespan strata), per window.
+        if (A[0].ext) col.ext = A.map(r => r.ext);
         bundle.activity = col;
         // Whole-run rule table (B-side persistence merged below).
         const agg = FGEA.aggregateActivity(A);
@@ -279,7 +287,8 @@ function analyze(target, a) {
             for (const o of organisms) for (let x = o.id; x >= 0 && !keep.has(x); x = lineageLog.parent[x]) keep.set(x, [lineageLog.parent[x], lineageLog.birth[x]]);
             ancestry = Object.fromEntries(keep);
         }
-        bundle.functional = {tick: pr.tick, timeline, redundancy: red, comparison: {...cmp, pairs: cmp.pairs.map(p => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'number' ? round(v, 5) : v])))},
+        const lineages = FGEA.lineageActiveSets(pr.rows, row => snap.genomes[row[3]] ? FGEA.decodeGenome(snap.genomes[row[3]][0]) : null, ncond);
+        bundle.functional = {tick: pr.tick, timeline, redundancy: red, lineages, comparison: {...cmp, pairs: cmp.pairs.map(p => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'number' ? round(v, 5) : v])))},
             organisms, ancestry, lineageAvailable: !!logOk};
         if (lineageLog && !logOk) notes.push('Profile organisms are not all in the genealogy (history capped?): lineage distances omitted.');
     }
@@ -314,7 +323,8 @@ function activityRecords(bundle) {
         const fields = {}; for (const f in A.fields) fields[f] = A.fields[f].slice(s * ncond, (s + 1) * ncond);
         const scalars = {}; for (const f in A.scalars) scalars[f] = A.scalars[f][s];
         recs.push({tick: A.ticks[s], tickStart: A.tickStart[s], tickEnd: A.ticks[s], liveEnd: A.liveEnd[s], fields, scalars,
-            output: A.output.slice(s * ncond * n, (s + 1) * ncond * n), carriers: A.carriers.slice(s * ncond, (s + 1) * ncond), carrierOut: A.carrierOut.slice(s * ncond * n, (s + 1) * ncond * n)});
+            output: A.output.slice(s * ncond * n, (s + 1) * ncond * n), carriers: A.carriers.slice(s * ncond, (s + 1) * ncond), carrierOut: A.carrierOut.slice(s * ncond * n, (s + 1) * ncond * n),
+            ext: A.ext ? A.ext[s] : undefined});
     }
     return recs;
 }
@@ -355,6 +365,10 @@ function writeCsvs(bundle, outFile) {
     if (bundle.series) { const keys = Object.keys(bundle.series); fs.writeFileSync(base + '.series.csv', FGEA.toCSV(bundle.series.tick.map((_, i) => Object.fromEntries(keys.map(k => [k, bundle.series[k][i]]))), keys)); }
     if (bundle.phases) fs.writeFileSync(base + '.transitions.csv', FGEA.toCSV(bundle.phases.changePoints.transitions.map(t => ({tick: t.tick, support: t.support, configurations: t.configurations, spreadFrom: t.spread[0], spreadTo: t.spread[1], metricsShifting: t.metricShifts.map(m => m.metric).join('|')}))));
     if (bundle.functional) fs.writeFileSync(base + '.pairs.csv', FGEA.toCSV(bundle.functional.comparison.pairs));
+    if (bundle.activity) {
+        const fa = FGEA.functionalActivity(activityRecords(bundle), {info: FGEA.conditionInfo(bundle.conditions, bundle.n, bundle.useHistory)});
+        if (fa) fs.writeFileSync(base + '.activity.csv', FGEA.toCSV(fa.rows));
+    }
 }
 
 if (require.main === module) {

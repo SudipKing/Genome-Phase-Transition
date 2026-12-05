@@ -508,7 +508,7 @@ class HexCA {
                     if (Math.random() < positiveRate) { genomes[base + c] = randomInt(n); mech = 4; }
                 }
                 if (genomes[base + c] !== -1) newSize++;
-                if (instr !== null) instr.inherit(c, genomes[iBase + c], genomes[base + c], mech);
+                if (instr !== null) instr.inherit(c, genomes[iBase + c], genomes[base + c], mech, i);
             }
             genomeSize[targetKey] = newSize;
             writeColor[targetKey] = color[i];

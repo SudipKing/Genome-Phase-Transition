@@ -265,6 +265,40 @@ FGEA.MEASURES = [
         'Per-replicate values, mean difference, seeded bootstrap 95% CI over replicates, and how many replicate pairs moved in the same direction.', 'experiment.json',
         'Replicates are paired by seed only: an intervention changes random-number consumption, so paired runs diverge immediately and are not matched trajectories.',
         'One run or one seed is not evidence. Removing a rule also lowers genome size, which lowers the reproduction threshold (k·genomeSize): effects mix rule loss and threshold change.'),
+    // ── functional activity (instrumentation v2; see FGEA.md "Functional rule activity")
+    M('executions', 'Executions', 'observed', 'Times the rule was applied: a living organism met the condition and its genome had an entry for it, so its next colour became the rule\'s output.',
+        'Counted in the compute pass of hexca.js at the moment the genome entry is applied (instrumentation.js encounter()).', 'activity.jsonl (run.js --instrument or analysis/replay.js)',
+        'None.', 'Not derivable from genome presence, genome snapshots or the .hxlg: those record which rules organisms carried, not which they used.'),
+    M('relFrequency', 'Relative execution frequency', 'derived', 'Share of all executions in the range that were executions of this rule.', 'executions / Σ executions.', 'activity.jsonl', 'None.', ''),
+    M('distinctBounds', 'Distinct organisms executing', 'observed', 'How many different organisms executed the rule. Exact inside one recording window; over several windows the exact number lies between the bounds shown.',
+        'Lower bound = max(largest single-window count, organisms whose first-ever execution of the rule fell in the range); upper bound = sum of the per-window counts (an organism executing in k windows is counted k times).',
+        'activity.jsonl (v2 for the first-execution count)', 'Per-organism flags reset at birth and at each window boundary.', 'The exact count over arbitrary ranges would need per-organism event logs, which are deliberately not kept.'),
+    M('opportunities', 'Opportunities (encounters)', 'observed', 'Encounters with the condition by any living organism. An encounter is the only way a rule can be selected: each organism meets exactly one condition per tick (a deterministic table lookup, no competing matches).',
+        'Counted for every living cell every tick, before the genome is consulted.', 'activity.jsonl', 'None.', 'Activation per opportunity is 1 for carriers by construction; it is not an informative rate here.'),
+    M('dormant', 'Carried but rarely executed', 'derived', 'Rules carried by at least the chosen share of the population on average, whose carriers executed them at most the chosen rate per carrier-tick (or never) in the range.',
+        'prevalence ≥ threshold and executions / carrier-ticks ≤ threshold.', 'activity.jsonl', 'Thresholds are settings, shown on the page.', 'Rarely executed is not useless: a rule met rarely may still matter when it is met.'),
+    M('genomeShareUsed', 'Share of the genome executed', 'observed', 'For organisms that died in the range: rules executed at least once during the life ÷ rules carried. Population value = Σ executed ÷ Σ carried; the histogram counts organisms by their own share (deciles).',
+        'At death, from the per-organism fired flags (hexca.js firedSelf) and the genome (instrumentation.js died()).', 'activity.jsonl (v2)', 'Completed lifetimes only; organisms alive at the end are not included.', 'Short-lived organisms meet few conditions, so their share is low regardless of the rules.'),
+    M('effectiveActiveRules', 'Effective number of active rules', 'derived', 'Functional diversity of the population: Hill number of order 1 (exp of Shannon entropy) of the distribution of executions over conditions.',
+        'hill1(executions per condition).', 'activity.jsonl', 'None.', 'Counts how evenly use is spread, not which outputs are produced (see functional diversity for condition × output).'),
+    M('meanExecGeneration', 'Mean generation of executors', 'observed', 'Average generation (founders = 0, child = parent + 1) of the organisms performing the executions.',
+        'Σ generation over executions ÷ executions; generation tracked per cell by the instrumentation from births.', 'activity.jsonl (v2)', 'Unknown (n/a) when instrumentation was attached mid-run.', ''),
+    M('executionsByGeneration', 'Executions by generation', 'observed', 'Executions grouped by the generation of the executing organism, in bins of genBin generations.',
+        'Per-window sparse counts (bin, condition) summed over the range.', 'activity.jsonl (v2)', 'A generation bin spans many ticks and windows; bins near the edges of the range are partial.', ''),
+    M('stratRepro', 'Reproduction difference, lifespan-matched', 'association', 'Difference in the share of completed lives that produced at least one offspring between organisms that executed the rule and organisms that carried it without executing it, compared within lifespan strata and pooled (Mantel–Haenszel).',
+        'Strata by lifespan (instrumentation lifeEdges, default 10, 30, 100, 300, 1000, 3000 ticks); MH weights n1·n0/(n1+n0); normal-approximation interval.',
+        'activity.jsonl (v2)', 'Lives treated as independent; the range is a set of recording windows (time is also held roughly fixed).',
+        'Not causal. Executing a rule requires meeting its condition, which depends on where and with whom the organism lived. Matching on lifespan removes the largest bias, not every bias.'),
+    M('stratOffspring', 'Offspring difference, lifespan-matched', 'association', 'Same comparison for the mean number of offspring per completed life.', 'Mantel–Haenszel-weighted difference of stratum means.', 'activity.jsonl (v2)', 'As above.', 'Not causal; no interval (offspring counts are not binomial).'),
+    M('fidelitySplit', 'Fidelity: parent executed vs not', 'observed', 'Share of transmissions in which the child kept the parent\'s output, split by whether the parent executed the rule in its own life.',
+        'At reproduction, from the parent\'s fired flag for that condition (instrumentation.js inherit()).', 'activity.jsonl (v2)', 'None.',
+        'A difference is partly mechanical: atrophy can only remove rules the parent never executed (hexca.js), so lower fidelity for unexecuted rules is built into the engine, not evidence of selection.'),
+    M('functionalSimilarity', 'Functional similarity', 'derived', 'Similarity of what two populations (ranges, stages) did: 1 − total-variation distance between their distributions of executions over (condition, output).',
+        '1 − ½ Σ |pA − pB|.', 'activity.jsonl', 'Same rule space and colour labels.', 'Colour relabelling across runs is handled in the cross-run tab, not here.'),
+    M('geneticSimilarity', 'Genetic similarity', 'derived', 'Similarity of what two populations carried: 1 − mean over conditions of the absolute difference in carrier frequency (prevalence).',
+        '1 − (1/ncond) Σ |prevalenceA − prevalenceB|.', 'activity.jsonl', 'Prevalence = carrier-ticks / live-ticks in the range.', 'Ignores which output is carried.'),
+    M('lineageActiveSets', 'Active rule sets of founder lineages', 'derived', 'For each founder lineage alive at a profile tick: rules executed by at least half of its living organisms (active set) and rules carried by at least half (present set); pairs compared by Jaccard index.',
+        'From per-organism lifetime encounter profiles (living organisms; every encounter of a living organism was an execution) and their genomes.', 'profiles.jsonl + genome lists', 'Lineages with at least 20 living organisms.', 'Late in a run often only one founder lineage survives; then there is nothing to compare.'),
 ];
 FGEA.measure = id => FGEA.MEASURES.find(m => m.id === id);
 
@@ -394,6 +428,215 @@ function activitySeries(records, c, key) {
 function functionalDiversity(record) { return hill1(record.output); }
 function realizedBehaviours(record) { let k = 0; for (const v of record.output) if (v > 0) k++; return k; }
 Object.assign(FGEA, {aggregateActivity, ruleActivityTable, priorityScores, activitySeries, functionalDiversity, realizedBehaviours});
+
+// ═════════════════════════════════════════════════════════════ 2b. functional activity
+// What rules DO, measured by the instrumented engine and never inferred from genome presence.
+// Definitions (hexca.js): an encounter is one living organism meeting one condition in one tick
+// (exactly one per organism per tick, from a deterministic table lookup, so no two rules ever
+// compete). If the organism carries a rule for it, the rule EXECUTES; otherwise the organism dies.
+// So an organism's opportunities to execute a rule are its encounters with that condition, and
+// for carriers activation per opportunity is 1 by construction. The informative rates are how
+// often carriers meet the condition (usage = executions / carrier-ticks) and what share of all
+// encounters met a carrier (coverage = executions / encounters).
+// Records need the fields added in instrumentation v2 (FA_REQUIRES and record.ext). Older
+// records give null for those parts.
+FGEA.FA_REQUIRES = ['newActivators', 'execGenSum', 'transFired', 'unchangedFired'];
+function faHasV2(records) { return !!(records && records.length && records[0].ext && FGEA.FA_REQUIRES.every(f => f in records[0].fields)); }
+function faSelect(records, fromTick = -Infinity, toTick = Infinity) { return records.filter(r => r.tickStart >= fromTick && r.tickEnd <= toTick); }
+function sumArrays(arrs) { if (!arrs.length) return null; const o = new Array(arrs[0].length).fill(0); for (const a of arrs) for (let i = 0; i < a.length; i++) o[i] += a[i]; return o; }
+// Lifespan-stratified outcome counts summed over records (dense: nLife × ncond × 6).
+function faStrat(sel, ncond) {
+    if (!sel.length || !sel[0].ext) return null;
+    const nLife = sel[0].ext.lifeEdges.length + 1, a = new Float64Array(nLife * ncond * 6);
+    for (const r of sel) { const s = r.ext.strat; for (let q = 0; q < s.length; q += 2) a[s[q]] += s[q + 1]; }
+    return {a, nLife, edges: sel[0].ext.lifeEdges};
+}
+// Executions by generation bin summed over records.
+function faByGeneration(sel, ncond) {
+    if (!sel.length || !sel[0].ext) return null;
+    const byBin = new Map();
+    for (const r of sel) for (const [b, pairs] of r.ext.gen) {
+        let row = byBin.get(b); if (!row) byBin.set(b, row = new Float64Array(ncond));
+        for (let q = 0; q < pairs.length; q += 2) row[pairs[q]] += pairs[q + 1];
+    }
+    const bins = [...byBin.keys()].sort((x, y) => x - y), total = new Map(bins.map(b => [b, sum(byBin.get(b))]));
+    return {genBin: sel[0].ext.genBin, bins, byBin, total};
+}
+// Mantel–Haenszel risk difference across strata (weights w = n1·n0/(n1+n0)); the interval uses
+// the variance of the weighted sum of per-stratum differences (normal approximation).
+function mhRiskDiff(strata) {
+    let num = 0, den = 0, v = 0, n1 = 0, n0 = 0, used = 0;
+    for (const s of strata) {
+        if (s.n1 <= 0 || s.n0 <= 0) continue;
+        const w = s.n1 * s.n0 / (s.n1 + s.n0), p1 = s.k1 / s.n1, p0 = s.k0 / s.n0;
+        num += w * (p1 - p0); den += w; v += w * w * (p1 * (1 - p1) / s.n1 + p0 * (1 - p0) / s.n0);
+        n1 += s.n1; n0 += s.n0; used++;
+    }
+    if (!den) return {diff: null, lo: null, hi: null, strata: 0, n1, n0};
+    const d = num / den, se = Math.sqrt(v) / den;
+    return {diff: d, lo: d - 1.96 * se, hi: d + 1.96 * se, strata: used, n1, n0};
+}
+// The same weights for a difference of means (offspring per completed life); no interval.
+function mhMeanDiff(strata) {
+    let num = 0, den = 0;
+    for (const s of strata) { if (s.n1 <= 0 || s.n0 <= 0) continue; const w = s.n1 * s.n0 / (s.n1 + s.n0); num += w * (s.m1 - s.m0); den += w; }
+    return den ? num / den : null;
+}
+
+// Everything the functional-activity views need for one tick range.
+function functionalActivity(records, {fromTick = -Infinity, toTick = Infinity, info, minPrevalence = 0.05, rareUsage = 0.001} = {}) {
+    const sel = faSelect(records || [], fromTick, toTick);
+    if (!sel.length) return null;
+    const agg = aggregateActivity(sel), F = agg.fields, S = agg.scalars, ncond = agg.ncond, v2 = faHasV2(sel);
+    const totalExec = sum(F.activation), live = S.liveTicks;
+    const maxDistinct = new Float64Array(ncond);
+    for (const r of sel) { const d = r.fields.distinctActivators; for (let c = 0; c < ncond; c++) if (d[c] > maxDistinct[c]) maxDistinct[c] = d[c]; }
+    const strat = v2 ? faStrat(sel, ncond) : null, gen = v2 ? faByGeneration(sel, ncond) : null;
+    const genKnown = v2 && S.execGenUnknown === 0;
+    const rows = [];
+    for (let c = 0; c < ncond; c++) {
+        const prevalence = div(F.carrierTicks[c], live), exec = F.activation[c];
+        const row = {c, rule: info ? info[c].label : String(c),
+            // executions: counted when the genome entry is applied, never derived from presence
+            executions: exec, relFrequency: div(exec, totalExec), executionsPerLive: div(exec, live),
+            // distinct organisms: exact within a window; over several windows only bounds are exact
+            distinctMaxWindow: maxDistinct[c], distinctSumWindows: F.distinctActivators[c],
+            distinctFirstInRange: v2 ? F.newActivators[c] : null,
+            distinctLower: v2 ? Math.max(maxDistinct[c], F.newActivators[c]) : maxDistinct[c], distinctUpper: F.distinctActivators[c],
+            // opportunities and activation
+            opportunities: F.exposure[c], fatalEncounters: F.fatal[c],
+            coverage: div(exec, F.exposure[c]), prevalence, carrierTicks: F.carrierTicks[c], usageRate: div(exec, F.carrierTicks[c]),
+            present: F.carrierTicks[c] > 0, active: exec > 0,
+            meanExecGeneration: genKnown ? div(F.execGenSum[c], exec) : null,
+            transitionShare: div(F.transition[c], exec), energyShare: div(F.energy[c], S.energy),
+        };
+        row.dormant = row.present && (prevalence ?? 0) >= minPrevalence && (exec === 0 || (row.usageRate ?? 0) <= rareUsage);
+        // outcomes of completed lifetimes, crude and lifespan-stratified (associations only)
+        const fD = F.firedDeaths[c], cnfD = F.carriedDeaths[c] - fD;
+        row.executedDeaths = fD; row.notExecutedDeaths = cnfD;
+        row.executedReproRate = div(F.firedReproduced[c], fD); row.notExecutedReproRate = div(F.carriedReproduced[c] - F.firedReproduced[c], cnfD);
+        row.executedOffspringMean = div(F.firedOffspring[c], fD); row.notExecutedOffspringMean = div(F.carriedOffspring[c] - F.firedOffspring[c], cnfD);
+        row.crudeRepro = propDiff(F.firedReproduced[c], fD, F.carriedReproduced[c] - F.firedReproduced[c], cnfD).diff;
+        row.stratRepro = row.stratReproLo = row.stratReproHi = row.stratOffspring = null; row.stratStrata = 0;
+        if (strat) {
+            const st = [], a = strat.a;
+            for (let b = 0; b < strat.nLife; b++) {
+                const q = (b * ncond + c) * 6;
+                st.push({n1: a[q], k1: a[q + 1], m1: a[q] ? a[q + 2] / a[q] : 0, n0: a[q + 3], k0: a[q + 4], m0: a[q + 3] ? a[q + 5] / a[q + 3] : 0});
+            }
+            const mh = mhRiskDiff(st);
+            row.stratRepro = mh.diff; row.stratReproLo = mh.lo; row.stratReproHi = mh.hi; row.stratStrata = mh.strata;
+            row.stratOffspring = mhMeanDiff(st);
+        }
+        // inheritance split by whether the parent executed the rule in its own life
+        row.fidelityExecuted = row.fidelityNotExecuted = null; row.transExecuted = row.transNotExecuted = null;
+        if (v2) {
+            const tf = F.transFired[c], tn = F.transmissions[c] - tf;
+            row.fidelityExecuted = div(F.unchangedFired[c], tf); row.fidelityNotExecuted = div(F.unchanged[c] - F.unchangedFired[c], tn);
+            row.transExecuted = tf; row.transNotExecuted = tn;
+        }
+        rows.push(row);
+    }
+    const diversity = {activeRules: rows.filter(r => r.active).length, presentRules: rows.filter(r => r.present).length,
+        presentInactive: rows.filter(r => r.present && !r.active).length,
+        effectiveActiveRules: hill1(Array.from(F.activation)), effectiveBehaviours: hill1(agg.output),
+        genomeShareUsed: v2 ? div(S.usedRulesDead, S.genomeSizeDead) : null, usedHist: v2 ? sumArrays(sel.map(r => r.ext.usedHist)) : null,
+        meanGenomeSizeDead: v2 ? div(S.genomeSizeDead, S.deaths - S.emptyGenomeDead) : null, completedLives: S.deaths};
+    let generation = null;
+    if (gen && gen.bins.length) {
+        const top = rows.filter(r => r.executions > 0).sort((x, y) => y.executions - x.executions).slice(0, 8).map(r => r.c);
+        generation = {genBin: gen.genBin, known: genKnown, topRules: top,
+            bins: gen.bins.map(b => { const row = gen.byBin.get(b), tot = gen.total.get(b);
+                return {bin: b, from: b * gen.genBin, to: (b + 1) * gen.genBin - 1, executions: tot,
+                    activeRules: Array.from(row).filter(v => v > 0).length, effectiveActiveRules: hill1(Array.from(row)),
+                    topShares: top.map(c => div(row[c], tot))}; })};
+    }
+    return {fromTick: agg.tickStart, toTick: agg.tickEnd, windows: sel.length, v2, rows, diversity, generation, scalars: S, totalExecutions: totalExec,
+        dormant: rows.filter(r => r.dormant).sort((x, y) => (y.prevalence ?? 0) - (x.prevalence ?? 0))};
+}
+
+// One summary per record (window) for time series.
+function functionalSeries(records) {
+    return (records || []).map(r => {
+        const F = r.fields, S = r.scalars, nc = F.activation.length, ex = sum(F.activation);
+        let active = 0, present = 0, presentInactive = 0;
+        for (let c = 0; c < nc; c++) { const p = F.carrierTicks[c] > 0, a = F.activation[c] > 0; if (p) present++; if (a) active++; if (p && !a) presentInactive++; }
+        return {tickStart: r.tickStart, tickEnd: r.tickEnd, executions: ex, executionsPerLive: div(ex, S.liveTicks),
+            activeRules: active, presentRules: present, presentInactive, effectiveActiveRules: hill1(F.activation), effectiveBehaviours: hill1(r.output),
+            genomeShareUsed: 'usedRulesDead' in S ? div(S.usedRulesDead, S.genomeSizeDead) : null,
+            meanExecGeneration: F.execGenSum && S.execGenUnknown === 0 ? div(sum(F.execGenSum), ex) : null,
+            liveMean: div(S.liveTicks, S.ticks), births: S.births, reproRate: div(S.reproducedDead, S.deaths)};
+    });
+}
+
+// Functional and genetic similarity of two aggregated ranges, on the same conditions:
+// functional = 1 − total-variation distance of executions over (condition, output);
+// genetic    = 1 − mean over conditions of |prevalence A − prevalence B| (carrier frequencies);
+// plus Jaccard indices of the active and of the present rule sets.
+function rangeSimilarity(aggA, aggB) {
+    const nc = aggA.ncond, pa = new Array(nc), pb = new Array(nc);
+    for (let c = 0; c < nc; c++) { pa[c] = div(aggA.fields.carrierTicks[c], aggA.scalars.liveTicks) || 0; pb[c] = div(aggB.fields.carrierTicks[c], aggB.scalars.liveTicks) || 0; }
+    const ta = sum(aggA.output) || 1, tb = sum(aggB.output) || 1;
+    let tv = 0; for (let q = 0; q < aggA.output.length; q++) tv += Math.abs(aggA.output[q] / ta - aggB.output[q] / tb);
+    let md = 0; for (let c = 0; c < nc; c++) md += Math.abs(pa[c] - pb[c]);
+    const jac = f => { let i = 0, u = 0; for (let c = 0; c < nc; c++) { const x = f(aggA, c), y = f(aggB, c); if (x || y) u++; if (x && y) i++; } return u ? i / u : null; };
+    return {functional: 1 - tv / 2, genetic: 1 - md / nc,
+        activeJaccard: jac((g, c) => g.fields.activation[c] > 0), presentJaccard: jac((g, c) => g.fields.carrierTicks[c] > 0)};
+}
+// stages = [{name, from, to}]: per-stage summaries, pairwise similarity, and for consecutive
+// stages the rules that became more or less active, stopped executing while still carried, or
+// started executing.
+function stageComparison(records, stages, info, {top = 12} = {}) {
+    const ok = stages.map(s => ({...s, agg: aggregateActivity(records, {fromTick: s.from, toTick: s.to})})).filter(s => s.agg);
+    const sim = ok.map(a => ok.map(b => rangeSimilarity(a.agg, b.agg)));
+    const summary = ok.map(s => { const fa = functionalActivity(records, {fromTick: s.from, toTick: s.to, info});
+        return {name: s.name, from: s.agg.tickStart, to: s.agg.tickEnd, diversity: fa.diversity, executions: fa.totalExecutions,
+            executionsPerLive: div(fa.totalExecutions, s.agg.scalars.liveTicks), live: div(s.agg.scalars.liveTicks, s.agg.scalars.ticks)}; });
+    const steps = [];
+    for (let i = 1; i < ok.length; i++) {
+        const A = ok[i - 1].agg, B = ok[i].agg, nc = A.ncond, tA = sum(A.fields.activation) || 1, tB = sum(B.fields.activation) || 1, rows = [];
+        for (let c = 0; c < nc; c++) {
+            const sa = A.fields.activation[c] / tA, sb = B.fields.activation[c] / tB;
+            rows.push({c, rule: info ? info[c].label : String(c), shareA: sa, shareB: sb, dShare: sb - sa,
+                prevalenceA: div(A.fields.carrierTicks[c], A.scalars.liveTicks), prevalenceB: div(B.fields.carrierTicks[c], B.scalars.liveTicks),
+                usageA: div(A.fields.activation[c], A.fields.carrierTicks[c]), usageB: div(B.fields.activation[c], B.fields.carrierTicks[c]),
+                disusedWhilePresent: A.fields.activation[c] > 0 && B.fields.activation[c] === 0 && B.fields.carrierTicks[c] > 0,
+                newlyActive: A.fields.activation[c] === 0 && B.fields.activation[c] > 0});
+        }
+        const by = d => rows.slice().sort((x, y) => d * (y.dShare - x.dShare)).slice(0, top);
+        steps.push({from: ok[i - 1].name, to: ok[i].name, moreActive: by(1), lessActive: by(-1),
+            disusedWhilePresent: rows.filter(r => r.disusedWhilePresent).sort((x, y) => (y.prevalenceB ?? 0) - (x.prevalenceB ?? 0)),
+            newlyActive: rows.filter(r => r.newlyActive),
+            dEffectiveActive: summary[i].diversity.effectiveActiveRules - summary[i - 1].diversity.effectiveActiveRules,
+            similarity: sim[i - 1][i]});
+    }
+    return {stages: summary, similarity: sim, steps,
+        finalVsEarlier: ok.length > 1 ? ok.slice(0, -1).map((s, i) => ({name: s.name, ...sim[ok.length - 1][i]})) : []};
+}
+// Active and present rule sets of founder lineages in one profile dump (living organisms; for a
+// living organism every encounter was an execution). genomeOf(row) → decoded genome or null.
+function lineageActiveSets(profileRows, genomeOf, ncond, {minOrganisms = 20, share = 0.5} = {}) {
+    const groups = new Map();
+    for (const row of profileRows) { const f = row[1]; if (!groups.has(f)) groups.set(f, []); groups.get(f).push(row); }
+    const lin = [];
+    for (const [founder, rows] of groups) {
+        if (rows.length < minOrganisms) continue;
+        const ex = new Float64Array(ncond), car = new Float64Array(ncond); let withGenome = 0;
+        for (const row of rows) {
+            const p = row[6]; for (let q = 0; q < p.length; q += 2) ex[p[q]]++;
+            const g = genomeOf(row); if (g) { withGenome++; for (let c = 0; c < ncond; c++) if (g[c] !== -1) car[c]++; }
+        }
+        const active = new Set(), present = new Set();
+        for (let c = 0; c < ncond; c++) { if (ex[c] / rows.length >= share) active.add(c); if (withGenome && car[c] / withGenome >= share) present.add(c); }
+        lin.push({founder, organisms: rows.length, active, present});
+    }
+    const jac = (a, b) => { let i = 0; for (const x of a) if (b.has(x)) i++; const u = a.size + b.size - i; return u ? i / u : null; };
+    const pairs = [];
+    for (let i = 0; i < lin.length; i++) for (let j = i + 1; j < lin.length; j++)
+        pairs.push({a: lin[i].founder, b: lin[j].founder, activeJaccard: jac(lin[i].active, lin[j].active), presentJaccard: jac(lin[i].present, lin[j].present)});
+    return {lineages: lin.map(l => ({founder: l.founder, organisms: l.organisms, activeRules: l.active.size, presentRules: l.present.size})), pairs, share, minOrganisms};
+}
+Object.assign(FGEA, {faHasV2, functionalActivity, functionalSeries, rangeSimilarity, stageComparison, lineageActiveSets, mhRiskDiff, mhMeanDiff});
 
 // ═════════════════════════════════════════════════════════════ 3. rule evolution (B)
 // log: parsed .hxlg (parent, founder, birth, death, deltaStart, deltaCond, deltaVal, header).
