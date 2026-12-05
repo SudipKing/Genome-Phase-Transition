@@ -14,7 +14,9 @@
 //   organisms/  — generation.i32 (generation of every organism id) + summary in the manifest
 //   genomes/    — genomes.bin: every organism's full genome, packed (see data/genome-store.js)
 //   aggregates/ — inheritance.json (per-condition and per-window transmission counts, carriers alive
-//                 at export) and reconstruction (carriers per condition and output at sample ticks)
+//                 at export) and reconstruction (carriers per condition and output at sample ticks);
+//                 origins.json (allele origins, persistence, rule histories, emergence events per
+//                 window: see FGEA.md "Rule origins and persistence")
 // Analysis code opens it with analysis/data/dataset.js and never re-reads the raw history.
 
 const fs = require('fs');
@@ -23,9 +25,10 @@ const {HxlgReader, RecordStore, TYPES} = require('./data/streams.js');
 const {GenomeCodec, GenomeStore} = require('./data/genome-store.js');
 const {Job, atomicWrite} = require('./data/job.js');
 const R = require('./data/resources.js');
+const FGEA = require('./fgea-core.js');
 
 const PREPARED_FORMAT = 'fgea-prepared-v1';
-const STAGE_VERSION = {organisms: 1, genomes: 1, aggregates: 1};
+const STAGE_VERSION = {organisms: 1, genomes: 1, aggregates: 1, origins: 1};
 const SERIES_KEYS = ['transmissions', 'unchanged', 'outputChanged', 'lost', 'gained'];
 
 function parseArgs(argv) {
@@ -198,6 +201,40 @@ function prepare(target, args = {}) {
         });
         if (store) store.close();
 
+        // ── origins: where each allele was set (mutation or founder), how far and how long it was
+        //    carried, rule histories and emergence events. A GenealogyStream holds only the organisms
+        //    alive at the current birth and the origins they carry; its state is the checkpoint.
+        //    Genomes come from genomes.bin (sequential reads); parents are always held by the stream.
+        const originsFile = path.join(inp.work, 'aggregates', 'origins.json');
+        let gstore = null;
+        const originsOut = job.run('origins', {
+            version: STAGE_VERSION.origins, deps: ['genomes'], inputs: ['hxlg', 'samples'], params: {windowTicks: W, exportTick: T, sampleTicks: ST}, total: L, chunk: cfg.chunk,
+            check: o => o && sizeIs(originsFile, o.bytes),
+            init: () => ({stream: new FGEA.GenealogyStream({ncond, n, organisms: L, exportTick: T, windowTicks: W, sampleTicks: ST, origins: true})}),
+            snapshot: acc => acc.stream.state(),
+            restore: saved => ({stream: FGEA.GenealogyStream.fromState(saved)}),
+            resume: () => { gstore = new GenomeStore(genomeFile, ncond, n, {cacheBytes: 0}); },
+            runChunk: (start, count, acc) => {
+                const c = {start, count, parent: read('parent', start, count), founder: read('founder', start, count), birth: read('birth', start, count), death: read('death', start, count)};
+                const buf = gstore.store.readRange(start, count, col.gin && col.gin.length >= count * B ? col.gin : (col.gin = Buffer.alloc(count * B)));
+                const tmp = col.g || (col.g = new Int8Array(ncond));
+                c.decodeGenome = (i, G, o) => { codec.decode(buf, i * B, tmp); G.set(tmp, o); };
+                acc.stream.add(c);
+            },
+            finish: acc => {
+                const r = acc.stream.finish();
+                const KEYS = ['origins', 'founderOrigins', 'mutationOrigins', 'originsExtinct', 'originsAlive', 'maxSpread', 'persistenceMedian', 'persistenceMean',
+                    'alleleAgeGenerations', 'alleleAgeTicks', 'aliveOriginsByOutput', 'aliveFoundersByOutput', 'aliveMutationOriginsByOutput', 'lineagesByOutput',
+                    'mutationLineagesByOutput', 'convergent', 'convergentAcrossFounders'];
+                const json = JSON.stringify({windowTicks: W, nWin, exportTick: T, minConvergentCarriers: r.minConvergentCarriers,
+                    rows: r.rows.map(row => Object.fromEntries([['c', row.c], ...KEYS.map(k => [k, row[k]])])), ...r.origins});
+                atomicWrite(originsFile, json);
+                return {file: 'aggregates/origins.json', bytes: Buffer.byteLength(json), rules: r.origins.rules.length,
+                    peakOrganismsHeld: r.peakSlots, peakOriginsHeld: r.peakOrigins, peakLineages: r.peakLineages};
+            },
+        });
+        if (gstore) gstore.close();
+
         const usage = mon.summary();
         const manifest = {
             format: PREPARED_FORMAT, created: new Date().toISOString(),
@@ -208,11 +245,12 @@ function prepare(target, args = {}) {
                 organisms: {...orgOut, columnsFromOriginal: ['parent', 'founder', 'birth', 'death']},
                 genomes: genomeOut,
                 aggregates: aggOut,
+                origins: originsOut,
             },
             stageKeys: job.keys,
             settings: {chunk: cfg.chunk, memoryMB: cfg.memoryMB, cacheMB: cfg.cacheMB, note: 'chunk size and memory settings do not change results'},
             // Time and peak memory of each stage when it was computed (a reused stage keeps its numbers).
-            measured: Object.fromEntries(['organisms', 'genomes', 'aggregates'].map(k => [k, (job.readState(k) || {}).measured || null])),
+            measured: Object.fromEntries(['organisms', 'genomes', 'aggregates', 'origins'].map(k => [k, (job.readState(k) || {}).measured || null])),
             lastRun: usage,
         };
         atomicWrite(path.join(inp.work, 'manifest.json'), JSON.stringify(manifest, null, 1));

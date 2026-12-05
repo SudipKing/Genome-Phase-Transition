@@ -27,7 +27,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fgea-prepare-'));
 const node = (args, env = {}) => spawnSync(process.execPath, args, {cwd: path.join(__dirname, '..'), env: {...process.env, ...env}, encoding: 'utf8'});
 const prep = (work, extra = [], env) => node([path.join(__dirname, 'prepare.js'), runDir, '--work', work, '--quiet', '--allowConcurrent', ...extra], env);
 const same = (a, b) => Buffer.compare(fs.readFileSync(a), fs.readFileSync(b)) === 0;
-const FILES = ['organisms/generation.i32', 'genomes/genomes.bin', 'aggregates/inheritance.json', 'aggregates/carriers.i32', 'aggregates/carrier-out.i32'];
+const FILES = ['organisms/generation.i32', 'genomes/genomes.bin', 'aggregates/inheritance.json', 'aggregates/carriers.i32', 'aggregates/carrier-out.i32', 'aggregates/origins.json'];
+const ORIGIN_KEYS = ['origins', 'founderOrigins', 'mutationOrigins', 'originsExtinct', 'originsAlive', 'maxSpread', 'persistenceMedian', 'persistenceMean', 'alleleAgeGenerations', 'alleleAgeTicks',
+    'aliveOriginsByOutput', 'aliveFoundersByOutput', 'aliveMutationOriginsByOutput', 'lineagesByOutput', 'mutationLineagesByOutput', 'convergent', 'convergentAcrossFounders'];
 
 // ── a small run with genealogy, genomes and instrumentation
 const runDir = path.join(tmp, 'run');
@@ -97,8 +99,16 @@ function rest() {
     const aliveIds = []; for (const ids of ds.aliveAt(H.exportedAtTick, {chunk: 1234})) aliveIds.push(...ids);
     assert.deepStrictEqual(aliveIds, FGEA.aliveAt(log, H.exportedAtTick));
     for (const id of [0, 5, H.organisms - 1]) { assert.strictEqual(ds.value('founder', id), log.founder[id]); assert.strictEqual(ds.value('birth', id), log.birth[id]); }
+    // allele-origin columns of the origins stage = evolutionFromLog (persistence and age are means/medians: equal to 1e-9)
+    const ori = ds.origins();
+    for (let c = 0; c < H.ncond; c++) for (const k of ORIGIN_KEYS) {
+        const a = ori.rows[c][k], b = evo.rows[c][k];
+        if (typeof b === 'number' && !Number.isInteger(b)) assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `condition ${c} ${k}: ${a} vs ${b}`);
+        else assert.deepStrictEqual(a, b, `condition ${c} ${k}`);
+    }
+    assert.ok(ori.rules.length > 0 && ori.events.novel.length === evo.nWin * H.ncond);
     ds.close();
-    ok(`prepared layers equal the in-memory pass (${H.ncond} conditions, ${evo.nWin} windows, ${sampleTicks.length} sample ticks, generations, genomes, alive sets)`);
+    ok(`prepared layers equal the in-memory pass (${H.ncond} conditions, ${evo.nWin} windows, ${sampleTicks.length} sample ticks, generations, genomes, alive sets, allele origins)`);
 
     // ── chunk-size independence
     const wB = path.join(tmp, 'prepB');
@@ -126,20 +136,26 @@ function rest() {
     p = prep(wE, ['--chunk', '3000'], {FGEA_FAIL_AFTER_CHUNKS: String(2 * chunksPerStage + 2)}); assert.strictEqual(p.status, 75);
     p = node([path.join(__dirname, 'prepare.js'), runDir, '--work', wE, '--chunk', '3000', '--allowConcurrent']);
     assert.strictEqual(p.status, 0, p.stderr); assert.match(p.stderr, /\[organisms\] reused/); assert.match(p.stderr, /\[aggregates\] resuming/);
-    for (const f of FILES) assert.ok(same(path.join(wA, f), path.join(wE, f)), f + ' differs after resume in the last stage');
+    for (const f of FILES) assert.ok(same(path.join(wA, f), path.join(wE, f)), f + ' differs after resume in the aggregates stage');
+    // ... and a stop inside the origins stage, whose checkpoint is the streaming state (organisms alive, open origins).
+    const wF = path.join(tmp, 'prepF');
+    p = prep(wF, ['--chunk', '3000'], {FGEA_FAIL_AFTER_CHUNKS: String(3 * chunksPerStage + 3)}); assert.strictEqual(p.status, 75);
+    p = node([path.join(__dirname, 'prepare.js'), runDir, '--work', wF, '--chunk', '1777', '--allowConcurrent']);
+    assert.strictEqual(p.status, 0, p.stderr); assert.match(p.stderr, /\[aggregates\] reused/); assert.match(p.stderr, /\[origins\] resuming after 9,000/);
+    for (const f of FILES) assert.ok(same(path.join(wA, f), path.join(wF, f)), f + ' differs after resume in the origins stage');
     ok('an interrupted preparation resumes after its last saved chunk (also with another chunk size) and ends identical');
 
     // ── reuse and invalidation
     p = node([path.join(__dirname, 'prepare.js'), runDir, '--work', wA, '--allowConcurrent']);
     assert.strictEqual(p.status, 0, p.stderr);
-    assert.strictEqual((p.stderr.match(/reused/g) || []).length, 3, p.stderr);
+    assert.strictEqual((p.stderr.match(/reused/g) || []).length, 4, p.stderr);
     fs.rmSync(path.join(wA, 'genomes', 'genomes.bin'));
     p = node([path.join(__dirname, 'prepare.js'), runDir, '--work', wA, '--allowConcurrent']);
     assert.match(p.stderr, /\[organisms\] reused/); assert.match(p.stderr, /\[genomes\] finished earlier but its output files are missing/);
     assert.match(p.stderr, /\[aggregates\] inputs or settings changed|\[aggregates\] reused/);
     assert.ok(same(path.join(wA, 'genomes/genomes.bin'), path.join(wB, 'genomes/genomes.bin')));
     p = node([path.join(__dirname, 'prepare.js'), runDir, '--work', wA, '--windowTicks', '200', '--allowConcurrent']);
-    assert.match(p.stderr, /\[genomes\] reused/); assert.match(p.stderr, /\[aggregates\] inputs or settings changed/);
+    assert.match(p.stderr, /\[genomes\] reused/); assert.match(p.stderr, /\[aggregates\] inputs or settings changed/); assert.match(p.stderr, /\[origins\] inputs or settings changed/);
     p = node([path.join(__dirname, 'prepare.js'), runDir, '--work', wA, '--allowConcurrent']);   // back to the default window
     ok('finished stages are reused; missing outputs and changed settings recompute only what depends on them');
 
@@ -148,10 +164,10 @@ function rest() {
     p = node([path.join(__dirname, 'fgea.js'), 'analyze', runDir, '--out', bMem, '--noCsv', '--allowConcurrent']); assert.strictEqual(p.status, 0, p.stderr);
     p = node([path.join(__dirname, 'fgea.js'), 'analyze', runDir, '--prepared', wA, '--out', bPrep, '--noCsv', '--allowConcurrent']); assert.strictEqual(p.status, 0, p.stderr);
     const A = JSON.parse(fs.readFileSync(bMem, 'utf8')), B = JSON.parse(fs.readFileSync(bPrep, 'utf8'));
-    const originOnly = new Set(['origins', 'founderOrigins', 'mutationOrigins', 'originsExtinct', 'originsAlive', 'maxSpread', 'persistenceMedian', 'persistenceMean', 'alleleAgeGenerations', 'alleleAgeTicks',
-        'aliveOriginsByOutput', 'aliveFoundersByOutput', 'aliveMutationOriginsByOutput', 'lineagesByOutput', 'mutationLineagesByOutput', 'convergent', 'convergentAcrossFounders']);
-    for (let c = 0; c < A.evolution.rows.length; c++) for (const [k, v] of Object.entries(A.evolution.rows[c])) if (!originOnly.has(k)) assert.deepStrictEqual(B.evolution.rows[c][k], v, `bundle row ${c} ${k}`);
-    for (const k of ['series', 'nWin', 'windowTicks', 'organisms', 'edges', 'aliveAtExport', 'exportTick', 'maxGeneration', 'reconstruction']) assert.deepStrictEqual(B.evolution[k], A.evolution[k], 'evolution.' + k);
+    for (let c = 0; c < A.evolution.rows.length; c++) for (const [k, v] of Object.entries(A.evolution.rows[c])) assert.deepStrictEqual(B.evolution.rows[c][k], v, `bundle row ${c} ${k}`);
+    for (const k of ['series', 'nWin', 'windowTicks', 'organisms', 'edges', 'aliveAtExport', 'exportTick', 'maxGeneration', 'reconstruction', 'origins', 'minConvergentCarriers']) assert.deepStrictEqual(B.evolution[k], A.evolution[k], 'evolution.' + k);
+    for (const k of ['repeatedAcquisition', 'convergentAlleles']) assert.deepStrictEqual(B.evolution.patterns[k], A.evolution.patterns[k], 'patterns.' + k);
+    assert.deepStrictEqual(B.ruleTable, A.ruleTable);
     assert.deepStrictEqual(B.evolution.patterns.founderDivergence, A.evolution.patterns.founderDivergence);
     assert.deepStrictEqual(B.evolution.patterns.perWindow, A.evolution.patterns.perWindow);
     for (const k of ['activity', 'phases', 'series']) assert.deepStrictEqual(B[k], A[k], k);
@@ -160,7 +176,7 @@ function rest() {
     // Memory guard: a target too small for the in-memory path refuses with advice instead of crashing.
     p = node([path.join(__dirname, 'fgea.js'), 'analyze', runDir, '--out', path.join(tmp, 'x.json'), '--memory', '64', '--allowConcurrent']);
     if (fs.statSync(hxlg).size / 1048576 * 7 > 64) { assert.notStrictEqual(p.status, 0); assert.match(p.stderr, /prepare\.js/); }
-    ok('fgea.js analyze --prepared matches the in-memory bundle on all shared fields');
+    ok('fgea.js analyze --prepared matches the in-memory bundle, allele origins and rule histories included');
 
     // ── resource limits
     const mon = new R.Monitor({...R.DEFAULTS, memoryMB: 1}, {quiet: true});

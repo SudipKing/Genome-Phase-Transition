@@ -40,14 +40,15 @@ analysis/test-prepare.js      tests (small run made on the fly)
 | organisms | `organisms/generation.i32` | generation of every organism id. `parent`, `founder`, `birth` and `death` are read from the original in chunks, never copied. Edges, organisms alive at export, founders and the maximum generation are in the manifest |
 | genomes | `genomes/genomes.bin` | every organism's full genome, packed: 63 B per organism for n = 3 (252 conditions × 2 bits) |
 | aggregates | `aggregates/inheritance.json`, `carriers.i32`, `carrier-out.i32` | per condition and window: transmissions, unchanged, output changed, lost, gained. Also carriers alive at export (by output), and carriers per condition and output at each sample tick (the tick reconstruction) |
+| origins | `aggregates/origins.json` | allele-origin columns per condition (origins, persistence, allele age, spread, convergence), a history for every rule (condition + output), emergence events per window (novel / independent / within lineage), and persistence and depth distributions. Definitions: FGEA.md, "Rule origins and persistence" |
 | analysis outputs | (unchanged) | `fgea.js analyze --prepared` reads the layers above and writes the usual bundle |
 
-The aggregates use the same definitions as `FGEA.evolutionFromLog`, and the tests check they are equal number for number. "Alive at tick T" means `birth < T` and (`death < 0` or `death ≥ T`), the same convention used everywhere else.
+The aggregates and origins use the same definitions as `FGEA.evolutionFromLog`, and the tests check they are equal number for number. "Alive at tick T" means `birth < T` and (`death < 0` or `death ≥ T`), the same convention used everywhere else.
 
 ### Processing: chunks, checkpoints, resume
 
 - **Chunks.** Organisms are processed in id order, `--chunk` at a time (default 200 000). Parents always precede children, so a parent is either in the current chunk or already on disk. Parents already on disk are read through an LRU block cache bounded by `--cache` MB.
-- **Checkpoints.** After every chunk, a stage writes its accumulator (typed arrays) and `state/<stage>.json` (records done, stage key). Each write goes to a temporary file that is then renamed, so a crash at any moment leaves a consistent state. Output files are append-only and are truncated back to the last saved chunk on resume.
+- **Checkpoints.** After every chunk, a stage writes its accumulator (typed arrays) and `state/<stage>.json` (records done, stage key). A stage whose running state is an object, rather than typed arrays, gives `snapshot(acc)` and `restore(saved)`. The origins stage uses them to save its `GenealogyStream` state: the organisms alive at the current birth (genome and origin of every allele), the open origins and the per-rule and per-lineage counts. That is 10–20 MB, whatever the run length. Each write goes to a temporary file that is then renamed, so a crash at any moment leaves a consistent state. Output files are append-only and are truncated back to the last saved chunk on resume.
 - **Resume.** Rerunning the same command continues each stage after its last saved chunk. Results do not depend on the chunk size, so a run may even resume with a different `--chunk`.
 - **Reuse.** A finished stage is skipped while its key is unchanged. The key is a hash of the stage version, the settings that affect results (window, export tick, sample ticks, packing), the sha256 of its inputs and the keys of the stages it depends on. Chunk, memory and cache settings are deliberately not part of the key. A finished stage whose files are missing or have the wrong size is recomputed. A changed setting recomputes only the stages that depend on it.
 - **Progress.** A line on stderr about once a second shows stage, records done/total, %, elapsed time, ETA, and memory in use against the target (with RSS). Each stage's time and peak memory go into `manifest.json` under `measured`.
@@ -90,7 +91,7 @@ for (let s = 0; s < organisms; s += 100000) {
 // … or fetch single genomes and column values by id (bounded caches).
 ds.genome(12345); ds.value('founder', 12345);
 for (const ids of ds.aliveAt(30000)) { /* organisms alive at tick 30000, a chunk at a time */ }
-ds.inheritance(); ds.reconstruction();                 // small aggregate files
+ds.inheritance(); ds.reconstruction(); ds.origins();   // small aggregate files (origins: null if not prepared)
 ds.close();
 ```
 
@@ -107,12 +108,12 @@ Rules for new modules:
 
 - The prepared aggregates, generations, genomes and alive sets equal `FGEA.evolutionFromLog`, `generations`, `genomeOf` and `aliveAt`.
 - Output files are byte-identical for chunk sizes 997, 50 000 and one chunk.
-- A run stopped on purpose (`FGEA_FAIL_AFTER_CHUNKS=k`), in the first or the last stage, resumes after its last chunk (also with another chunk size) and ends byte-identical.
+- A run stopped on purpose (`FGEA_FAIL_AFTER_CHUNKS=k`), in the first stage, the aggregates stage or the origins stage, resumes after its last chunk (also with another chunk size) and ends byte-identical.
 - Finished stages are reused. Deleting an output or changing `--windowTicks` recomputes only what depends on it.
-- `fgea.js analyze --prepared` gives the same bundle as the in-memory path on every field both compute. That covers inheritance, series, reconstruction, founder divergence, functional comparison with lineage distances, activity and phases.
+- `fgea.js analyze --prepared` gives the same bundle as the in-memory path on every field both compute. That covers inheritance, series, reconstruction, allele origins, rule histories and emergence events, founder divergence, functional comparison with lineage distances, activity and phases.
 - The memory budget, the lock, the readers (including multi-member gzip) and genome packing for 2-, 4- and 8-bit codes work.
 
-`node analysis/test-fgea.js` (25 checks) still passes.
+`node analysis/test-origins.js` checks rule origins, emergence classes, rule histories, persistence and depth on an 11-organism genealogy worked out by hand. It also checks that the results do not depend on chunk size, on a checkpoint and restore after any chunk, or on reading genomes instead of deltas. `node analysis/test-fgea.js` (25 checks) and `node analysis/test-hxlg-upload.js` still pass.
 
 ## 5. Measurements
 
@@ -144,21 +145,38 @@ The analyzer page cannot write a prepared dataset, and it does not need one.
 - **Reading.** `FGEA.readHxlgBlob` reads 100 000 organisms at a time with `Blob.slice`, which works on a `File` in the browser and on `fs.openAsBlob` in Node.
 - **Checks.** It validates the format against `organismlog.js`: marker, version, each section's type, length and bounds, rule codes and birth order.
 
-| export | organisms | genomes held at most | Node: time, retained heap | browser page: time, peak JS heap |
-|---|---|---|---|---|
-| tick 5 500 (27 MB) | 841 865 | 2 454 (1.1 MB) | 1.7 s, 34 MB* | 1.9 s, 36 MB |
-| tick 35 400 (189 MB) | 5 666 973 | 2 784 (1.1 MB) | 9.8 s, 79 MB* | – |
-| tick 113 750 (510 MB) | 15 540 413 | 6 014 (2.1 MB) | 25.2 s, 11 MB after GC (140 MB before) | 30.5 s, 52 MB |
+With allele origins and rule histories, which the reader now computes by default (Node: time, peak heap plus buffers, RSS):
 
-\* Before garbage collection. With forced collection, the retained memory on the largest file peaked at 11 MB.
+| export | organisms | genomes / origins held at most | time, peak heap + buffers, RSS |
+|---|---|---|---|
+| tick 5 500 (27 MB) | 841 865 | 2 454 / 117 210 | 6.5 s, 46 MB, 100 MB |
+| tick 35 400 (189 MB) | 5 666 973 | 2 784 / 128 902 | 46.6 s, 62 MB, 138 MB |
+| tick 113 750 (510 MB) | 15 540 413 | 6 014 / 130 352 | 125.6 s, 80 MB, 146 MB |
 
-For all three files, the bundle equals `fgea.js analyze file.hxlg --prepared` on every field. Allele-origin statistics are left out on both paths.
+In the browser page, the 5 500 export reads in about 9.4 s. Before origins were added, the same reads took 1.7 s, 9.8 s and 25.2 s in Node.
+
+For all three files, the bundle equals `fgea.js analyze file.hxlg --prepared` on every field, including the allele-origin columns, rule histories and emergence events.
+
+### Origins stage of `prepare.js`
+
+Only the origins stage ran; the earlier stages were reused. Defaults: chunk 200 000, cache 64 MB.
+
+| export | organisms | time | memory in use (peak) | peak RSS | organisms / origins held at most |
+|---|---|---|---|---|---|
+| tick 5 500 (27 MB) | 841 865 | 8.8 s | 75 MB | 133 MB | 2 454 / 117 210 |
+| tick 35 400 (189 MB) | 5 666 973 | 65.6 s | 80 MB | 137 MB | 2 784 / 128 902 |
+| tick 113 750 (510 MB) | 15 540 413 | 158 s | 102 MB | 173 MB | 6 006 / 130 247 |
+
+- **Results.**
+  - The 35 400 file matches `evolutionFromLog` on all 4 536 origin fields. The in-memory pass took 53 s at 779 MB RSS.
+  - On the 5 500 file, a run stopped after 3 chunks of 123 457 and resumed with chunks of 99 991 gives a byte-identical `origins.json`. Its checkpoint is 18.6 MB.
+- **Memory.** It follows the living population and the open origins, not the history. Origins are closed in sweeps when their pool fills, so up to about 130 000 are held.
+- **Time.** About 10 µs per organism, roughly 3× the inheritance-only pass. Each carrier of each rule updates one record of its origin (carriers ever, last death, deepest generation), which is what the persistence and depth definitions need. Peak lineage counts are diagnostics: they are sampled per chunk, so they differ between the page and `prepare.js`.
 
 ## 6. Not yet moved to the prepared path
 
 These still use whole-file loading. Each is a candidate for a new stage when it is needed:
 
-- **Allele-origin statistics** in `evolutionFromLog`: origins, persistence, allele age, maximum spread and convergence. They need, for each condition, the origin of every organism's allele. `fgea.js analyze --prepared` leaves them out and says so in the bundle notes; `--inMemory` computes them when memory allows. A chunked version would carry, for each condition, the origin id of each living lineage. That is bounded by the population of descendants still to come, not by the history.
 - **Small per-run inputs.** `activity.jsonl.gz`, `profiles.jsonl.gz` and `genome-snapshots.jsonl.gz` are read whole by `fgea.js`. They grow with the number of samples, not organisms, and are a few MB per run. `readJsonlStream` is ready for when they need to be streamed.
 - **Other genealogy tools.** `cluster-lineage.js`, `lineage-report.js` and `genome-clusters.js` still parse whole files and do not have the guard.
 - **`run.js --genealogy`.** The JSON genealogy is built in memory. Prefer `--lineageGenomes` (binary) for long runs.

@@ -217,6 +217,15 @@ FGEA.MEASURES = [
     M('persistence', 'Allele persistence', 'inferred', 'How long an allele lineage lasted: from its origin\'s birth to the last death among organisms that inherited it unchanged.',
         'Family-tree pass; alleles still carried at export are right-censored.', '.hxlg', 'Complete genealogy.', 'Persistence is not selection: hitch-hiking and atrophy protection also preserve rules.'),
     M('alleleAge', 'Allele age in carriers', 'inferred', 'For living carriers, generations since the allele they carry arose.', 'generation(carrier) − generation(origin).', '.hxlg', '', ''),
+    M('emergence', 'Emergence events', 'inferred', 'Mutation origins of a rule (condition + output), classed at the child\'s birth: novel (no living organism carried that rule), independent (carried only by other founder lineages) or within lineage (already carried in the child\'s own founder lineage).',
+        'Streaming family-tree pass over organisms in birth order, keeping carrier counts of every rule per lineage among organisms alive at that birth.', '.hxlg (complete genealogy)',
+        'Lineage = founder. Organisms alive at a birth = earlier in birth order and not dead before that tick (an organism dying at the birth tick still counts, as in the alive-at-tick definition: death ≥ t).', 'Identity is by state (same condition and output), not by descent: an independent emergence is a separate mutation that made the same rule, not a copy. Presence only: says nothing about execution, survival or reproduction.'),
+    M('originDepth', 'Origin depth', 'inferred', 'How many generations one origin was passed down unchanged: deepest carrier\'s generation − the origin organism\'s generation.',
+        'Family-tree pass; every carrier\'s parent carries the same origin one generation earlier, so the origin reached every generation in between.', '.hxlg', '', 'Depth counts generations of descent, not ticks.'),
+    M('ruleHistory', 'Rule history', 'inferred', 'Per rule (condition + output): first and last tick and generation at which any organism carried it, the number of distinct generations observed, whether it is carried at export, carriers ever, times its living carrier count fell to zero (lost) and times it came back after that (reappearances).',
+        'Family-tree pass over all organisms (alive between birth and death).', '.hxlg', 'Generations are counted from each organism\'s founder (founders = generation 0).', 'A reappearance is a new origin of the same rule after every carrier had died: a re-emergence, never a survival through the gap.'),
+    M('ruleAge', 'Rule age vs carrier age', 'inferred', 'Rule age = export tick − first tick any organism carried the rule (rules carried at export). Carrier age = mean over living carriers of export tick − carrier\'s birth.',
+        'Rule histories from the family-tree pass.', '.hxlg', '', 'An old rule can be carried only by young organisms: rule age is not genome age.'),
     // ── C. similarity
     M('geneticDistance', 'Genetic distance', 'derived', 'Presence (rule in one genome only), output (both have it, different output) and fine (= presence + output) Hamming distances over all conditions.',
         'Same definitions as the genome cluster explorer (GA.pairDist).', 'genomes', '', 'Counts never-encountered conditions too.'),
@@ -1057,104 +1066,434 @@ function hxlgHeader(headerBytes, fileSize, dataStart) {
 // Streams organisms in id order and keeps a genome only while its organism is alive (a parent is
 // alive when its child is born), plus the organisms alive at export: memory is bounded by the
 // population, not by the length of the history. Computes the same inheritance counts, carriers
-// and sample-tick reconstruction as evolutionFromLog / analysis/prepare.js, and generations.
-// Chunk c: {start, count, parent, founder, birth, death, deltaStart (count+1 absolute entries),
-// deltaBase (= deltaStart[0]), deltaCond, deltaVal}.
+// and sample-tick reconstruction as evolutionFromLog / analysis/prepare.js, generations, and (with
+// origins: true, the default) the same allele-origin statistics as evolutionFromLog plus the rule
+// history, persistence distributions and emergence events described in FGEA.md ("Rule origins").
+//
+// Allele origins, as in evolutionFromLog: an organism is the origin of its allele at condition c when
+// its output there differs from its parent's (a founder: when it has a rule there). This is exactly
+// when organismlog.js records a delta, so packed genomes and deltas give the same origins. Each
+// living organism holds the origin of each of its alleles; an origin's statistics are final once
+// its last carrier has died (no later organism can inherit it), so it is then folded into the
+// per-condition totals and forgotten. Memory: living organisms × conditions, plus open origins.
+//
+// Chunk c: {start, count, parent, founder, birth, death} plus either deltas {deltaStart (count+1
+// absolute entries), deltaBase (= deltaStart[0]), deltaCond, deltaVal} or decodeGenome(i, into, off)
+// (writes organism start+i's outputs, -1 = no rule, into into[off..off+ncond)).
+const INF32 = 2147483647, LOG_BINS = 32, PERSIST_DENSE = 4096;
+const log2bin = x => Math.min(LOG_BINS - 1, 31 - Math.clz32(x + 1));
+const GS_TYPES = {Int8Array, Uint8Array, Uint16Array, Int32Array, Uint32Array, Float64Array};
+const GS_ARRAYS = {   // name → [type, length(stream)]; everything that state() saves besides meta
+    sGenomes: ['Int8Array', s => s.cap * s.ncond], sGen: ['Int32Array', s => s.cap], sFdr: ['Int32Array', s => s.cap], sId: ['Int32Array', s => s.cap],
+    sBirth: ['Int32Array', s => s.cap], sDeath: ['Int32Array', s => s.cap], sAlive: ['Uint8Array', s => s.cap], sLin: ['Int32Array', s => s.cap],
+    sOrig: ['Int32Array', s => s.withOrigins ? s.cap * s.ncond : 0],
+    oOrg: ['Int32Array', s => s.oCap], oC: ['Uint16Array', s => s.oCap], oV: ['Int8Array', s => s.oCap], oBirth: ['Int32Array', s => s.oCap], oGen: ['Int32Array', s => s.oCap],
+    oFdr: ['Int32Array', s => s.oCap], oIsF: ['Uint8Array', s => s.oCap], oAlive: ['Int32Array', s => s.oCap],
+    oRec: ['Int32Array', s => 4 * s.oCap],   // per origin, interleaved for cache locality: carriers ever, last tick (INF32 = never died), max generation, sweep mark
+    linId: ['Int32Array', s => s.linCap], linLive: ['Int32Array', s => s.linCap], linK: ['Int32Array', s => s.withOrigins ? s.linCap * s.K : 0],
+    transmissions: ['Float64Array', s => s.nWin * s.ncond], unchanged: ['Float64Array', s => s.nWin * s.ncond], outputChanged: ['Float64Array', s => s.nWin * s.ncond],
+    lost: ['Float64Array', s => s.nWin * s.ncond], gained: ['Float64Array', s => s.nWin * s.ncond],
+    carriersAlive: ['Float64Array', s => s.ncond], aliveByOut: ['Float64Array', s => s.K], live: ['Int32Array', s => s.nS + 1], dOut: ['Int32Array', s => (s.nS + 1) * s.K],
+    cOrig: ['Float64Array', s => s.ncond], cFO: ['Float64Array', s => s.ncond], cMO: ['Float64Array', s => s.ncond], cExt: ['Float64Array', s => s.ncond],
+    cPSum: ['Float64Array', s => s.ncond], cPN: ['Float64Array', s => s.ncond], cSpread: ['Float64Array', s => s.ncond], cAgeG: ['Float64Array', s => s.ncond], cAgeT: ['Float64Array', s => s.ncond],
+    pDense: ['Uint32Array', s => s.withOrigins ? s.ncond * PERSIST_DENSE : 0], pLog: ['Float64Array', s => s.ncond * LOG_BINS], dLog: ['Float64Array', s => s.ncond * LOG_BINS],
+    evNovel: ['Float64Array', s => s.nWin * s.ncond], evIndep: ['Float64Array', s => s.nWin * s.ncond], evWithin: ['Float64Array', s => s.nWin * s.ncond],
+    rFirstBirth: ['Int32Array', s => s.K], rFirstGen: ['Int32Array', s => s.K], rLastGen: ['Int32Array', s => s.K], rLast: ['Int32Array', s => s.K],
+    rCarr: ['Float64Array', s => s.K], rMut: ['Float64Array', s => s.K], rFO: ['Float64Array', s => s.K], rLive: ['Int32Array', s => s.K], rLost: ['Float64Array', s => s.K],
+    rReap: ['Float64Array', s => s.K], rNov: ['Float64Array', s => s.K], rInd: ['Float64Array', s => s.K], rWit: ['Float64Array', s => s.K], rEver: ['Uint8Array', s => s.K], rAgeSum: ['Float64Array', s => s.K], gBits: ['Uint8Array', s => s.K * s.gRow],
+};
+const GS_SERIES = ['transmissions', 'unchanged', 'outputChanged', 'lost', 'gained'];
+const GS_META = ['ncond', 'n', 'organisms', 'T', 'W', 'ST', 'withOrigins', 'minConvOpt', 'K', 'nWin', 'nS', 'cap', 'oCap', 'linCap', 'gRow',
+    'relTick', 'done', 'edges', 'founders', 'maxGeneration', 'lastBirth', 'peakSlots', 'peakOrigins', 'peakLineages'];
 class GenealogyStream {
-    constructor({ncond, n, organisms, exportTick, windowTicks, sampleTicks = []}) {
-        Object.assign(this, {ncond, n, organisms, T: exportTick, W: windowTicks, ST: sampleTicks});
-        this.nWin = Math.floor(exportTick / windowTicks) + 1; this.nS = sampleTicks.length;
-        this.series = {}; for (const k of ['transmissions', 'unchanged', 'outputChanged', 'lost', 'gained']) this.series[k] = new Float64Array(this.nWin * ncond);
-        this.carriersAlive = new Float64Array(ncond); this.aliveByOut = new Float64Array(ncond * n);
-        this.live = new Int32Array(this.nS + 1); this.dOut = new Int32Array((this.nS + 1) * ncond * n);
-        this.cap = 0; this.genomes = new Int8Array(0); this.gen = new Int32Array(0); this.fdr = new Int32Array(0); this.free = [];
-        this.slotOf = new Map(); this.release = new Map(); this.relTick = -1;
-        this.done = 0; this.edges = 0; this.founders = 0; this.maxGeneration = 0; this.aliveIds = []; this.lastBirth = -Infinity; this.peakSlots = 0;
+    constructor({ncond, n, organisms, exportTick, windowTicks, sampleTicks = [], origins = true, minConvergentCarriers = null}) {
+        // Every field is created here by name, in a fixed order, so V8 keeps fast properties (fields added
+        // with computed keys put the object in slow dictionary mode, 4× slower); fromState only overwrites.
+        this.ncond = ncond; this.n = n; this.organisms = organisms; this.T = exportTick; this.W = windowTicks; this.ST = sampleTicks;
+        this.withOrigins = !!origins; this.minConvOpt = minConvergentCarriers;
+        this.K = ncond * n; this.nWin = Math.floor(exportTick / windowTicks) + 1; this.nS = sampleTicks.length;
+        this.cap = 0; this.oCap = 0; this.linCap = 0; this.gRow = 0;
+        this.relTick = -1; this.done = 0; this.edges = 0; this.founders = 0; this.maxGeneration = 0; this.lastBirth = -1;
+        this.peakSlots = 0; this.peakOrigins = 0; this.peakLineages = 0;
+        const mk = k => new GS_TYPES[GS_ARRAYS[k][0]](GS_ARRAYS[k][1](this));
+        this.sGenomes = mk('sGenomes');
+        this.sGen = mk('sGen');
+        this.sFdr = mk('sFdr');
+        this.sId = mk('sId');
+        this.sBirth = mk('sBirth');
+        this.sDeath = mk('sDeath');
+        this.sAlive = mk('sAlive');
+        this.sLin = mk('sLin');
+        this.sOrig = mk('sOrig');
+        this.oOrg = mk('oOrg');
+        this.oC = mk('oC');
+        this.oV = mk('oV');
+        this.oBirth = mk('oBirth');
+        this.oGen = mk('oGen');
+        this.oFdr = mk('oFdr');
+        this.oIsF = mk('oIsF');
+        this.oAlive = mk('oAlive');
+        this.oRec = mk('oRec');
+        this.linId = mk('linId');
+        this.linLive = mk('linLive');
+        this.linK = mk('linK');
+        this.transmissions = mk('transmissions');
+        this.unchanged = mk('unchanged');
+        this.outputChanged = mk('outputChanged');
+        this.lost = mk('lost');
+        this.gained = mk('gained');
+        this.carriersAlive = mk('carriersAlive');
+        this.aliveByOut = mk('aliveByOut');
+        this.live = mk('live');
+        this.dOut = mk('dOut');
+        this.cOrig = mk('cOrig');
+        this.cFO = mk('cFO');
+        this.cMO = mk('cMO');
+        this.cExt = mk('cExt');
+        this.cPSum = mk('cPSum');
+        this.cPN = mk('cPN');
+        this.cSpread = mk('cSpread');
+        this.cAgeG = mk('cAgeG');
+        this.cAgeT = mk('cAgeT');
+        this.pDense = mk('pDense');
+        this.pLog = mk('pLog');
+        this.dLog = mk('dLog');
+        this.evNovel = mk('evNovel');
+        this.evIndep = mk('evIndep');
+        this.evWithin = mk('evWithin');
+        this.rFirstBirth = mk('rFirstBirth');
+        this.rFirstGen = mk('rFirstGen');
+        this.rLastGen = mk('rLastGen');
+        this.rLast = mk('rLast');
+        this.rCarr = mk('rCarr');
+        this.rMut = mk('rMut');
+        this.rFO = mk('rFO');
+        this.rLive = mk('rLive');
+        this.rLost = mk('rLost');
+        this.rReap = mk('rReap');
+        this.rNov = mk('rNov');
+        this.rInd = mk('rInd');
+        this.rWit = mk('rWit');
+        this.rEver = mk('rEver');
+        this.rAgeSum = mk('rAgeSum');
+        this.gBits = mk('gBits');
+        this.slotOf = null; this.free = null; this.release = null; this.oFree = null; this.linOf = null; this.linFree = null; this.pOver = null; this.aliveIds = null; this.cAlive = null;
+        this.rFirstBirth.fill(INF32); this.rFirstGen.fill(INF32); this.rLastGen.fill(-1); this.rLast.fill(-1);
+        this._rebuild();
     }
-    _alloc() {
-        if (this.free.length) return this.free.pop();
-        if (this.slotOf.size >= this.cap) {
-            const cap = Math.max(1024, this.cap * 2), g = new Int8Array(cap * this.ncond), ge = new Int32Array(cap), f = new Int32Array(cap);
-            g.set(this.genomes); ge.set(this.gen); f.set(this.fdr);
-            for (let s = cap - 1; s >= this.cap; s--) this.free.push(s);
-            this.genomes = g; this.gen = ge; this.fdr = f; this.cap = cap;
+    // Maps and free lists, rebuilt from the arrays (after construction or restore). Slot, origin and
+    // lineage indices may be assigned differently after a restore; no result depends on them.
+    _rebuild() {
+        this.slotOf = new Map(); this.free = []; this.release = new Map(); this.oFree = []; this.linOf = new Map(); this.linFree = [];
+        if (!this.pOver) this.pOver = new Map();
+        if (!this.aliveIds) this.aliveIds = [];
+        for (let s = this.cap - 1; s >= 0; s--) {
+            const id = this.sId[s];
+            if (id < 0) { this.free.push(s); continue; }
+            this.slotOf.set(id, s);
+            const d = this.sDeath[s];
+            if (d >= 0 && !this.sAlive[s]) { let l = this.release.get(d); if (!l) this.release.set(d, l = []); l.push(id); }
         }
-        return this.free.pop();
+        for (const l of this.release.values()) l.sort((a, b) => a - b);
+        for (let o = this.oCap - 1; o >= 0; o--) if (this.oOrg[o] < 0) this.oFree.push(o);
+        for (let l = this.linCap - 1; l >= 0; l--) { if (this.linId[l] < 0) this.linFree.push(l); else this.linOf.set(this.linId[l], l); }
+    }
+    // Checkpoint: typed arrays + JSON meta (analysis/data/job.js saves this after every chunk).
+    state() {
+        const st = {meta: {}};
+        for (const k of GS_META) st.meta[k] = this[k];
+        st.meta.pOver = [...this.pOver.entries()];
+        for (const k of Object.keys(GS_ARRAYS)) st[k] = this[k];
+        st.aliveIds = Int32Array.from(this.aliveIds);
+        return st;
+    }
+    static fromState(st) {
+        const M = st.meta, g = new GenealogyStream({ncond: M.ncond, n: M.n, organisms: M.organisms, exportTick: M.T, windowTicks: M.W, sampleTicks: M.ST, origins: M.withOrigins, minConvergentCarriers: M.minConvOpt});
+        for (const k of GS_META) g[k] = st.meta[k];
+        for (const k of Object.keys(GS_ARRAYS)) g[k] = st[k];
+        g.pOver = new Map(st.meta.pOver); g.aliveIds = Array.from(st.aliveIds);
+        g._rebuild();
+        return g;
+    }
+    _growSlots() {
+        const cap = Math.max(1024, this.cap * 2), nc = this.ncond, old = this.cap;
+        const grow = (k, per) => { const a = new this[k].constructor(cap * per); a.set(this[k]); this[k] = a; };
+        grow('sGenomes', nc); grow('sGen', 1); grow('sFdr', 1); grow('sId', 1); grow('sBirth', 1); grow('sDeath', 1); grow('sAlive', 1); grow('sLin', 1);
+        if (this.withOrigins) grow('sOrig', nc);
+        this.sId.fill(-1, old); this.cap = cap;
+        for (let s = cap - 1; s >= old; s--) this.free.push(s);
+    }
+    _growOrigins() {
+        const cap = Math.max(4096, this.oCap * 2), old = this.oCap;
+        for (const k of ['oOrg', 'oC', 'oV', 'oBirth', 'oGen', 'oFdr', 'oIsF', 'oAlive']) { const a = new this[k].constructor(cap); a.set(this[k]); this[k] = a; }
+        { const a = new Int32Array(4 * cap); a.set(this.oRec); this.oRec = a; }
+        this.oOrg.fill(-1, old); this.oCap = cap;
+        for (let o = cap - 1; o >= old; o--) this.oFree.push(o);
+    }
+    _growLineages() {
+        const cap = Math.max(256, this.linCap * 2), old = this.linCap;
+        for (const k of ['linId', 'linLive']) { const a = new this[k].constructor(cap); a.set(this[k]); this[k] = a; }
+        if (this.withOrigins) { const a = new Int32Array(cap * this.K); a.set(this.linK); this.linK = a; }
+        this.linId.fill(-1, old); this.linCap = cap;
+        for (let l = cap - 1; l >= old; l--) this.linFree.push(l);
+    }
+    _growBits(g) {
+        const row = Math.max(this.gRow * 2, (g >> 3) + 1, 64), K = this.K, b = new Uint8Array(K * row);
+        for (let k = 0; k < K; k++) b.set(this.gBits.subarray(k * this.gRow, (k + 1) * this.gRow), k * row);
+        this.gBits = b; this.gRow = row;
     }
     _firstAbove(x) { const ST = this.ST; let lo = 0, hi = this.nS; while (lo < hi) { const m = (lo + hi) >> 1; if (ST[m] > x) hi = m; else lo = m + 1; } return lo; }
     add(c) {
-        const {ncond, n, T, W, nWin, nS} = this, S = this.series;
+        const {ncond, n, T, W, nWin, nS, K} = this, OR = this.withOrigins;
         if (c.start !== this.done) throw new Error(`chunk starts at organism ${c.start}, expected ${this.done}`);
         for (let i = 0; i < c.count; i++) {
-            const id = c.start + i, b = c.birth[i], dth = c.death[i], p = c.parent[i];
+            const id = c.start + i, b = c.birth[i], dth = c.death[i], p = c.parent[i], f = c.founder[i];
             if (b < this.lastBirth) throw new Error(`organism ${id} is born at tick ${b}, before organism ${id - 1} (tick ${this.lastBirth}): the file is not in birth order or is damaged`);
             this.lastBirth = b;
             // Free organisms that died before this birth: they can no longer be parents.
             for (; this.relTick < b; this.relTick++) {
                 const list = this.release.get(this.relTick);
-                if (list) { for (const x of list) { this.free.push(this.slotOf.get(x)); this.slotOf.delete(x); } this.release.delete(this.relTick); }
+                if (list) { for (const x of list) this._free(this.slotOf.get(x)); this.release.delete(this.relTick); }
             }
-            const s = this._alloc(), o = s * ncond, G = this.genomes;
+            if (!this.free.length) this._growSlots();
+            const s = this.free.pop(), o = s * ncond;
             let ps = -1;
-            if (p < 0) { G.fill(-1, o, o + ncond); this.gen[s] = 0; this.founders++; }
+            if (p >= 0) { ps = this.slotOf.get(p); if (ps === undefined) throw new Error(`organism ${id}'s parent ${p} is not alive at its birth (tick ${b}): the file is damaged`); }
+            const G = this.sGenomes;   // after any growth
+            const g = p < 0 ? 0 : this.sGen[ps] + 1;
+            if (p < 0) this.founders++; else this.edges++;
+            if (c.decodeGenome) c.decodeGenome(i, G, o);
             else {
-                ps = this.slotOf.get(p);
-                if (ps === undefined) throw new Error(`organism ${id}'s parent ${p} is not alive at its birth (tick ${b}): the file is damaged`);
-                G.copyWithin(o, ps * ncond, ps * ncond + ncond); this.gen[s] = this.gen[ps] + 1; this.edges++;
-            }
-            this.fdr[s] = c.founder[i];
-            if (this.gen[s] > this.maxGeneration) this.maxGeneration = this.gen[s];
-            for (let d = c.deltaStart[i] - c.deltaBase, e = c.deltaStart[i + 1] - c.deltaBase; d < e; d++) {
-                const cc = c.deltaCond[d], v = c.deltaVal[d];
-                if (cc >= ncond || v < -1 || v >= n) throw new Error(`organism ${id} has an invalid rule change (condition ${cc}, output ${v}): the file is damaged`);
-                G[o + cc] = v;
-            }
-            if (ps >= 0) {
-                const po = ps * ncond, w0 = Math.min(nWin - 1, Math.floor(b / W)) * ncond;
-                for (let cc = 0; cc < ncond; cc++) {
-                    const pv = G[po + cc], v = G[o + cc], w = w0 + cc;
-                    if (pv !== -1) { S.transmissions[w]++; if (v === pv) S.unchanged[w]++; else if (v === -1) S.lost[w]++; else S.outputChanged[w]++; }
-                    else if (v !== -1) S.gained[w]++;
+                if (p < 0) G.fill(-1, o, o + ncond); else G.copyWithin(o, ps * ncond, ps * ncond + ncond);
+                for (let d = c.deltaStart[i] - c.deltaBase, e = c.deltaStart[i + 1] - c.deltaBase; d < e; d++) {
+                    const cc = c.deltaCond[d], v = c.deltaVal[d];
+                    if (cc >= ncond || v < -1 || v >= n) throw new Error(`organism ${id} has an invalid rule change (condition ${cc}, output ${v}): the file is damaged`);
+                    G[o + cc] = v;
                 }
             }
+            this.sId[s] = id; this.sGen[s] = g; this.sFdr[s] = f; this.sBirth[s] = b; this.sDeath[s] = dth;
             const alive = b < T && (dth < 0 || dth >= T);
-            if (alive) { this.aliveIds.push(id); for (let cc = 0; cc < ncond; cc++) { const v = G[o + cc]; if (v !== -1) { this.carriersAlive[cc]++; this.aliveByOut[cc * n + v]++; } } }
+            this.sAlive[s] = alive ? 1 : 0;
+            if (g > this.maxGeneration) this.maxGeneration = g;
+            // lineage (founder) index, recycled when the lineage has no living member
+            let lin = this.linOf.get(f);
+            if (lin === undefined) { if (!this.linFree.length) this._growLineages(); lin = this.linFree.pop(); this.linOf.set(f, lin); this.linId[lin] = f; this.linLive[lin] = 0; if (OR) this.linK.fill(0, lin * K, lin * K + K); }
+            this.sLin[s] = lin; this.linLive[lin]++;
+            const w0 = Math.min(nWin - 1, Math.floor(b / W)) * ncond, po = ps * ncond;
+            if (ps >= 0) {
+                const TR = this.transmissions, UN = this.unchanged, LO = this.lost, OC = this.outputChanged, GA = this.gained;
+                for (let cc = 0; cc < ncond; cc++) {
+                    const pv = G[po + cc], v = G[o + cc], w = w0 + cc;
+                    if (pv !== -1) { TR[w]++; if (v === pv) UN[w]++; else if (v === -1) LO[w]++; else OC[w]++; }
+                    else if (v !== -1) GA[w]++;
+                }
+            }
+            if (alive) { this.aliveIds.push(id); const CA = this.carriersAlive, AB = this.aliveByOut; for (let cc = 0; cc < ncond; cc++) { const v = G[o + cc]; if (v !== -1) { CA[cc]++; AB[cc * n + v]++; } } }
             if (nS) {
                 const s0 = this._firstAbove(b), s1 = dth < 0 ? nS : this._firstAbove(dth);
                 if (s1 > s0) {
                     this.live[s0]++; this.live[s1]--;
-                    const A = s0 * ncond * n, B = s1 * ncond * n;
-                    for (let cc = 0; cc < ncond; cc++) { const v = G[o + cc]; if (v !== -1) { this.dOut[A + cc * n + v]++; this.dOut[B + cc * n + v]--; } }
+                    const A = s0 * K, B = s1 * K, DO = this.dOut;
+                    for (let cc = 0; cc < ncond; cc++) { const v = G[o + cc]; if (v !== -1) { DO[A + cc * n + v]++; DO[B + cc * n + v]--; } }
                 }
             }
+            if (OR) this._origins(id, s, ps, o, po, b, dth, g, f, lin, alive, w0);
             this.slotOf.set(id, s);
             if (dth >= 0 && !alive) { let l = this.release.get(dth); if (!l) this.release.set(dth, l = []); l.push(id); }
         }
         this.done += c.count;
         if (this.slotOf.size > this.peakSlots) this.peakSlots = this.slotOf.size;
+        const openO = this.oCap - this.oFree.length; if (openO > this.peakOrigins) this.peakOrigins = openO;
+        if (this.linOf.size > this.peakLineages) this.peakLineages = this.linOf.size;
     }
-    genome(id) { const s = this.slotOf.get(id); if (s === undefined) throw new Error(`genome of organism ${id} is not held (not alive at export)`); return this.genomes.slice(s * this.ncond, (s + 1) * this.ncond); }
-    founder(id) { return this.fdr[this.slotOf.get(id)]; }
-    // Bytes held for genomes, generations and founders (the bounded part of the memory).
-    heldBytes() { return this.cap * (this.ncond + 8); }
+    // Per carrier only what must be counted per carrier happens here; everything that depends only
+    // on an origin (rule first/last tick and generation, carriers ever, generations observed) is
+    // folded in when the origin is created or closed. Births are monotone and a carrier's parent is
+    // alive at its birth, so an inherited allele always has a living carrier (rLive > 0), the origin
+    // organism is the origin's earliest carrier, and the generations an origin reaches are exactly
+    // oGen..oMaxGen (each carrier's parent carries the same origin one generation earlier).
+    _origins(id, s, ps, o, po, b, dth, g, f, lin, alive, w0) {
+        const {ncond, n, K, T} = this, G = this.sGenomes, last = dth < 0 ? INF32 : dth, lk = lin * K, so = s * ncond, pso = ps * ncond;
+        const sOrig = this.sOrig, rLive = this.rLive, linK = this.linK;
+        let R = this.oRec, oAlive = this.oAlive, oGen = this.oGen, oBirth = this.oBirth;
+        for (let cc = 0; cc < ncond; cc++) {
+            const v = G[o + cc];
+            if (v === -1) { sOrig[so + cc] = -1; continue; }
+            const k = cc * n + v;
+            let og;
+            if (ps < 0 || G[po + cc] !== v) {
+                // A new origin. Mutation origins are classed by whether the allele (condition, output)
+                // was carried, at this birth, by no living organism / only other lineages / this lineage.
+                if (ps >= 0) {
+                    const w = w0 + cc;
+                    if (rLive[k] === 0) { this.evNovel[w]++; this.rNov[k]++; } else if (linK[lk + k] > 0) { this.evWithin[w]++; this.rWit[k]++; } else { this.evIndep[w]++; this.rInd[k]++; }
+                    this.rMut[k]++; this.cMO[cc]++;
+                } else { this.rFO[k]++; this.cFO[cc]++; }
+                this.cOrig[cc]++;
+                if (rLive[k] === 0 && this.rEver[k]) this.rReap[k]++;
+                this.rEver[k] = 1;
+                if (b < this.rFirstBirth[k]) this.rFirstBirth[k] = b;
+                if (g < this.rFirstGen[k]) this.rFirstGen[k] = g;
+                if (!this.oFree.length) { this._sweepOrigins(); R = this.oRec; oAlive = this.oAlive; oGen = this.oGen; oBirth = this.oBirth; }
+                og = this.oFree.pop();
+                this.oOrg[og] = id; this.oC[og] = cc; this.oV[og] = v; oBirth[og] = b; oGen[og] = g; this.oFdr[og] = f; this.oIsF[og] = ps < 0 ? 1 : 0;
+                R[4 * og] = 0; R[4 * og + 1] = 0; R[4 * og + 2] = g; R[4 * og + 3] = 0; oAlive[og] = 0;
+            } else og = sOrig[pso + cc];
+            sOrig[so + cc] = og;
+            const r = 4 * og; R[r]++;
+            if (last > R[r + 1]) R[r + 1] = last;
+            if (g > R[r + 2]) R[r + 2] = g;
+            rLive[k]++; linK[lk + k]++;
+            if (alive) { oAlive[og]++; this.cAgeG[cc] += g - oGen[og]; this.cAgeT[cc] += T - oBirth[og]; this.rAgeSum[k] += T - b; }
+        }
+    }
+    // Releases a dead organism's slot. Per allele only the carrier counts change (small arrays that stay
+    // in cache); its origins are closed later by _sweepOrigins, once no held organism refers to them.
+    _free(s) {
+        const id = this.sId[s], lin = this.sLin[s];
+        if (this.withOrigins) {
+            const {ncond, n, K} = this, so = s * ncond, G = this.sGenomes, rLive = this.rLive, rLost = this.rLost, linK = this.linK, lk = lin * K;
+            for (let cc = 0; cc < ncond; cc++) {
+                const v = G[so + cc];
+                if (v === -1) continue;
+                const k = cc * n + v;
+                if (--rLive[k] === 0) rLost[k]++;
+                linK[lk + k]--;
+            }
+        }
+        if (--this.linLive[lin] === 0) { this.linOf.delete(this.linId[lin]); this.linId[lin] = -1; this.linFree.push(lin); }
+        this.slotOf.delete(id); this.sId[s] = -1; this.free.push(s);
+    }
+    // Closes every open origin that no held organism carries (its carriers have all died and been
+    // released, so its record is final), then grows the pool if it is still over three-quarters full.
+    // Run only when the pool is full; when an origin is closed does not change any result.
+    _sweepOrigins() {
+        const {ncond, cap, oCap} = this, R = this.oRec, S = this.sOrig, sId = this.sId;
+        for (let og = 0; og < oCap; og++) R[4 * og + 3] = 0;
+        for (let s = 0; s < cap; s++) {
+            if (sId[s] < 0) continue;
+            for (let cc = 0, so = s * ncond; cc < ncond; cc++) { const og = S[so + cc]; if (og >= 0) R[4 * og + 3] = 1; }
+        }
+        for (let og = 0; og < oCap; og++) if (this.oOrg[og] >= 0 && R[4 * og + 3] === 0) this._closeOrigin(og);
+        if (this.oFree.length <= oCap / 4) this._growOrigins();
+    }
+    // Folds a finished origin into the per-condition totals (definitions as in evolutionFromLog).
+    _closeOrigin(og) {
+        const R = this.oRec, carr = R[4 * og], oLast = R[4 * og + 1];
+        const cc = this.oC[og], k = cc * this.n + this.oV[og], g0 = this.oGen[og], g1 = R[4 * og + 2];
+        this.rCarr[k] += carr;
+        if (oLast > this.rLast[k]) this.rLast[k] = oLast;
+        if (g1 > this.rLastGen[k]) this.rLastGen[k] = g1;
+        // generations g0..g1 observed: set those bits of rule k's bitset
+        if ((g1 >> 3) >= this.gRow) this._growBits(g1);
+        const B = this.gBits, base = k * this.gRow;
+        for (let x = g0; x <= g1;) {
+            if ((x & 7) === 0 && x + 7 <= g1) { const e = (g1 + 1) >> 3; B.fill(255, base + (x >> 3), base + e); x = e << 3; }
+            else { B[base + (x >> 3)] |= 1 << (x & 7); x++; }
+        }
+        if (carr > this.cSpread[cc]) this.cSpread[cc] = carr;
+        this.dLog[cc * LOG_BINS + log2bin(g1 - g0)]++;
+        if (this.oAlive[og] === 0 && oLast !== INF32) {
+            const life = oLast - this.oBirth[og];
+            this.cExt[cc]++; this.cPSum[cc] += life; this.cPN[cc]++;
+            if (life < PERSIST_DENSE) this.pDense[cc * PERSIST_DENSE + life]++;
+            else { const key = cc * 1e9 + life; this.pOver.set(key, (this.pOver.get(key) || 0) + 1); }
+            this.pLog[cc * LOG_BINS + log2bin(life)]++;
+        }
+        this.oOrg[og] = -1; this.oFree.push(og);
+    }
+    // k-th smallest (0-based) extinct-origin lifetime at condition cc, from the exact histogram.
+    _persistOrder(cc, k) {
+        const base = cc * PERSIST_DENSE;
+        for (let v = 0; v < PERSIST_DENSE; v++) { k -= this.pDense[base + v]; if (k < 0) return v; }
+        const over = [...this.pOver.entries()].filter(([key]) => Math.floor(key / 1e9) === cc).map(([key, cnt]) => [key - cc * 1e9, cnt]).sort((a, b) => a[0] - b[0]);
+        for (const [v, cnt] of over) { k -= cnt; if (k < 0) return v; }
+        return NaN;
+    }
+    genome(id) { const s = this.slotOf.get(id); if (s === undefined) throw new Error(`genome of organism ${id} is not held (not alive at export)`); return this.sGenomes.slice(s * this.ncond, (s + 1) * this.ncond); }
+    founder(id) { return this.sFdr[this.slotOf.get(id)]; }
+    // Bytes held for living organisms, open origins and lineages (the bounded part of the memory).
+    heldBytes() { return this.cap * (this.ncond * (this.withOrigins ? 5 : 1) + 29) + this.oCap * 40 + this.linCap * (8 + 4 * (this.withOrigins ? this.K : 0)); }
     finish() {
         if (this.done !== this.organisms) throw new Error(`read ${this.done} of ${this.organisms} organisms`);
-        const {ncond, n, nWin, nS} = this, div = (a, b) => b > 0 ? a / b : null, rows = [];
+        const {ncond, n, nWin, nS, K, T} = this, div = (a, b) => b > 0 ? a / b : null, rows = [];
+        const minConv = this.minConvOpt ?? Math.max(1, Math.round(0.01 * this.aliveIds.length));
+        let byOut = null;
+        if (this.withOrigins) {
+            // Organisms that died after the last birth: release them so their alleles' losses are counted.
+            for (let s = 0; s < this.cap; s++) if (this.sId[s] >= 0 && this.sDeath[s] >= 0 && !this.sAlive[s]) this._free(s);
+            // Origins still carried at the end: alive at export → convergence tables; then fold in.
+            byOut = Array.from({length: K}, () => ({origins: 0, mutOrigins: 0, founders: new Set(), carriers: 0, byFounder: new Map(), mutCarriersBig: 0}));
+            this.cAlive = new Float64Array(ncond);
+            for (let og = 0; og < this.oCap; og++) {
+                if (this.oOrg[og] < 0) continue;
+                const al = this.oAlive[og];
+                if (al > 0) {
+                    const cc = this.oC[og], a = byOut[cc * n + this.oV[og]], fd = this.oFdr[og], mut = !this.oIsF[og];
+                    this.cAlive[cc]++; a.origins++; a.founders.add(fd); a.carriers += al;
+                    if (mut) a.mutOrigins++;
+                    let e = a.byFounder.get(fd); if (!e) a.byFounder.set(fd, e = {mut: 0, inherited: 0});
+                    if (mut) e.mut += al; else e.inherited += al;
+                    if (mut && al >= minConv) a.mutCarriersBig++;
+                }
+                this._closeOrigin(og);
+            }
+            for (const a of byOut) { let lin = 0, ml = 0; for (const e of a.byFounder.values()) if (e.mut + e.inherited >= minConv) { lin++; if (e.mut >= e.inherited) ml++; } a.lineages = lin; a.mutLineages = ml; }
+        }
         for (let c = 0; c < ncond; c++) {
             const t = {};
-            for (const k of Object.keys(this.series)) { let s = 0; for (let w = 0; w < nWin; w++) s += this.series[k][w * ncond + c]; t[k] = s; }
-            rows.push({c, ...t, unchangedRate: div(t.unchanged, t.transmissions), lossRate: div(t.lost, t.transmissions), gainRate: div(t.gained, this.edges - t.transmissions),
-                carriersAlive: this.carriersAlive[c], aliveCarriersByOutput: Array.from(this.aliveByOut.subarray(c * n, c * n + n))});
+            for (const k of GS_SERIES) { let s = 0; for (let w = 0; w < nWin; w++) s += this[k][w * ncond + c]; t[k] = s; }
+            const row = {c, ...t, unchangedRate: div(t.unchanged, t.transmissions), lossRate: div(t.lost, t.transmissions), gainRate: div(t.gained, this.edges - t.transmissions),
+                carriersAlive: this.carriersAlive[c], aliveCarriersByOutput: Array.from(this.aliveByOut.subarray(c * n, c * n + n))};
+            if (this.withOrigins) {
+                const N = this.cPN[c], A = byOut.slice(c * n, c * n + n);
+                let median = null;
+                if (N > 0) { const q = (N - 1) / 2, lo = this._persistOrder(c, Math.floor(q)), hi = this._persistOrder(c, Math.ceil(q)); median = lo + (hi - lo) * (q - Math.floor(q)); }
+                Object.assign(row, {origins: this.cOrig[c], founderOrigins: this.cFO[c], mutationOrigins: this.cMO[c], originsExtinct: this.cExt[c], originsAlive: this.cAlive[c], maxSpread: this.cSpread[c],
+                    persistenceMedian: median, persistenceMean: div(this.cPSum[c], N),
+                    alleleAgeGenerations: div(this.cAgeG[c], this.carriersAlive[c]), alleleAgeTicks: div(this.cAgeT[c], this.carriersAlive[c]),
+                    aliveOriginsByOutput: A.map(a => a.origins), aliveFoundersByOutput: A.map(a => a.founders.size), aliveMutationOriginsByOutput: A.map(a => a.mutOrigins),
+                    lineagesByOutput: A.map(a => a.lineages), mutationLineagesByOutput: A.map(a => a.mutLineages),
+                    convergent: A.some(a => a.mutCarriersBig >= 2), convergentAcrossFounders: A.some(a => a.lineages >= 2 && a.mutLineages >= 1)});
+            }
+            rows.push(row);
         }
-        const live = [], carriers = new Int32Array(nS * ncond), run = new Int32Array(ncond * n);
+        const live = [], carriers = new Int32Array(nS * ncond), carrierOut = new Int32Array(nS * K), run = new Int32Array(K);
         for (let k = 0, l = 0; k < nS; k++) {
             l += this.live[k]; live.push(l);
-            for (let j = 0; j < ncond * n; j++) run[j] += this.dOut[k * ncond * n + j];
+            for (let j = 0; j < K; j++) { run[j] += this.dOut[k * K + j]; carrierOut[k * K + j] = run[j]; }
             for (let c = 0; c < ncond; c++) { let s = 0; for (let o = 0; o < n; o++) s += run[c * n + o]; carriers[k * ncond + c] = s; }
         }
-        return {rows, series: Object.fromEntries(Object.entries(this.series).map(([k, v]) => [k, Array.from(v)])), nWin, windowTicks: this.W,
-            organisms: this.organisms, edges: this.edges, founders: this.founders, maxGeneration: this.maxGeneration, exportTick: this.T,
-            aliveIds: this.aliveIds, reconstruction: nS ? {ticks: this.ST.slice(), live, carriers} : null, peakSlots: this.peakSlots};
+        const out = {rows, series: Object.fromEntries(GS_SERIES.map(k => [k, Array.from(this[k])])), nWin, windowTicks: this.W,
+            organisms: this.organisms, edges: this.edges, founders: this.founders, maxGeneration: this.maxGeneration, exportTick: T,
+            aliveIds: this.aliveIds, reconstruction: nS ? {ticks: this.ST.slice(), live, carriers, carrierOut} : null,
+            // memory diagnostics (depend on chunking and on resume; not results)
+            peakSlots: this.peakSlots, peakOrigins: this.peakOrigins, peakLineages: this.peakLineages,
+            minConvergentCarriers: minConv};
+        if (this.withOrigins) out.origins = this._originsSummary(byOut);
+        return out;
+    }
+    // Rule histories (one per condition and output), persistence and depth distributions, and
+    // mutation-origin events per window. See FGEA.md "Rule origins" for the definitions.
+    _originsSummary(byOut) {
+        const {ncond, n, K, T} = this, popcount = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+        const rules = [];
+        for (let k = 0; k < K; k++) {
+            if (!this.rEver[k]) continue;
+            let gens = 0; for (let j = 0; j < this.gRow; j++) gens += popcount(this.gBits[k * this.gRow + j]);
+            const aliveC = this.aliveByOut[k], lastTick = this.rLast[k] === INF32 ? T : this.rLast[k];
+            rules.push({c: Math.floor(k / n), output: k % n, firstTick: this.rFirstBirth[k], lastTick, presentAtEnd: aliveC > 0, carriersAtEnd: aliveC,
+                firstGeneration: this.rFirstGen[k], lastGeneration: this.rLastGen[k], generationsObserved: gens, durationTicks: lastTick - this.rFirstBirth[k],
+                ruleAgeTicks: aliveC > 0 ? T - this.rFirstBirth[k] : null, meanCarrierAgeTicks: aliveC > 0 ? this.rAgeSum[k] / aliveC : null,
+                carriersEver: this.rCarr[k], mutationOrigins: this.rMut[k], founderOrigins: this.rFO[k],
+                novelEmergences: this.rNov[k], independentEmergences: this.rInd[k], withinLineageEmergences: this.rWit[k],
+                timesLost: this.rLost[k], reappearances: this.rReap[k],
+                aliveOrigins: byOut[k].origins, aliveFounderLineages: byOut[k].founders.size, lineages: byOut[k].lineages, mutationLineages: byOut[k].mutLineages});
+        }
+        const sumC = (arr, bins) => { const o = new Array(bins).fill(0); for (let c = 0; c < ncond; c++) for (let j = 0; j < bins; j++) o[j] += arr[c * bins + j]; return o; };
+        return {rules, logBins: LOG_BINS, persistenceLog2: Array.from(this.pLog), depthLog2: Array.from(this.dLog),
+            persistenceLog2All: sumC(this.pLog, LOG_BINS), depthLog2All: sumC(this.dLog, LOG_BINS),
+            events: {novel: Array.from(this.evNovel), independent: Array.from(this.evIndep), withinLineage: Array.from(this.evWithin)}};
     }
 }
 
@@ -1170,24 +1509,34 @@ function defaultAnalysisConfig(params) {
         cpGrid: FGEA.DEFAULT_CP_GRID, thresholdGrid: FGEA.DEFAULT_THRESHOLD_GRID, edges: null, halfWidth: null,
         distanceMetrics: 'genetic: presence/output/fine Hamming; behaviour: share of jointly-observed conditions with different outputs'};
 }
-// bundle.evolution from inheritance counts computed without allele origins (prepared dataset or
-// streamed .hxlg). src: {rows, series, nWin, windowTicks, organisms, edges, maxGeneration, exportTick,
-// reconstruction, aliveIds, genome(id), founder(id)}.
-function evolutionWithoutOrigins(src, samples, cfg) {
+// bundle.evolution from a bounded-memory pass (prepared dataset or streamed .hxlg). src: {rows,
+// series, nWin, windowTicks, organisms, edges, maxGeneration, exportTick, reconstruction, aliveIds,
+// genome(id), founder(id), origins? (GenealogyStream rule histories etc.), minConvergentCarriers?}.
+// Rows carry the allele-origin columns when the pass computed them.
+// Rule histories with numbers rounded as in bundle rows (6 significant digits).
+function roundOrigins(o) {
+    return {...o, rules: o.rules.map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'number' ? round6(v) : v])))};
+}
+function evolutionFromStream(src, samples, cfg) {
+    const hasOrigins = !!(src.rows[0] && 'origins' in src.rows[0]);
     const patterns = evolutionPatterns({rows: src.rows, series: src.series, nWin: src.nWin, windowTicks: src.windowTicks}, samples);
-    patterns.repeatedAcquisition = null; patterns.convergentAlleles = null;   // need allele origins
+    if (!hasOrigins) { patterns.repeatedAcquisition = null; patterns.convergentAlleles = null; }   // need allele origins
     const r = mulberry32(cfg.seed), pick = src.aliveIds.slice();
     for (let i = pick.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pick[i], pick[j]] = [pick[j], pick[i]]; }
     const sub = pick.slice(0, 400);
     patterns.founderDivergence = founderDivergence(sub.map(id => src.genome(id)), sub.map(id => src.founder(id)), {seed: cfg.seed});
-    const rec = src.reconstruction;
-    return {
-        rows: src.rows.map(row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? round6(v) : v]))),
+    const rec = src.reconstruction, rnd = v => typeof v === 'number' ? round6(v) : v;
+    const out = {
+        rows: src.rows.map(row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, rnd(v)]))),
         series: src.series, nWin: src.nWin, windowTicks: src.windowTicks,
         organisms: src.organisms, edges: src.edges, aliveAtExport: src.aliveIds.length, exportTick: src.exportTick, maxGeneration: src.maxGeneration,
         reconstruction: rec && rec.ticks.length ? {ticks: rec.ticks, live: rec.live, carriers: Array.from(rec.carriers)} : null,
         patterns,
     };
+    if (out.reconstruction && rec.carrierOut) out.reconstruction.carrierOut = Array.from(rec.carrierOut);
+    if (src.origins) out.origins = roundOrigins(src.origins);
+    if (src.minConvergentCarriers !== undefined) out.minConvergentCarriers = src.minConvergentCarriers;
+    return out;
 }
 // bundle.phases from the population series (shared by analysis/fgea.js and the page).
 function phasesFromSeries(series, samples, activity, info, params, cfg) {
@@ -1211,6 +1560,8 @@ function phasesFromSeries(series, samples, activity, info, params, cfg) {
     return {changePoints: {...robust, transitions}, thresholds: thr, defaultThresholdPhases: defaultPhases, windowEdges: edges, halfWidth};
 }
 const PREPARED_NOTE = 'inheritance counts, carriers and reconstruction are exact; allele origins, persistence, allele age and convergence are not computed on this path';
+const PREPARED_ORIGINS_NOTE = 'inheritance counts, carriers, reconstruction and allele-origin statistics (origins, persistence, allele age, convergence, rule histories) are exact and use the same definitions as the in-memory pass';
+const STREAM_NOTE = 'organisms read in birth order in bounded memory; inheritance counts, carriers, reconstruction and allele-origin statistics (origins, persistence, allele age, convergence, rule histories) are exact and use the same definitions as the in-memory pass';
 // A whole fgea-bundle-v1 for a lone .hxlg (what `fgea.js analyze file.hxlg --prepared` writes),
 // from its header and a finished GenealogyStream.
 function genealogyBundle(H, streamed, {name, sources = {}, software = {analysisVersion: FGEA.VERSION}, cfg} = {}) {
@@ -1232,8 +1583,8 @@ function genealogyBundle(H, streamed, {name, sources = {}, software = {analysisV
         const series = fixTurnover(buildSeries(samples, null), samples, bundle.meta.gridCells);
         bundle.series = Object.fromEntries(Object.entries(series).map(([k, v]) => [k, Array.from(v, x => round6(x, 6))]));
     }
-    bundle.evolution = evolutionWithoutOrigins(streamed, samples, cfg);
-    notes.push('Genealogy streamed from the .hxlg: ' + PREPARED_NOTE + '.');
+    bundle.evolution = evolutionFromStream(streamed, samples, cfg);
+    notes.push('Genealogy streamed from the .hxlg: ' + (bundle.evolution.origins ? STREAM_NOTE : PREPARED_NOTE) + '.');
     if (bundle.series) bundle.phases = phasesFromSeries(bundle.series, samples, null, info, params, cfg);
     return bundle;
 }
@@ -1273,10 +1624,10 @@ async function readHxlgBlob(blob, opts = {}) {
     const bundle = genealogyBundle(H, streamed, {name: name.replace(/\.hxlg$/i, ''), cfg,
         sources: {hxlg: {file: name, bytes: blob.size, lastModified: blob.lastModified ?? null, sha256: null}},
         software: {analysisVersion: FGEA.VERSION, computedInPage: true, reader: `streamed (blob.slice, ${chunk} organisms per chunk)`}});
-    bundle.meta.readStats = {seconds: +((now() - t0) / 1000).toFixed(2), chunk, peakGenomesHeld: streamed.peakSlots, genomeBytesHeld: gs.heldBytes(), organisms: L, deltas: H.deltas};
+    bundle.meta.readStats = {seconds: +((now() - t0) / 1000).toFixed(2), chunk, peakGenomesHeld: streamed.peakSlots, peakOriginsHeld: streamed.peakOrigins, peakLineages: streamed.peakLineages, genomeBytesHeld: gs.heldBytes(), organisms: L, deltas: H.deltas};
     return bundle;
 }
-Object.assign(FGEA, {readHxlgBlob, HXLG_SECTIONS, isHxlg, hxlgPrefix, hxlgHeader, GenealogyStream, samplesFromHxlgSeries, defaultAnalysisConfig, evolutionWithoutOrigins, phasesFromSeries, genealogyBundle, PREPARED_NOTE});
+Object.assign(FGEA, {readHxlgBlob, HXLG_SECTIONS, isHxlg, hxlgPrefix, hxlgHeader, GenealogyStream, samplesFromHxlgSeries, defaultAnalysisConfig, evolutionFromStream, roundOrigins, phasesFromSeries, genealogyBundle, PREPARED_NOTE, PREPARED_ORIGINS_NOTE, STREAM_NOTE});
 
 if (typeof module !== 'undefined' && module.exports) module.exports = FGEA; else root.FGEA = FGEA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
