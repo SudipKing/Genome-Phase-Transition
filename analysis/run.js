@@ -3,7 +3,8 @@
 // steps it without drawing, and writes per-sample metrics plus the genealogy export.
 //
 // usage: node analysis/run.js --seed 1 --ticks 200000 --out runs/s1 [--genealogy] [--lineageGenomes]
-//        [--instrument [--profileEvery K]] [--checkpointEvery T | --checkpointAt t1,t2]
+//        [--instrument [--profileEvery K] [--activityEvery T] [--genBin G] [--lifeEdges a,b,…]]
+//        [--checkpointEvery T | --checkpointAt t1,t2]
 
 const fs = require('fs');
 const path = require('path');
@@ -29,7 +30,12 @@ fs.mkdirSync(out, {recursive: true});
 const {createSim} = require('./sim.js');
 const checkpoint = require('./checkpoint.js');
 const instrument = !!args.instrument;
-const sim = createSim({seed, params: overrides, repo, instrument});
+// Instrumentation options (read-only counters; they do not change the simulation):
+// --genBin G groups executions by organism generation in bins of G generations (default 10);
+// --lifeEdges a,b,… sets the lifespan strata for outcome comparisons (default 10,30,100,300,1000,3000).
+const instrOpts = instrument ? {genBin: args.genBin ? parseInt(args.genBin) : 10,
+    lifeEdges: args.lifeEdges ? String(args.lifeEdges).split(',').map(Number) : undefined} : false;
+const sim = createSim({seed, params: overrides, repo, instrument: instrOpts});
 const blobs = sim.blobs;
 const hexca = sim.hexca, stats = sim.stats, P = sim.P;
 const {N, ncond, n} = hexca;
@@ -79,6 +85,9 @@ const dominantGenomes = {};   // genome string -> first tick seen as dominant
 const profileEvery = args.profileEvery !== undefined ? parseInt(args.profileEvery) : 10;
 const activityPath = path.join(out, 'activity.jsonl' + (args.plainSnapshots ? '' : '.gz'));
 const profilePath = path.join(out, 'profiles.jsonl' + (args.plainSnapshots ? '' : '.gz'));
+// --activityEvery T: activity window length in ticks (default: the reporting period). Windows are
+// independent of samples, so finer windows need no change to the simulation's reporting period.
+const activityEvery = args.activityEvery ? parseInt(args.activityEvery) : period;
 for (const f of [activityPath, profilePath]) if (fs.existsSync(f)) fs.unlinkSync(f);
 if (instrument) for (const f of [activityPath, profilePath]) runStorage.resetFile(f);
 // --checkpointEvery T / --checkpointAt t1,t2: full resumable state (checkpoint.js) for experiments.
@@ -98,6 +107,11 @@ for (let t = 1; t <= ticks; t++) {
         const file = path.join('checkpoints', 'tick-' + hexca.tick + '.hxck');
         checkpoint.save(sim, path.join(out, file), {sourceRun: path.basename(out), seed});
         checkpoints.push({tick: hexca.tick, file: file.split(path.sep).join('/')});
+    }
+    if (instrument && hexca.tick % activityEvery === 0) {
+        const rec = sim.instr.flush();
+        rec.tick = hexca.tick;
+        runStorage.appendJsonl(activityPath, rec, !args.plainSnapshots);
     }
     if (hexca.tick % period !== 0) continue;
 
@@ -124,9 +138,6 @@ for (let t = 1; t <= ticks; t++) {
         genomes: genomeSnapshot
     });
     if (instrument) {
-        const rec = sim.instr.flush();
-        rec.tick = hexca.tick;
-        runStorage.appendJsonl(activityPath, rec, !args.plainSnapshots);
         if (profileEvery > 0 && samples.length % profileEvery === profileEvery - 1) {
             // Genomes are referenced by their index in this tick's genome snapshot (not repeated).
             const gIndex = new Map(gSorted.map(([key], idx) => [key, idx]));
@@ -227,6 +238,7 @@ runStorage.completeRun(storedRun, {
     snapshotFile: storedRun.snapshotFile, sampleCount: samples.length,
     instrumented: instrument, activityFile: instrument ? path.basename(activityPath) : null,
     profileFile: instrument && profileEvery > 0 ? path.basename(profilePath) : null, profileEvery: instrument ? profileEvery : null,
+    activityEvery: instrument ? activityEvery : null, instrumentation: instrument ? {genBin: sim.instr.genBin, lifeEdges: sim.instr.lifeEdges} : null,
     checkpoints, historyTicks: Number.isFinite(historyTicks) ? historyTicks : null,
     software: (() => { const crypto = require('crypto'), h = crypto.createHash('sha256');
         for (const f of require('./sim.js').SIM_FILES) h.update(fs.readFileSync(path.join(repo, f)));

@@ -26,6 +26,12 @@
 //
 // Counters are summed over a reporting window and returned by flush(). Per-organism
 // lifetime outcomes are added when the organism dies (completed lifetimes only).
+//
+// Also kept (record.ext, see flush): executions by the executing organism's generation
+// (founders = 0, child = parent + 1; unknown for organisms alive at a mid-run attach), the
+// share of its genome an organism executed during its completed life, and outcome counts of
+// carriers stratified by lifespan, so executed-vs-not comparisons can be made between
+// organisms that lived about as long.
 
 class RuleInstrumentation {
     constructor(hexca, opts) {
@@ -57,11 +63,24 @@ class RuleInstrumentation {
         this.lastCond = new Int16Array(N).fill(-1); // condition executed last tick
         this.trigCond = new Int16Array(N).fill(-1); // condition whose execution queued reproduction this tick
         this.censored = new Uint8Array(N);          // alive at attach after tick 0: earlier history unknown
+        this.gen = new Int32Array(N);               // generation of the organism (-1 unknown)
+
+        // Executions by generation bin (bin = floor(generation / genBin)), sparse per window.
+        this.genBin = Math.max(1, opts.genBin | 0 || 10);
+        this.genRows = [];                          // bin → Float64Array(ncond), allocated on demand
+        // Completed lifetimes: share of the carried rules executed (deciles; last bin = all executed).
+        this.usedHist = new Float64Array(11);
+        // Lifespan strata for outcome comparisons: bin b = lifespans in [edges[b-1], edges[b]).
+        this.lifeEdges = (opts.lifeEdges || [10, 30, 100, 300, 1000, 3000]).slice();
+        this.nLife = this.lifeEdges.length + 1;
+        // strat[((b * ncond) + c) * 6 + j]: j = 0 executed n, 1 executed reproduced, 2 executed offspring,
+        //                                       3 carried-not-executed n, 4 … reproduced, 5 … offspring.
+        this.strat = new Float64Array(this.nLife * ncond * 6);
 
         const {color, genomes} = hexca;
         for (let i = 0; i < N; i++) {
             if (color[i] === -1) continue;
-            if (this.attachTick > 0) this.censored[i] = 1;
+            if (this.attachTick > 0) { this.censored[i] = 1; this.gen[i] = -1; }
             this._addCarrier(i, genomes, 1);
         }
     }
@@ -85,6 +104,7 @@ class RuleInstrumentation {
     encounter(i, c, rule) {
         const w = this.w, k = i * this.ncond + c;
         w.exposure[c]++;
+        const first = this.cellExp[k] === 0;
         this.cellExp[k]++;
         if (this.expWin[k] === 0) { this.expWin[k] = 1; w.distinctExposed[c]++; }
         const lc = this.lastCond[i];
@@ -94,6 +114,15 @@ class RuleInstrumentation {
         }
         if (rule === -1) { w.fatal[c]++; this.lastCond[i] = -1; return; }
         w.activation[c]++;
+        if (first) w.newActivators[c]++;
+        const g = this.gen[i];
+        if (g >= 0) {
+            w.execGenSum[c] += g;
+            const b = (g / this.genBin) | 0;
+            let row = this.genRows[b];
+            if (row === undefined) row = this.genRows[b] = new Float64Array(this.ncond);
+            row[c]++;
+        } else this.scalars.execGenUnknown++;
         this.output[c * this.n + rule]++;
         if (this.actWin[k] === 0) { this.actWin[k] = 1; w.distinctActivators[c]++; }
         this.lastCond[i] = c;
@@ -132,12 +161,15 @@ class RuleInstrumentation {
 
     // One condition of a newborn's genome. mech: 0 copied, 1 point reassignment,
     // 2 atrophy (locally unfired, globally encountered), 3 atrophy (globally absent), 4 positive insertion.
-    inherit(c, parentVal, childVal, mech) {
+    // parent: the parent's cell (its firedSelf still describes the parent's own life).
+    inherit(c, parentVal, childVal, mech, parent) {
         const w = this.w;
         if (mech === 1) w.pointEvents[c]++;
         if (parentVal !== -1) {
             w.transmissions[c]++;
-            if (childVal === parentVal) w.unchanged[c]++;
+            const pf = parent !== undefined && this.hexca.firedSelf[parent * this.ncond + c] !== 0;
+            if (pf) w.transFired[c]++;
+            if (childVal === parentVal) { w.unchanged[c]++; if (pf) w.unchangedFired[c]++; }
             else if (childVal === -1) {
                 if (mech === 1) w.lostPoint[c]++;
                 else if (mech === 2) w.lostAtrophyLocal[c]++;
@@ -160,6 +192,7 @@ class RuleInstrumentation {
         this.lastCond[child] = -1;
         this.trigCond[child] = -1;
         this.censored[child] = 0;
+        this.gen[child] = this.gen[parent] >= 0 ? this.gen[parent] + 1 : -1;
         this._addCarrier(child, this.hexca.genomes, 1);
         this.scalars.births++;
     }
@@ -175,15 +208,26 @@ class RuleInstrumentation {
         const life = hexca.tick - hexca.birthTick[i];
         const off = this.offspring[i], rep = off > 0 ? 1 : 0;
         s.deaths++; s.offspringOfDead += off; s.reproducedDead += rep; s.lifespanDead += life;
-        const w = this.w;
+        const w = this.w, edges = this.lifeEdges;
+        let lb = 0; while (lb < edges.length && life >= edges[lb]) lb++;
+        const st = this.strat, sb = lb * ncond * 6;
+        let carried = 0, used = 0;
         for (let c = 0; c < ncond; c++) {
-            if (genomes[base + c] !== -1) {
+            const has = genomes[base + c] !== -1, f = fired[base + c] !== 0;
+            if (has) {
                 w.carriedDeaths[c]++; w.carriedOffspring[c] += off; w.carriedReproduced[c] += rep; w.carriedLifespan[c] += life;
+                carried++;
+                const q = sb + c * 6 + (f ? 0 : 3);
+                st[q]++; st[q + 1] += rep; st[q + 2] += off;
             }
-            if (fired[base + c]) {
+            if (f) {
                 w.firedDeaths[c]++; w.firedOffspring[c] += off; w.firedReproduced[c] += rep; w.firedLifespan[c] += life;
+                if (has) used++;
             }
         }
+        s.usedRulesDead += used; s.genomeSizeDead += carried;
+        if (carried > 0) this.usedHist[Math.min(10, Math.floor(10 * used / carried))]++;
+        else s.emptyGenomeDead++;
     }
 
     endTick(liveCount) {
@@ -202,9 +246,44 @@ class RuleInstrumentation {
         rec.carriers = Array.from(this.carriers);
         rec.carrierOut = Array.from(this.carrierOut);
         for (const f in this.scalars) this.scalars[f] = 0;
+        const gen = [];
+        for (let b = 0; b < this.genRows.length; b++) {
+            const row = this.genRows[b]; if (row === undefined) continue;
+            const pairs = []; for (let c = 0; c < this.ncond; c++) if (row[c]) pairs.push(c, row[c]);
+            gen.push([b, pairs]);
+        }
+        // strat is sparse: [index, value, index, value, …] over the dense layout described in the constructor.
+        const strat = []; for (let q = 0; q < this.strat.length; q++) if (this.strat[q]) strat.push(q, this.strat[q]);
+        rec.ext = {genBin: this.genBin, gen, usedHist: Array.from(this.usedHist), lifeEdges: this.lifeEdges.slice(), strat};
+        this.genRows = []; this.usedHist.fill(0); this.strat.fill(0);
         this.expWin.fill(0); this.actWin.fill(0);
         this.windowStart = this.hexca.tick;
         return rec;
+    }
+
+    // Complete counter state, for resumable replays (analysis/replay.js): typed arrays plus
+    // plain JSON under meta. restore() puts it back into an instance attached to the same grid.
+    state() {
+        const st = {meta: {windowStart: this.windowStart, attachTick: this.attachTick, scalars: Object.assign({}, this.scalars),
+            genBin: this.genBin, lifeEdges: this.lifeEdges.slice(), fields: this.fields.slice()}};
+        for (const f of this.fields) st['w.' + f] = this.w[f];
+        for (const k of RuleInstrumentation.STATE_ARRAYS) st[k] = this[k];
+        const bins = [], rows = [];
+        this.genRows.forEach((row, b) => { if (row !== undefined) { bins.push(b); rows.push(row); } });
+        st.genBins = Int32Array.from(bins);
+        st.genData = new Float64Array(rows.length * this.ncond);
+        rows.forEach((row, j) => st.genData.set(row, j * this.ncond));
+        return st;
+    }
+    restore(st) {
+        const m = st.meta;
+        if (m.genBin !== this.genBin || JSON.stringify(m.lifeEdges) !== JSON.stringify(this.lifeEdges)) throw new Error('instrumentation state was saved with other settings');
+        this.windowStart = m.windowStart; this.attachTick = m.attachTick;
+        Object.assign(this.scalars, m.scalars);
+        for (const f of this.fields) this.w[f].set(st['w.' + f]);
+        for (const k of RuleInstrumentation.STATE_ARRAYS) this[k].set(st[k]);
+        this.genRows = [];
+        for (let j = 0; j < st.genBins.length; j++) this.genRows[st.genBins[j]] = Float64Array.from(st.genData.subarray(j * this.ncond, (j + 1) * this.ncond));
     }
 
     // Lifetime encounter profile of every living organism: [cell, [c, count, c, count, ...]].
@@ -229,11 +308,16 @@ RuleInstrumentation.CONDITION_FIELDS = [
     'gainedPoint', 'gainedPositive', 'pointEvents',
     'carriedDeaths', 'carriedOffspring', 'carriedReproduced', 'carriedLifespan',
     'firedDeaths', 'firedOffspring', 'firedReproduced', 'firedLifespan',
+    'newActivators', 'execGenSum', 'transFired', 'unchangedFired',
 ];
 RuleInstrumentation.SCALAR_FIELDS = [
     'ticks', 'liveTicks', 'births', 'ruleDeaths', 'randomDeaths', 'deaths', 'censoredDeaths',
     'offspringOfDead', 'reproducedDead', 'lifespanDead', 'transitions', 'energy',
     'reproQueued', 'reproSuccess', 'reproNoSpace', 'reproParentDied', 'reproTargetTaken',
+    'execGenUnknown', 'usedRulesDead', 'genomeSizeDead', 'emptyGenomeDead',
 ];
+
+RuleInstrumentation.STATE_ARRAYS = ['output', 'carriers', 'carrierOut', 'cellExp', 'expWin', 'actWin', 'offspring',
+    'lastCond', 'trigCond', 'censored', 'gen', 'usedHist', 'strat'];
 
 if (typeof module !== 'undefined') module.exports = RuleInstrumentation;

@@ -54,15 +54,15 @@ globalThis.__classes = {HexCA, Stats, OrganismLog, RuleInstrumentation};`;
         rng: {get: () => sandbox.__rngGet(), set: v => sandbox.__rngSet(v)},
         hexca: null, stats: null, instr: null,
         step() { this.hexca.update(); this.stats.update(); },
-        attachInstrumentation() {
-            this.instr = new this.classes.RuleInstrumentation(this.hexca);
+        attachInstrumentation(opts) {
+            this.instr = new this.classes.RuleInstrumentation(this.hexca, opts);
             this.hexca.instr = this.instr;
             return this.instr;
         },
     };
     if (build) {
         [sim.hexca, sim.stats] = sandbox.__make();
-        if (instrument) sim.attachInstrumentation();
+        if (instrument) sim.attachInstrumentation(typeof instrument === 'object' ? instrument : undefined);
     }
     return sim;
 }

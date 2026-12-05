@@ -264,6 +264,11 @@ is called. `index.html` does not load `instrumentation.js`.
 - Counters are `Float64Array` (per-window), so long windows cannot overflow. Per-cell lifetime encounter counts are
   `Int32Array`.
 
+Instrumentation v2 adds executions by organism generation, first executions per organism, the share of its
+genome an organism executed, lifespan-stratified outcome counts and the inheritance split by parent execution
+(`record.ext` and four fields); see [FUNCTIONAL-ACTIVITY.md](./FUNCTIONAL-ACTIVITY.md) for definitions, the
+audit of what historical exports can and cannot show, and the verified replay (`analysis/replay.js`).
+
 ### 3.2 What is counted, and where
 
 Per-condition fields (one value per condition per window; names as in `RuleInstrumentation.CONDITION_FIELDS`):
@@ -459,6 +464,13 @@ Generated from `FGEA.MEASURES` (fgea-1.0.0) by `node analysis/measures-doc.js`. 
 | **Gains by positive insertion** (`gainedPositive`) | Births where the child gained the rule by positive insertion (condition met by some living cell earlier in the same tick, positiveRate). | Instrumented mutation branch. | activity.jsonl | — | — |
 | **Losses by atrophy** (`lostAtrophy`) | Births where the child lost a rule the parent had never executed (use-dependent atrophy). | Instrumented mutation branch (local = condition met by some living cell earlier in the same tick; global = not met). | activity.jsonl | Atrophy protects only rules the parent itself executed: hexca.js copies firedParent from the parent's own firedParent, which is never set, so grand-parental use does not protect a rule. | Retention of executed rules is partly mechanical (atrophy protection), not only selection. |
 | **Losses by point mutation** (`lostPoint`) | Births where the child lost the rule by random reassignment to "no rule". | Instrumented mutation branch. | activity.jsonl | — | — |
+| **Executions** (`executions`) | Times the rule was applied: a living organism met the condition and its genome had an entry for it, so its next colour became the rule's output. | Counted in the compute pass of hexca.js at the moment the genome entry is applied (instrumentation.js encounter()). | activity.jsonl (run.js --instrument or analysis/replay.js) | None. | Not derivable from genome presence, genome snapshots or the .hxlg: those record which rules organisms carried, not which they used. |
+| **Distinct organisms executing** (`distinctBounds`) | How many different organisms executed the rule. Exact inside one recording window; over several windows the exact number lies between the bounds shown. | Lower bound = max(largest single-window count, organisms whose first-ever execution of the rule fell in the range); upper bound = sum of the per-window counts (an organism executing in k windows is counted k times). | activity.jsonl (v2 for the first-execution count) | Per-organism flags reset at birth and at each window boundary. | The exact count over arbitrary ranges would need per-organism event logs, which are deliberately not kept. |
+| **Opportunities (encounters)** (`opportunities`) | Encounters with the condition by any living organism. An encounter is the only way a rule can be selected: each organism meets exactly one condition per tick (a deterministic table lookup, no competing matches). | Counted for every living cell every tick, before the genome is consulted. | activity.jsonl | None. | Activation per opportunity is 1 for carriers by construction; it is not an informative rate here. |
+| **Share of the genome executed** (`genomeShareUsed`) | For organisms that died in the range: rules executed at least once during the life ÷ rules carried. Population value = Σ executed ÷ Σ carried; the histogram counts organisms by their own share (deciles). | At death, from the per-organism fired flags (hexca.js firedSelf) and the genome (instrumentation.js died()). | activity.jsonl (v2) | Completed lifetimes only; organisms alive at the end are not included. | Short-lived organisms meet few conditions, so their share is low regardless of the rules. |
+| **Mean generation of executors** (`meanExecGeneration`) | Average generation (founders = 0, child = parent + 1) of the organisms performing the executions. | Σ generation over executions ÷ executions; generation tracked per cell by the instrumentation from births. | activity.jsonl (v2) | Unknown (n/a) when instrumentation was attached mid-run. | — |
+| **Executions by generation** (`executionsByGeneration`) | Executions grouped by the generation of the executing organism, in bins of genBin generations. | Per-window sparse counts (bin, condition) summed over the range. | activity.jsonl (v2) | A generation bin spans many ticks and windows; bins near the edges of the range are partial. | — |
+| **Fidelity: parent executed vs not** (`fidelitySplit`) | Share of transmissions in which the child kept the parent's output, split by whether the parent executed the rule in its own life. | At reproduction, from the parent's fired flag for that condition (instrumentation.js inherit()). | activity.jsonl (v2) | None. | A difference is partly mechanical: atrophy can only remove rules the parent never executed (hexca.js), so lower fidelity for unexecuted rules is built into the engine, not evidence of selection. |
 
 #### Derived — arithmetic on observed counts (ratios, sums over windows)
 
@@ -483,6 +495,12 @@ Generated from `FGEA.MEASURES` (fgea-1.0.0) by `node analysis/measures-doc.js`. 
 | **Rule-profile similarity** (`profileSimilarity`) | 1 − mean total-variation distance between two populations' per-condition output distributions (no rule + each colour), weighted by how much either population carries or uses the condition. | As analysis/endpoints.js; under every colour relabeling the best one is reported alongside the raw value. | snapshots or activity | — | High similarity can come from shared initial priors (6-empty rules) and shared constraints; compare with the null. |
 | **Colour relabeling** (`relabeling`) | A permutation of colour labels applied to the condition's own colour, its neighbour counts and the rule output together. | FGEA.colourSpace (same mapping as analysis/colours.js); verified against the simulation in test-fgea.js. | conditions table | The update rule is exactly symmetric under relabeling (verified with mutation and random death off). Founder MTF lists put the own colour first, then the others in increasing label order, and mutation draws output labels directly, so with mutation on the symmetry holds in distribution, not draw by draw. | — |
 | **Recurrence across runs** (`recurrence`) | Number of independent runs in which a (relabeled) rule is carried by ≥ the prevalence threshold. | After canonical relabeling (dominant colour → R). | bundles | — | Runs with different surviving colours may relabel ambiguously; ties are listed. |
+| **Relative execution frequency** (`relFrequency`) | Share of all executions in the range that were executions of this rule. | executions / Σ executions. | activity.jsonl | None. | — |
+| **Carried but rarely executed** (`dormant`) | Rules carried by at least the chosen share of the population on average, whose carriers executed them at most the chosen rate per carrier-tick (or never) in the range. | prevalence ≥ threshold and executions / carrier-ticks ≤ threshold. | activity.jsonl | Thresholds are settings, shown on the page. | Rarely executed is not useless: a rule met rarely may still matter when it is met. |
+| **Effective number of active rules** (`effectiveActiveRules`) | Functional diversity of the population: Hill number of order 1 (exp of Shannon entropy) of the distribution of executions over conditions. | hill1(executions per condition). | activity.jsonl | None. | Counts how evenly use is spread, not which outputs are produced (see functional diversity for condition × output). |
+| **Functional similarity** (`functionalSimilarity`) | Similarity of what two populations (ranges, stages) did: 1 − total-variation distance between their distributions of executions over (condition, output). | 1 − ½ Σ \|pA − pB\|. | activity.jsonl | Same rule space and colour labels. | Colour relabelling across runs is handled in the cross-run tab, not here. |
+| **Genetic similarity** (`geneticSimilarity`) | Similarity of what two populations carried: 1 − mean over conditions of the absolute difference in carrier frequency (prevalence). | 1 − (1/ncond) Σ \|prevalenceA − prevalenceB\|. | activity.jsonl | Prevalence = carrier-ticks / live-ticks in the range. | Ignores which output is carried. |
+| **Active rule sets of founder lineages** (`lineageActiveSets`) | For each founder lineage alive at a profile tick: rules executed by at least half of its living organisms (active set) and rules carried by at least half (present set); pairs compared by Jaccard index. | From per-organism lifetime encounter profiles (living organisms; every encounter of a living organism was an execution) and their genomes. | profiles.jsonl + genome lists | Lineages with at least 20 living organisms. | Late in a run often only one founder lineage survives; then there is nothing to compare. |
 
 #### Association — compares groups of organisms; not evidence that a rule causes anything
 
@@ -493,6 +511,8 @@ Generated from `FGEA.MEASURES` (fgea-1.0.0) by `node analysis/measures-doc.js`. 
 | **Reproduction association** (`reproAssociation`) | Difference in the share reproducing: executed minus carried-but-never-executed, with a 95% CI. | propDiff (normal approximation). | activity.jsonl | Lifetimes treated as independent. | A positive value means users of the rule reproduced more often, not that the rule made them. Lifespan confounds it; compare offspringPerTick. |
 | **Offspring per lifetime-tick \| executed** (`offspringPerTick`) | Offspring per tick lived among organisms that executed the rule (rate, less sensitive to lifespan than the share reproducing). | firedOffspring / firedLifespan. | activity.jsonl | Completed lifetimes. | Not causal. |
 | **Lifespan \| executed** (`survivalAssociation`) | Mean lifespan of organisms that executed the rule vs carried but never executed. | firedLifespan / firedDeaths vs (carriedLifespan − firedLifespan)/(carriedDeaths − firedDeaths). | activity.jsonl | Completed lifetimes. | Reverse causation: long-lived organisms meet more conditions, so they execute more rules. |
+| **Reproduction difference, lifespan-matched** (`stratRepro`) | Difference in the share of completed lives that produced at least one offspring between organisms that executed the rule and organisms that carried it without executing it, compared within lifespan strata and pooled (Mantel–Haenszel). | Strata by lifespan (instrumentation lifeEdges, default 10, 30, 100, 300, 1000, 3000 ticks); MH weights n1·n0/(n1+n0); normal-approximation interval. | activity.jsonl (v2) | Lives treated as independent; the range is a set of recording windows (time is also held roughly fixed). | Not causal. Executing a rule requires meeting its condition, which depends on where and with whom the organism lived. Matching on lifespan removes the largest bias, not every bias. |
+| **Offspring difference, lifespan-matched** (`stratOffspring`) | Same comparison for the mean number of offspring per completed life. | Mantel–Haenszel-weighted difference of stratum means. | activity.jsonl (v2) | As above. | Not causal; no interval (offspring counts are not binomial). |
 
 #### Inferred — reconstructed from the family tree (depends on complete genealogy)
 
@@ -917,6 +937,7 @@ to re-embed it (`test-fgea.js` fails if the copy has drifted).
 
 ```
 node analysis/test-fgea.js
+node analysis/test-activity.js
 node analysis/test-origins.js
 node analysis/test-prepare.js
 node analysis/test-hxlg-upload.js
@@ -935,7 +956,9 @@ is unchanged); reproducibility of analysis outputs; and that the page's embedded
 if the page is absent). `test-origins.js` checks rule origins, emergence events, rule histories, persistence and
 depth on a genealogy small enough to work out by hand, equality with `evolutionFromLog`, and independence from
 chunking and checkpoint restores. `test-prepare.js` and `test-hxlg-upload.js` check the prepared and browser paths
-(see DATA-ARCHITECTURE.md). The other three are the existing lineage-export and cluster tests. `measures-doc.js --write` regenerates section 5 of this file
+(see DATA-ARCHITECTURE.md). `test-activity.js` checks the instrumentation v2 counters against an independent
+recount, the functional-activity analyses against direct calculation and across window sizes, and the verified
+replay (divergence detection, crash and resume, reuse, bounded memory); see FUNCTIONAL-ACTIVITY.md section 7. The other three are the existing lineage-export and cluster tests. `measures-doc.js --write` regenerates section 5 of this file
 from `FGEA.MEASURES` (without `--write` it prints the tables).
 
 ---

@@ -65,7 +65,7 @@ The aggregates and origins use the same definitions as `FGEA.evolutionFromLog`, 
 Defaults can also be set in `analysis/data/config.json`, for example `{"chunk": 100000, "memoryMB": 512}`. Later sources win in this order: defaults, config.json, environment, flags.
 
 - **Memory target.** After each chunk, the memory in use is compared with the target. If it is over, a `MemoryBudgetError` stops the job. Completed chunks are kept, and the message says which setting to lower. Allocation failures are caught and reported the same way (exit code 3) instead of crashing.
-- **One heavy job at a time.** `prepare.js`, `fgea.js analyze` and `experiment.js` take a lock file (`<tmp>/fgea-heavy-job.lock`, holding the process id). A second heavy job refuses to start until the first ends, unless `--allowConcurrent` is given. A lock left by a process that died is taken over.
+- **One heavy job at a time.** `prepare.js`, `fgea.js analyze`, `experiment.js` and `replay.js` take a lock file (`<tmp>/fgea-heavy-job.lock`, holding the process id). A second heavy job refuses to start until the first ends, unless `--allowConcurrent` is given. A lock left by a process that died is taken over.
 - **Experiments run one simulation at a time** (`--parallel` now defaults to 1).
 - **`fgea.js analyze` guard.** Before parsing a genealogy whole, it estimates the memory needed (about 7 × the `.hxlg` size, measured). If that exceeds the target, it stops and prints the `prepare.js` and `--prepared` commands to use instead; `--inMemory` overrides this.
 - **Cache size.** The caches (genome blocks, column blocks) have fixed maximum sizes, and nothing keeps one entry per organism in memory.
