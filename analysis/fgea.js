@@ -373,6 +373,10 @@ function writeCsvs(bundle, outFile) {
 
 if (require.main === module) {
     const [cmd, ...rest] = process.argv.slice(2);
+    // Phase-resolved genome comparison lives in phase-genomes.js: `fgea.js phases <run>` = `phase-genomes.js analyze <run>`,
+    // `fgea.js phases-compare <a.json> <b.json> …` = `phase-genomes.js compare …`.
+    if (cmd === 'phases' || cmd === 'phases-compare') require('./phase-genomes.js').main([cmd === 'phases' ? 'analyze' : 'compare', ...rest]).then(code => process.exit(code));
+    else {
     const a = parseArgs(rest);
     const t0 = Date.now();
     if (cmd === 'analyze') {
@@ -399,7 +403,8 @@ if (require.main === module) {
         if (out.comparison) for (const p of out.comparison.pairs) console.error(`  ${p.a} vs ${p.b}: presence ${p.rawPresence.toFixed(3)} raw, ${p.relabeledPresence.toFixed(3)} relabeled (${p.bestPerm}), null ${p.nullMean.toFixed(3)}±${(p.nullSD || 0).toFixed(3)}, z ${p.z === null ? 'n/a' : p.z.toFixed(1)}; activity ${p.rawActivity.toFixed(3)} → ${p.relabeledActivity.toFixed(3)}`);
         console.error(`wrote ${file}`);
     } else {
-        console.error('usage: node analysis/fgea.js analyze <runDir|file.hxlg> | compare <bundles...>'); process.exit(2);
+        console.error('usage: node analysis/fgea.js analyze <runDir|file.hxlg> | compare <bundles...> | phases <runDir|file.hxlg> | phases-compare <phase-genomes.json...>'); process.exit(2);
+    }
     }
 }
 
