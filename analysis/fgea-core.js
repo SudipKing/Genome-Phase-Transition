@@ -11,6 +11,7 @@
 //   1. measurement registry           5. phase detection and transitions (Component D)
 //   2. rule activity (Component A)    6. cross-run convergence and colour relabeling
 //   3. rule evolution (Component B)   7. experiment summaries
+//                                     8. phase-resolved genome comparison (analysis/PHASE-GENOMES.md)
 
 (function (root) {
 'use strict';
@@ -999,8 +1000,8 @@ function optimalPartition(cols, T, {penalty, minSeg = 3}) {
     const cps = []; let e = T; while (e > 0 && prev[e] > 0) { cps.push(prev[e]); e = prev[e]; }
     return cps.reverse();
 }
-function detectChangePoints(series, {metrics, penaltyMult = 3, minSeg = 3} = {}) {
-    const all = metrics || [].concat(...Object.values(FGEA.METRIC_GROUPS));
+function detectChangePoints(series, {metrics, penaltyMult = 3, minSeg = 3, groups = FGEA.METRIC_GROUPS} = {}) {
+    const all = metrics || [].concat(...Object.values(groups));
     const {used, cols, T} = standardise(series, all);
     const penalty = penaltyMult * Math.max(1, used.length) * Math.log(Math.max(T, 2));
     const idx = optimalPartition(cols, T, {penalty, minSeg});
@@ -1009,11 +1010,14 @@ function detectChangePoints(series, {metrics, penaltyMult = 3, minSeg = 3} = {})
 FGEA.DEFAULT_CP_GRID = {penaltyMults: [1.5, 3, 6, 12], minSegs: [3, 5], metricSets: ['all', 'population', 'genetic', 'functional', 'lineage'], tolerance: 2};
 // Runs the detector over a grid of settings and clusters the change points that agree within
 // ±tolerance samples. support = share of configurations finding a change in that cluster.
-function robustTransitions(series, grid = FGEA.DEFAULT_CP_GRID) {
+// groups: the metric groups that grid.metricSets name (default FGEA.METRIC_GROUPS; section 8 passes
+// its genetic-composition group).
+function robustTransitions(series, grid = FGEA.DEFAULT_CP_GRID, groups = FGEA.METRIC_GROUPS) {
     const configs = [];
     for (const pm of grid.penaltyMults) for (const ms of grid.minSegs) for (const set of grid.metricSets) {
-        const metrics = set === 'all' ? null : FGEA.METRIC_GROUPS[set];
-        const r = detectChangePoints(series, {metrics, penaltyMult: pm, minSeg: ms});
+        const metrics = set === 'all' ? null : groups[set];
+        if (set !== 'all' && !metrics) continue;
+        const r = detectChangePoints(series, {metrics, penaltyMult: pm, minSeg: ms, groups});
         if (!r.metrics.length) continue;
         configs.push({penaltyMult: pm, minSeg: ms, metricSet: set, metrics: r.metrics, changeIndices: r.changeIndices});
     }
@@ -1031,9 +1035,9 @@ function robustTransitions(series, grid = FGEA.DEFAULT_CP_GRID) {
         const sets = {}; for (const c of cfgs) sets[c.metricSet] = (sets[c.metricSet] || 0) + 1;
         // Which individual metrics shift here: per-metric detector with the middle penalty.
         const shifts = [];
-        for (const m of [].concat(...Object.values(FGEA.METRIC_GROUPS))) {
+        for (const m of [].concat(...Object.values(groups))) {
             if (!series[m]) continue;
-            const r = detectChangePoints(series, {metrics: [m], penaltyMult: 3, minSeg: 3});
+            const r = detectChangePoints(series, {metrics: [m], penaltyMult: 3, minSeg: 3, groups});
             if (r.changeIndices.some(i => Math.abs(i - at) <= tol)) {
                 const y = series[m], pre = y.slice(Math.max(0, at - 5), at).filter(Number.isFinite), post = y.slice(at, at + 5).filter(Number.isFinite);
                 shifts.push({metric: m, before: mean(pre), after: mean(post)});
@@ -1421,6 +1425,9 @@ class GenealogyStream {
         this.rAgeSum = mk('rAgeSum');
         this.gBits = mk('gBits');
         this.slotOf = null; this.free = null; this.release = null; this.oFree = null; this.linOf = null; this.linFree = null; this.pOver = null; this.aliveIds = null; this.cAlive = null;
+        // Optional observer, called once per organism in birth order with its full genome (section 8's
+        // CheckpointCapture uses it). Not part of the saved state: set it again after fromState.
+        this.onOrganism = null;
         this.rFirstBirth.fill(INF32); this.rFirstGen.fill(INF32); this.rLastGen.fill(-1); this.rLast.fill(-1);
         this._rebuild();
     }
@@ -1515,6 +1522,7 @@ class GenealogyStream {
                 }
             }
             this.sId[s] = id; this.sGen[s] = g; this.sFdr[s] = f; this.sBirth[s] = b; this.sDeath[s] = dth;
+            if (this.onOrganism) this.onOrganism(id, p, f, b, dth, g, G, o);
             const alive = b < T && (dth < 0 || dth >= T);
             this.sAlive[s] = alive ? 1 : 0;
             if (g > this.maxGeneration) this.maxGeneration = g;
@@ -1833,7 +1841,9 @@ function genealogyBundle(H, streamed, {name, sources = {}, software = {analysisV
 }
 // Reads a .hxlg from a Blob/File (browser upload, or fs.openAsBlob in Node) a chunk at a time with
 // blob.slice — only one chunk's ranges are in memory — and returns its fgea-bundle-v1.
-// opts: {name, chunk (organisms, default 100000), onProgress(done, total, stream, ms) (may be async)}.
+// opts: {name, chunk (organisms, default 100000), onProgress(done, total, stream, ms) (may be async),
+//   capture(header, samples, cfg) → capture ticks or null: if given, a CheckpointCapture (section 8)
+//   rides along and its result is returned as bundle.phaseCapture (not serialisable; for the page)}.
 async function readHxlgBlob(blob, opts = {}) {
     const chunk = opts.chunk || 100000, now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()), t0 = now();
     const read = async (off, len) => new Uint8Array(await blob.slice(off, off + len).arrayBuffer());
@@ -1850,6 +1860,9 @@ async function readHxlgBlob(blob, opts = {}) {
         return new Ty(u8.buffer, u8.byteOffset, count);
     };
     const gs = new GenealogyStream({ncond: H.ncond, n: H.n || params.n, organisms: L, exportTick: H.exportedAtTick, windowTicks: cfg.windowTicks, sampleTicks});
+    const capTicks = opts.capture ? opts.capture(H, samples, cfg) : null;
+    const cap = capTicks && capTicks.length ? new CheckpointCapture({ticks: capTicks, ncond: H.ncond}) : null;
+    if (cap) gs.onOrganism = (id, p, f, b, d, g, G, o) => cap.add(id, p, f, b, d, g, G, o);
     for (let start = 0; start < L; start += chunk) {
         const count = Math.min(chunk, L - start);
         const c = {start, count, parent: await sec('parent', start, count), founder: await sec('founder', start, count),
@@ -1868,9 +1881,926 @@ async function readHxlgBlob(blob, opts = {}) {
         sources: {hxlg: {file: name, bytes: blob.size, lastModified: blob.lastModified ?? null, sha256: null}},
         software: {analysisVersion: FGEA.VERSION, computedInPage: true, reader: `streamed (blob.slice, ${chunk} organisms per chunk)`}});
     bundle.meta.readStats = {seconds: +((now() - t0) / 1000).toFixed(2), chunk, peakGenomesHeld: streamed.peakSlots, peakOriginsHeld: streamed.peakOrigins, peakLineages: streamed.peakLineages, genomeBytesHeld: gs.heldBytes(), organisms: L, deltas: H.deltas};
+    if (cap) Object.defineProperty(bundle, 'phaseCapture', {value: {...cap.finish(), header: H, reconstruction: streamed.reconstruction}, enumerable: false});
     return bundle;
 }
 Object.assign(FGEA, {readHxlgBlob, HXLG_SECTIONS, isHxlg, hxlgPrefix, hxlgHeader, GenealogyStream, samplesFromHxlgSeries, defaultAnalysisConfig, evolutionFromStream, roundOrigins, phasesFromSeries, genealogyBundle, PREPARED_NOTE, PREPARED_ORIGINS_NOTE, STREAM_NOTE});
+
+// ═════════════════════════════════════════════════════════════ 8. phase-resolved genome comparison
+// Compares the genome populations of evolutionary phases and checkpoints. Definitions, assumptions and
+// limitations: analysis/PHASE-GENOMES.md. Everything here works on small, exact summaries:
+//   • a population is a list of unique genomes with counts (from a genome snapshot, or captured from the
+//     family tree by CheckpointCapture together with organism, founder, parent and ancestor ids);
+//   • mean pairwise distances within and between populations are computed exactly from per-condition
+//     state counts (profiles), so no organism pair is ever enumerated;
+//   • clustering is the representative (no-chaining) clustering of analysis/genome-clusters.js on
+//     rule-presence patterns, and clusters of different checkpoints are matched by genome similarity
+//     (the rule that built the clusters) and, with a family tree, by descent — never by cluster number.
+const PG = {VERSION: 'fgea-phase-genomes-1.0.0'};
+const PG_SYMCODE = (() => { const m = new Int8Array(128).fill(-1); m[46] = 0; for (let k = 0; k < SYM.length; k++) m[SYM.charCodeAt(k)] = k + 1; return m; })();
+
+// ── 8.1 checkpoint populations from a family tree, in birth order, in bounded memory
+// Feed every organism in id (= birth) order: add(id, parent, founder, birth, death, generation, G, o),
+// where G[o .. o+ncond) is its full genome (outputs, -1 = no rule). For each capture tick T it keeps the
+// organisms alive at T (birth < T and (death < 0 or death ≥ T)) with their genome, and for every
+// organism it tracks its ancestor alive at each capture tick: the organism itself if alive at T, else
+// (born at or after T) its parent's ancestor at T. A parent is always alive at its child's birth, so
+// this is exact; only organisms not yet dead are held (the live map), plus the captured populations.
+class CheckpointCapture {
+    constructor({ticks, ncond}) {
+        this.ticks = Array.from(new Set(ticks)).sort((a, b) => a - b); this.K = this.ticks.length; this.ncond = ncond;
+        // live organisms (not yet dead): ancestor ids at every capture tick in a slot pool, freed at death
+        this.cap = 0; this.liveAnc = new Int32Array(0); this.slotOf = new Map(); this.free = [];
+        this.release = new Map(); this.relTick = -1; this.done = 0; this.peakLive = 0;
+        this.pops = this.ticks.map(() => ({id: [], founder: [], parent: [], gen: [], genome: [], anc: []}));
+        this._a = new Int32Array(this.K);
+    }
+    _grow() { const cap = Math.max(1024, this.cap * 2), a = new Int32Array(cap * this.K); a.set(this.liveAnc); this.liveAnc = a; for (let s = cap - 1; s >= this.cap; s--) this.free.push(s); this.cap = cap; }
+    add(id, parent, founder, birth, death, gen, G, o) {
+        if (id !== this.done) throw new Error(`capture expected organism ${this.done}, got ${id}`);
+        this.done++;
+        for (; this.relTick < birth; this.relTick++) {
+            const l = this.release.get(this.relTick);
+            if (l) { for (const x of l) { this.free.push(this.slotOf.get(x)); this.slotOf.delete(x); } this.release.delete(this.relTick); }
+        }
+        const K = this.K, T = this.ticks, ps = parent >= 0 ? this.slotOf.get(parent) : -1, a = this._a;
+        if (ps === undefined) throw new Error(`organism ${id}'s parent ${parent} is not alive at its birth (tick ${birth})`);
+        let key = null;
+        for (let k = 0; k < K; k++) {
+            if (birth < T[k]) a[k] = death < 0 || death >= T[k] ? id : -1;
+            else a[k] = ps >= 0 ? this.liveAnc[ps * K + k] : -1;
+        }
+        for (let k = 0; k < K; k++) {
+            if (a[k] !== id) continue;
+            if (key === null) { key = ''; for (let c = 0; c < this.ncond; c++) key += G[o + c] < 0 ? '.' : SYM[G[o + c]]; }
+            const P = this.pops[k]; P.id.push(id); P.founder.push(founder); P.parent.push(parent); P.gen.push(gen); P.genome.push(key); for (let j = 0; j < K; j++) P.anc.push(a[j]);
+        }
+        if (death >= 0 && death <= birth) return;   // cannot be anyone's parent
+        if (!this.free.length) this._grow();
+        const s = this.free.pop(); this.liveAnc.set(a, s * K); this.slotOf.set(id, s);
+        if (death >= 0) { let l = this.release.get(death); if (!l) this.release.set(death, l = []); l.push(id); }
+        if (this.slotOf.size > this.peakLive) this.peakLive = this.slotOf.size;
+    }
+    // Checkpoint for analysis/data/job.js (typed arrays + JSON meta).
+    state() {
+        const K = this.K, ids = [...this.slotOf.keys()], st = {meta: {ticks: this.ticks, ncond: this.ncond, relTick: this.relTick, done: this.done, peakLive: this.peakLive, popN: this.pops.map(p => p.id.length)}};
+        st.liveId = Int32Array.from(ids); st.liveAnc = new Int32Array(ids.length * K);
+        ids.forEach((x, i) => { const s = this.slotOf.get(x); st.liveAnc.set(this.liveAnc.subarray(s * K, s * K + K), i * K); });
+        const rel = []; for (const [t, l] of this.release) for (const x of l) rel.push(t, x);
+        st.release = Int32Array.from(rel);
+        for (const k of ['id', 'founder', 'parent', 'gen', 'anc']) st['p_' + k] = Int32Array.from([].concat(...this.pops.map(p => p[k])));
+        const tot = st.p_id.length; st.p_genome = new Uint8Array(tot * this.ncond);
+        let i = 0; for (const p of this.pops) for (const g of p.genome) { for (let c = 0; c < this.ncond; c++) st.p_genome[i * this.ncond + c] = g.charCodeAt(c); i++; }
+        return st;
+    }
+    static fromState(st) {
+        const M = st.meta, cap = new CheckpointCapture({ticks: M.ticks, ncond: M.ncond}), K = cap.K;
+        cap.relTick = M.relTick; cap.done = M.done; cap.peakLive = M.peakLive;
+        for (let i = 0; i < st.liveId.length; i++) { if (!cap.free.length) cap._grow(); const s = cap.free.pop(); cap.liveAnc.set(st.liveAnc.subarray(i * K, i * K + K), s * K); cap.slotOf.set(st.liveId[i], s); }
+        for (let i = 0; i < st.release.length; i += 2) { const t = st.release[i]; let l = cap.release.get(t); if (!l) cap.release.set(t, l = []); l.push(st.release[i + 1]); }
+        let i = 0;
+        M.popN.forEach((nP, k) => { const P = cap.pops[k]; for (let j = 0; j < nP; j++, i++) {
+            P.id.push(st.p_id[i]); P.founder.push(st.p_founder[i]); P.parent.push(st.p_parent[i]); P.gen.push(st.p_gen[i]);
+            for (let x = 0; x < K; x++) P.anc.push(st.p_anc[i * K + x]);
+            let g = ''; for (let c = 0; c < M.ncond; c++) g += String.fromCharCode(st.p_genome[i * M.ncond + c]); P.genome.push(g);
+        } });
+        return cap;
+    }
+    // → {ticks, pops: [{tick, N, keys, counts, org: {id, founder, parent, gen, genome (index into keys), anc (N × K), tickIndex}}]}
+    finish() {
+        const K = this.K;
+        const pops = this.pops.map((P, k) => {
+            const N = P.id.length, idx = new Map(), keys = [], counts = [], genome = new Int32Array(N);
+            for (let j = 0; j < N; j++) {
+                let u = idx.get(P.genome[j]); if (u === undefined) { idx.set(P.genome[j], u = keys.length); keys.push(P.genome[j]); counts.push(0); }
+                counts[u]++; genome[j] = u;
+            }
+            return {tick: this.ticks[k], ticks: [this.ticks[k]], N, keys, counts, source: 'genealogy',
+                org: {id: Int32Array.from(P.id), founder: Int32Array.from(P.founder), parent: Int32Array.from(P.parent), gen: Int32Array.from(P.gen), genome, anc: Int32Array.from(P.anc), tickIndex: new Int32Array(N).fill(k)}};
+        });
+        return {ticks: this.ticks.slice(), pops, peakLive: this.peakLive};
+    }
+}
+// Compact, JSON-safe storage of captured populations (genomes packed at ceil(log2(n+1)) bits per
+// condition, base64), so a saved result can be re-analysed (other t, units, pairs) without the raw data.
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function pgB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 3) { const a = u8[i], b = u8[i + 1] ?? 0, c = u8[i + 2] ?? 0, v = (a << 16) | (b << 8) | c; s += B64[v >> 18] + B64[(v >> 12) & 63] + (i + 1 < u8.length ? B64[(v >> 6) & 63] : '=') + (i + 2 < u8.length ? B64[v & 63] : '='); } return s; }
+function pgUnB64(s) { const m = new Int8Array(128).fill(-1); for (let i = 0; i < 64; i++) m[B64.charCodeAt(i)] = i; const pad = s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0, out = new Uint8Array(s.length / 4 * 3 - pad);
+    for (let i = 0, j = 0; i < s.length; i += 4) { const v = (m[s.charCodeAt(i)] << 18) | (m[s.charCodeAt(i + 1)] << 12) | ((m[s.charCodeAt(i + 2)] & 63) << 6) | (m[s.charCodeAt(i + 3)] & 63); if (j < out.length) out[j++] = v >> 16; if (j < out.length) out[j++] = (v >> 8) & 255; if (j < out.length) out[j++] = v & 255; } return out; }
+function pgPack(pops, ncond, n) {
+    const bits = Math.ceil(Math.log2(n + 1)), per = Math.ceil(ncond * bits / 8);
+    return {encoding: `${bits} bits per condition (0 = no rule, 1 + output), base64`, ncond, n, bits, pops: pops.map(p => {
+        const buf = new Uint8Array(p.keys.length * per);
+        p.keys.forEach((g, u) => { for (let c = 0; c < ncond; c++) { const v = PG_SYMCODE[g.charCodeAt(c)], b0 = u * per * 8 + c * bits; for (let x = 0; x < bits; x++) if (v >> x & 1) buf[(b0 + x) >> 3] |= 1 << ((b0 + x) & 7); } });
+        const o = {tick: p.tick, N: p.N, counts: p.counts.slice(), genomes: pgB64(buf)};
+        if (p.org) o.org = {id: Array.from(p.org.id), founder: Array.from(p.org.founder), parent: Array.from(p.org.parent), gen: Array.from(p.org.gen), genome: Array.from(p.org.genome), anc: Array.from(p.org.anc)};
+        return o;
+    })};
+}
+function pgUnpack(packed, captureTicks) {
+    const {ncond, n, bits} = packed, per = Math.ceil(ncond * bits / 8), tix = captureTicks ? new Map(captureTicks.map((t, k) => [t, k])) : null;
+    return new Map(packed.pops.map(p => {
+        const buf = pgUnB64(p.genomes), U = p.counts.length, keys = new Array(U);
+        for (let u = 0; u < U; u++) { let g = ''; for (let c = 0; c < ncond; c++) { const b0 = u * per * 8 + c * bits; let v = 0; for (let x = 0; x < bits; x++) if (buf[(b0 + x) >> 3] >> ((b0 + x) & 7) & 1) v |= 1 << x; g += v ? SYM[v - 1] : '.'; } keys[u] = g; }
+        const pop = {tick: p.tick, ticks: [p.tick], N: p.N, keys, counts: p.counts.slice(), source: p.org ? 'genealogy' : 'snapshot', org: null};
+        if (p.org) pop.org = {id: Int32Array.from(p.org.id), founder: Int32Array.from(p.org.founder), parent: Int32Array.from(p.org.parent), gen: Int32Array.from(p.org.gen), genome: Int32Array.from(p.org.genome), anc: Int32Array.from(p.org.anc), tickIndex: new Int32Array(p.N).fill(tix.get(p.tick))};
+        return [p.tick, pop];
+    }));
+}
+// A population from one genome-snapshot line ({tick, genomes: [[genome, count], …]}): no organism ids.
+function pgFromSnapshot(line) {
+    const keys = [], counts = []; let N = 0;
+    for (const [g, k] of line.genomes) { keys.push(g); counts.push(k); N += k; }
+    return {tick: line.tick, ticks: [line.tick], N, keys, counts, source: 'snapshot', org: null};
+}
+// Pools populations (a phase or a tick range): every organism-sample counts once per tick it was taken
+// at, so an organism alive at three pooled ticks counts three times. Organism rows keep their tick.
+function pgPool(pops) {
+    if (pops.length === 1) return pops[0];
+    const idx = new Map(), keys = [], counts = []; let N = 0;
+    const withOrg = pops.every(p => p.org), K = withOrg ? pops[0].org.anc.length / Math.max(1, pops[0].N) : 0;
+    const orgParts = [];
+    for (const p of pops) {
+        const remap = new Int32Array(p.keys.length);
+        p.keys.forEach((g, u) => { let v = idx.get(g); if (v === undefined) { idx.set(g, v = keys.length); keys.push(g); counts.push(0); } counts[v] += p.counts[u]; remap[u] = v; });
+        N += p.N;
+        if (withOrg) orgParts.push({p, remap});
+    }
+    let org = null;
+    if (withOrg) {
+        const cat = k => { const a = new Int32Array(N); let i = 0; for (const {p} of orgParts) { a.set(p.org[k], i); i += p.N; } return a; };
+        org = {id: cat('id'), founder: cat('founder'), parent: cat('parent'), gen: cat('gen'), tickIndex: cat('tickIndex'), genome: new Int32Array(N), anc: new Int32Array(N * K)};
+        let i = 0; for (const {p, remap} of orgParts) { for (let j = 0; j < p.N; j++) org.genome[i + j] = remap[p.org.genome[j]]; org.anc.set(p.org.anc, i * K); i += p.N; }
+    }
+    return {tick: pops[pops.length - 1].tick, ticks: pops.flatMap(p => p.ticks), N, keys, counts, source: pops[0].source, org, pooled: pops.length};
+}
+
+// ── 8.2 exact population measures from per-condition state counts
+// Profile: counts per condition and state (0 = no rule, 1 + o = output o), length ncond·(n+1).
+function pgProfile(pop, ncond, n) {
+    const nO = n + 1, prof = new Float64Array(ncond * nO);
+    pop.keys.forEach((g, u) => { const k = pop.counts[u]; for (let c = 0; c < ncond; c++) prof[c * nO + PG_SYMCODE[g.charCodeAt(c)]] += k; });
+    return prof;
+}
+// Profile from carriers by output (FGEA reconstruction / activity carrierOut, layout [c][o]) and the living count.
+function pgProfileFromCarriers(carrierOut, live, ncond, n) {
+    const nO = n + 1, prof = new Float64Array(ncond * nO);
+    for (let c = 0; c < ncond; c++) { let car = 0; for (let o = 0; o < n; o++) { prof[c * nO + 1 + o] = carrierOut[c * n + o]; car += carrierOut[c * n + o]; } prof[c * nO] = live - car; }
+    return prof;
+}
+// Mean distance between two organisms drawn from the population(s). Fine distance = conditions whose
+// state differs (absent vs present, or different output); presence distance = conditions where exactly
+// one has a rule (the clustering distance). Within one population pairs are of two distinct organisms.
+function pgWithin(prof, N, n) {
+    const nO = n + 1, ncond = prof.length / nO, pairs = N * (N - 1);
+    if (!(pairs > 0)) return {fine: null, presence: null};
+    let fine = 0, pres = 0;
+    for (let c = 0; c < ncond; c++) {
+        let same = 0, car = 0; for (let s = 0; s < nO; s++) { const x = prof[c * nO + s]; same += x * (x - 1); if (s) car += x; }
+        const none = prof[c * nO];
+        fine += 1 - same / pairs; pres += 1 - (none * (none - 1) + car * (car - 1)) / pairs;
+    }
+    return {fine, presence: pres};
+}
+function pgBetween(pA, NA, pB, NB, n) {
+    const nO = n + 1, ncond = pA.length / nO;
+    if (!(NA > 0 && NB > 0)) return {fine: null, presence: null};
+    let fine = 0, pres = 0;
+    for (let c = 0; c < ncond; c++) {
+        let same = 0, carA = 0, carB = 0;
+        for (let s = 0; s < nO; s++) { same += pA[c * nO + s] * pB[c * nO + s]; if (s) { carA += pA[c * nO + s]; carB += pB[c * nO + s]; } }
+        fine += 1 - same / (NA * NB);
+        pres += 1 - (pA[c * nO] * pB[c * nO] + carA * carB) / (NA * NB);
+    }
+    return {fine, presence: pres};
+}
+// Between-population comparison: mean distances, net divergence (between minus the mean of the two
+// within values; 0 when the populations are as different from each other as from themselves) and
+// differentiation (net / between, an F_ST-like share of the between distance not explained by diversity).
+function pgCompare(pA, NA, pB, NB, n) {
+    const nO = n + 1, ncond = pA.length / nO;
+    const wA = pgWithin(pA, NA, n), wB = pgWithin(pB, NB, n), b = pgBetween(pA, NA, pB, NB, n);
+    const net = k => b[k] === null || wA[k] === null || wB[k] === null ? null : b[k] - (wA[k] + wB[k]) / 2;
+    let prevDiff = 0;
+    for (let c = 0; c < ncond; c++) prevDiff += Math.abs((1 - pA[c * nO] / NA) - (1 - pB[c * nO] / NB));
+    const fA = Float64Array.from(pA, v => v / NA), fB = Float64Array.from(pB, v => v / NB);
+    return {betweenFine: b.fine, betweenPresence: b.presence, withinFineA: wA.fine, withinFineB: wB.fine, withinPresenceA: wA.presence, withinPresenceB: wB.presence,
+        netFine: net('fine'), netPresence: net('presence'), differentiation: b.fine > 0 && net('fine') !== null ? net('fine') / b.fine : null,
+        geneticSimilarity: 1 - prevDiff / ncond, profileSimilarity: presenceSimilarity(fA, fB, n)};
+}
+function pgGenomeStats(pop, top = 5) {
+    const order = pop.counts.map((k, u) => u).sort((a, b) => pop.counts[b] - pop.counts[a] || (pop.keys[a] < pop.keys[b] ? -1 : 1));
+    let simpson = 0; for (const k of pop.counts) simpson += (k / pop.N) ** 2;
+    return {unique: pop.keys.length, effGenomes: hill1(pop.counts), simpson, topGenomeShare: pop.N ? pop.counts[order[0]] / pop.N : null,
+        singletonShare: pop.N ? pop.counts.filter(k => k === 1).length / pop.N : null,
+        top: order.slice(0, top).map(u => ({genome: pop.keys[u], count: pop.counts[u], share: pop.counts[u] / pop.N}))};
+}
+function pgProfileStats(prof, N, n, {richness = 0.05} = {}) {
+    const nO = n + 1, ncond = prof.length / nO, w = pgWithin(prof, N, n);
+    let rules = 0, alleles = 0, fixed = 0;
+    for (let c = 0; c < ncond; c++) { rules += (N - prof[c * nO]) / N; for (let o = 1; o < nO; o++) { const f = prof[c * nO + o] / N; if (f >= richness) alleles++; if (f >= 0.99) fixed++; } }
+    return {N, meanRules: rules, piFine: w.fine, piPresence: w.presence, withinSimilarity: w.fine === null ? null : 1 - w.fine / ncond, alleleRichness: alleles, fixedAlleles: fixed};
+}
+
+// ── 8.3 clusters (same rule as analysis/genome-clusters.js representativeClusters)
+const pgPopcount = x => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
+function pgBitDistance(a, ao, b, bo, W) { let d = 0; for (let w = 0; w < W; w++) d += pgPopcount(a[ao + w] ^ b[bo + w]); return d; }
+// Unique rule-presence patterns, most organisms first (ties: presence key ascending), with their
+// exact genomes. bits: W words per pattern, packed in one Uint32Array.
+function pgPatterns(pop, ncond) {
+    const W = Math.ceil(ncond / 32), byKey = new Map();
+    pop.keys.forEach((g, u) => {
+        let key = ''; for (let c = 0; c < ncond; c++) key += g.charCodeAt(c) === 46 ? '0' : '1';
+        let p = byKey.get(key); if (!p) byKey.set(key, p = {key, count: 0, exact: []});
+        p.count += pop.counts[u]; p.exact.push(u);
+    });
+    const list = [...byKey.values()].sort((a, b) => b.count - a.count || (a.key < b.key ? -1 : 1));
+    const bits = new Uint32Array(list.length * W), patternOf = new Int32Array(pop.keys.length);
+    list.forEach((p, i) => { for (let c = 0; c < ncond; c++) if (p.key.charCodeAt(c) === 49) bits[i * W + (c >>> 5)] |= 1 << (c & 31); for (const u of p.exact) patternOf[u] = i;
+        p.exact.sort((a, b) => pop.counts[b] - pop.counts[a] || a - b); p.rules = 0; for (let c = 0; c < ncond; c++) if (p.key.charCodeAt(c) === 49) p.rules++; });
+    return {W, list, bits, patternOf, count: Int32Array.from(list, p => p.count)};
+}
+// Representative clustering: patterns, most organisms first, join the first representative within t;
+// otherwise they become a representative. Returns label (representative's pattern index) per pattern.
+function pgRepresentatives(P, t) {
+    const U = P.list.length, reps = [], label = new Int32Array(U), {bits, W} = P;
+    for (let i = 0; i < U; i++) {
+        let home = -1;
+        for (const r of reps) if (pgBitDistance(bits, r * W, bits, i * W, W) <= t) { home = r; break; }
+        if (home < 0) { reps.push(i); home = i; }
+        label[i] = home;
+    }
+    return {reps, label};
+}
+// The representative of `reps` (pattern indices into Q) that pattern i of P would join: first within t.
+function pgJoin(P, i, Q, reps, t) { for (const r of reps) if (pgBitDistance(P.bits, i * P.W, Q.bits, r * Q.W, P.W) <= t) return r; return -1; }
+// Cluster summary of one population at threshold t: listed clusters (≥ minShare, at most maxListed)
+// with profiles; the rest is "other". clusterOfPattern maps every pattern to a listed index or -1.
+function pgClusters(pop, P, t, ncond, n, {minShare = 0.01, maxListed = 24} = {}) {
+    const {reps, label} = pgRepresentatives(P, t), size = new Map();
+    for (let i = 0; i < label.length; i++) size.set(label[i], (size.get(label[i]) || 0) + P.list[i].count);
+    const repOrder = reps.slice().sort((a, b) => size.get(b) - size.get(a) || a - b);
+    const listedReps = repOrder.filter(r => size.get(r) / pop.N >= minShare).slice(0, maxListed), listedIndex = new Map(listedReps.map((r, k) => [r, k]));
+    const clusterOfPattern = Int32Array.from(label, l => listedIndex.has(l) ? listedIndex.get(l) : -1);
+    const nO = n + 1, profs = listedReps.map(() => new Float64Array(ncond * nO)), other = new Float64Array(ncond * nO), maxD = listedReps.map(() => 0), sumD = listedReps.map(() => 0);
+    pop.keys.forEach((g, u) => {
+        const i = P.patternOf[u], k = clusterOfPattern[i], cnt = pop.counts[u], pr = k >= 0 ? profs[k] : other;
+        for (let c = 0; c < ncond; c++) pr[c * nO + PG_SYMCODE[g.charCodeAt(c)]] += cnt;
+    });
+    for (let i = 0; i < label.length; i++) { const k = clusterOfPattern[i]; if (k < 0) continue; const d = pgBitDistance(P.bits, i * P.W, P.bits, listedReps[k] * P.W, P.W); if (d > maxD[k]) maxD[k] = d; sumD[k] += d * P.list[i].count; }
+    const listed = listedReps.map((r, k) => {
+        const N = size.get(r), w = pgWithin(profs[k], N, n);
+        return {k, organisms: N, share: N / pop.N, patterns: 0, representative: pop.keys[P.list[r].exact[0]], repPattern: r, representativeRules: P.list[r].rules,
+            meanDistToRep: sumD[k] / N, maxDistToRep: maxD[k], piFine: w.fine, piPresence: w.presence};
+    });
+    for (let i = 0; i < label.length; i++) if (clusterOfPattern[i] >= 0) listed[clusterOfPattern[i]].patterns++;
+    const sizes = reps.map(r => size.get(r)), otherN = pop.N - listed.reduce((s, c) => s + c.organisms, 0);
+    return {t, clusters: reps.length, effClusters: hill1(sizes), largestShare: Math.max(0, ...sizes) / pop.N, over1pct: sizes.filter(s => s >= 0.01 * pop.N).length,
+        listed, otherOrganisms: otherN, otherShare: otherN / pop.N, profiles: profs, otherProfile: other, reps, label, clusterOfPattern, listedReps};
+}
+// Dominance at several thresholds: is the population a few recurring structures or many unrelated genomes?
+function pgDominance(pop, P, ts) {
+    return ts.map(t => {
+        const {reps, label} = pgRepresentatives(P, t), size = new Map();
+        for (let i = 0; i < label.length; i++) size.set(label[i], (size.get(label[i]) || 0) + P.list[i].count);
+        const s = [...size.values()].sort((a, b) => b - a);
+        return {t, clusters: reps.length, effClusters: hill1(s), largestShare: s[0] / pop.N, top3Share: (s[0] + (s[1] || 0) + (s[2] || 0)) / pop.N,
+            inClustersOver1pct: s.filter(x => x >= 0.01 * pop.N).reduce((a, b) => a + b, 0) / pop.N};
+    });
+}
+
+// ── 8.4 one unit (checkpoint, phase or range): everything later comparisons need
+function pgSummarizeUnit(unit, pop, ctx) {
+    const {ncond, n, t, dominanceTs, minShare, maxListed} = ctx;
+    const prof = pgProfile(pop, ncond, n), P = pgPatterns(pop, ncond);
+    const cl = pgClusters(pop, P, t, ncond, n, {minShare, maxListed});
+    const out = {...unit, N: pop.N, ticks: pop.ticks, source: pop.source, pooled: pop.pooled || 1,
+        ...pgProfileStats(prof, pop.N, n), ...pgGenomeStats(pop), patterns: P.list.length,
+        profile: Array.from(prof),
+        clusters: {t, clusters: cl.clusters, effClusters: cl.effClusters, largestShare: cl.largestShare, over1pct: cl.over1pct, otherShare: cl.otherShare,
+            listed: cl.listed.map((c, k) => ({...c, profile: Array.from(cl.profiles[k])}))},
+        dominance: pgDominance(pop, P, dominanceTs)};
+    if (pop.org) out.lineage = pgUnitLineage(pop, P, cl, ctx);
+    // private, not serialised: used by pair comparisons
+    Object.defineProperty(out, '_work', {value: {pop, P, cl, prof}, enumerable: false, writable: true});
+    return out;
+}
+function pgUnitLineage(pop, P, cl, ctx) {
+    const byF = new Map(), N = pop.N;
+    for (let j = 0; j < N; j++) byF.set(pop.org.founder[j], (byF.get(pop.org.founder[j]) || 0) + 1);
+    const fs = [...byF.entries()].sort((a, b) => b[1] - a[1]);
+    const clusters = cl.listed.map(() => new Map());
+    for (let j = 0; j < N; j++) { const k = cl.clusterOfPattern[P.patternOf[pop.org.genome[j]]]; if (k >= 0) { const m = clusters[k]; m.set(pop.org.founder[j], (m.get(pop.org.founder[j]) || 0) + 1); } }
+    let gsum = 0; for (let j = 0; j < N; j++) gsum += pop.org.gen[j];
+    return {founders: fs.length, effFounders: hill1(fs.map(x => x[1])), topFounders: fs.slice(0, 5).map(([f, k]) => ({founder: f, share: k / N})), meanGeneration: gsum / N,
+        clusterFounders: clusters.map(m => { const v = [...m.entries()].sort((a, b) => b[1] - a[1]), tot = v.reduce((s, x) => s + x[1], 0);
+            return {founders: v.length, effFounders: hill1(v.map(x => x[1])), topFounder: v.length ? v[0][0] : null, topFounderShare: tot ? v[0][1] / tot : null}; })};
+}
+
+// ── 8.5 rule composition between two units (presence and, where measured, execution)
+// alleles = (condition, output). A "core" allele is carried by ≥ θ of the population.
+function pgRuleComposition(A, B, info, n, {thetas = [0.25, 0.5, 0.75, 0.95], theta = 0.5, top = 20, actA = null, actB = null, prior = null} = {}) {
+    const nO = n + 1, ncond = info.length, NA = A.N, NB = B.N, pA = A.profile, pB = B.profile;
+    const rows = [];
+    for (let c = 0; c < ncond; c++) for (let o = 0; o < n; o++) {
+        const fa = pA[c * nO + 1 + o] / NA, fb = pB[c * nO + 1 + o] / NB;
+        if (fa === 0 && fb === 0) continue;
+        rows.push({c, o, rule: info[c].label + ' → ' + SYM[o], fa, fb, d: fb - fa, prior: prior ? prior[c] : null});
+    }
+    const sets = thetas.map(th => {
+        let shared = 0, lost = 0, gained = 0, uni = 0;
+        for (const r of rows) { const a = r.fa >= th, b = r.fb >= th; if (a && b) shared++; else if (a) lost++; else if (b) gained++; if (a || b) uni++; }
+        return {theta: th, shared, lost, gained, jaccard: uni ? shared / uni : null};
+    });
+    const lab = r => ({c: r.c, o: r.o, rule: r.rule, fa: r.fa, fb: r.fb, d: r.d, prior: r.prior});
+    const out = {theta, sets,
+        gained: rows.filter(r => r.fa < theta && r.fb >= theta).sort((a, b) => b.d - a.d).map(lab),
+        lost: rows.filter(r => r.fa >= theta && r.fb < theta).sort((a, b) => a.d - b.d).map(lab),
+        increased: rows.slice().sort((a, b) => b.d - a.d).filter(r => r.d > 0).slice(0, top).map(lab),
+        decreased: rows.slice().sort((a, b) => a.d - b.d).filter(r => r.d < 0).slice(0, top).map(lab),
+        newAlleles: rows.filter(r => r.fa === 0).length, extinctAlleles: rows.filter(r => r.fb === 0).length,
+        conditionsGained: 0, conditionsLost: 0};
+    for (let c = 0; c < ncond; c++) { const a = 1 - pA[c * nO] / NA, b = 1 - pB[c * nO] / NB; if (a < theta && b >= theta) out.conditionsGained++; if (a >= theta && b < theta) out.conditionsLost++; }
+    if (actA && actB) {
+        // Execution: share of all executions in the unit's activity windows (FGEA activity, per condition × output).
+        const tA = sum(actA) || 0, tB = sum(actB) || 0;
+        if (tA > 0 && tB > 0) {
+            const arows = [];
+            for (let c = 0; c < ncond; c++) for (let o = 0; o < n; o++) {
+                const ea = actA[c * n + o] / tA, eb = actB[c * n + o] / tB, fa = pA[c * nO + 1 + o] / NA, fb = pB[c * nO + 1 + o] / NB;
+                if (ea || eb || fa >= theta || fb >= theta) arows.push({c, o, rule: info[c].label + ' → ' + SYM[o], fa, fb, ea, eb, de: eb - ea});
+            }
+            out.active = {functionalSimilarity: activitySimilarity(Float64Array.from(actA, v => v / tA), Float64Array.from(actB, v => v / tB)),
+                moreActive: arows.slice().sort((a, b) => b.de - a.de).slice(0, top), lessActive: arows.slice().sort((a, b) => a.de - b.de).slice(0, top),
+                carriedNotExecutedA: arows.filter(r => r.fa >= theta && r.ea === 0).length, carriedNotExecutedB: arows.filter(r => r.fb >= theta && r.eb === 0).length,
+                startedExecuting: arows.filter(r => r.ea === 0 && r.eb > 0).length, stoppedExecuting: arows.filter(r => r.ea > 0 && r.eb === 0).length};
+        } else out.active = null;
+    }
+    return out;
+}
+// Alleles whose frequency rises (or falls) across ordered units: Spearman ρ with unit order and net change.
+function pgRuleTrends(units, info, n, {minChange = 0.2, minRho = 0.8, top = 25} = {}) {
+    if (units.length < 3) return null;
+    const nO = n + 1, ncond = info.length, x = units.map((_, i) => i), out = [];
+    for (let c = 0; c < ncond; c++) for (let o = 0; o < n; o++) {
+        const y = units.map(u => u.profile[c * nO + 1 + o] / u.N), d = y[y.length - 1] - y[0];
+        if (Math.abs(d) < minChange) continue;
+        const rho = spearman(x, y);
+        if (Number.isFinite(rho) && Math.abs(rho) >= minRho) out.push({c, o, rule: info[c].label + ' → ' + SYM[o], first: y[0], last: y[y.length - 1], change: d, rho, values: y});
+    }
+    return {increasing: out.filter(r => r.change > 0).sort((a, b) => b.change - a.change).slice(0, top), decreasing: out.filter(r => r.change < 0).sort((a, b) => a.change - b.change).slice(0, top),
+        rule: `|last − first| ≥ ${minChange} and |Spearman ρ with unit order| ≥ ${minRho}`};
+}
+
+// ── 8.6 cluster correspondence between two units (A earlier than B)
+// Genetic: each organism of B joins the first A representative within t — the rule that built A's
+// clusters — or none (a genome A's clustering would not have placed in any existing cluster).
+// Same in reverse for A organisms against B's representatives. Descent (family tree only): each B
+// organism's ancestor alive at A's last tick, and that ancestor's A cluster. Shares, never cluster numbers.
+function pgCorrespond(UA, UB, ctx, {splitMin = 0.2, novelMin = 0.5} = {}) {
+    const A = UA._work, B = UB._work, t = ctx.t, la = A.cl.listed.length, lb = B.cl.listed.length;
+    const toA = new Int32Array(B.P.list.length), toB = new Int32Array(A.P.list.length);   // listed index, -1 other, -2 none
+    for (let i = 0; i < B.P.list.length; i++) { const r = pgJoin(B.P, i, A.P, A.cl.reps, t); toA[i] = r < 0 ? -2 : A.cl.clusterOfPattern[r]; }
+    for (let i = 0; i < A.P.list.length; i++) { const r = pgJoin(A.P, i, B.P, B.cl.reps, t); toB[i] = r < 0 ? -2 : B.cl.clusterOfPattern[r]; }
+    // flows: rows = A listed + other(la) ; cols = B listed + other(lb) + none(lb+1)
+    const fwd = Array.from({length: la + 1}, () => new Array(lb + 2).fill(0)), back = Array.from({length: lb + 1}, () => new Array(la + 2).fill(0));
+    const col = (k, l) => k >= 0 ? k : k === -1 ? l : l + 1;
+    for (let i = 0; i < A.P.list.length; i++) fwd[col(A.cl.clusterOfPattern[i], la)][col(toB[i], lb)] += A.P.list[i].count;
+    for (let i = 0; i < B.P.list.length; i++) back[col(B.cl.clusterOfPattern[i], lb)][col(toA[i], la)] += B.P.list[i].count;
+    const n = ctx.n, dist = A.cl.listed.map((_, i) => B.cl.listed.map((_, j) => {
+        const c = pgCompare(A.cl.profiles[i], A.cl.listed[i].organisms, B.cl.profiles[j], B.cl.listed[j].organisms, n); return {net: c.netFine, between: c.betweenFine};
+    }));
+    // descent
+    let descent = null;
+    if (A.pop.org && B.pop.org && ctx.tickIndex) {
+        const kA = ctx.tickIndex.get(Math.max(...UA.ticks));
+        if (kA !== undefined && Math.max(...UA.ticks) < Math.min(...UB.ticks)) {
+            const K = ctx.K, homeA = new Map(), aTick = A.pop.org.tickIndex;
+            for (let j = 0; j < A.pop.N; j++) if (aTick[j] === kA) homeA.set(A.pop.org.id[j], A.cl.clusterOfPattern[A.P.patternOf[A.pop.org.genome[j]]]);
+            const D = Array.from({length: lb + 1}, () => new Array(la + 2).fill(0));
+            const ancestors = new Set(), ancByCluster = Array.from({length: lb + 1}, () => new Set());
+            for (let j = 0; j < B.pop.N; j++) {
+                const kb = col(B.cl.clusterOfPattern[B.P.patternOf[B.pop.org.genome[j]]], lb), a = B.pop.org.anc[j * K + kA];
+                const ka = a >= 0 && homeA.has(a) ? col(homeA.get(a), la) : la + 1;
+                D[kb][ka]++; if (a >= 0) { ancestors.add(a); ancByCluster[kb].add(a); }
+            }
+            descent = {fromTick: Math.max(...UA.ticks), flows: D, ancestors: ancestors.size, ancestorsOfAlive: homeA.size, ancestorsByCluster: ancByCluster.map(s => s.size)};
+        }
+    }
+    const sizeA = A.cl.listed.map(c => c.organisms), sizeB = B.cl.listed.map(c => c.organisms);
+    // fates of A clusters
+    const fates = A.cl.listed.map((c, i) => {
+        const row = fwd[i], matched = row.slice(0, lb + 1).reduce((a, b) => a + b, 0) / sizeA[i];
+        const targets = []; for (let j = 0; j < lb; j++) if (row[j] / sizeA[i] >= splitMin) targets.push(j);
+        let fate;
+        if (matched < splitMin) fate = 'disappeared';
+        else if (targets.length >= 2) fate = 'split';
+        else if (targets.length === 0) fate = 'dispersed';
+        else {
+            const j = targets[0], srcs = []; for (let i2 = 0; i2 < la; i2++) if (back[j][i2] / sizeB[j] >= splitMin) srcs.push(i2);
+            fate = srcs.length >= 2 ? 'merged' : 'persisted';
+        }
+        const tgt = targets.length ? targets[0] : null, shareRatio = tgt !== null ? UB.clusters.listed[tgt].share / c.share : null;
+        const out = {k: i, share: c.share, fate, matchedShare: matched, targets: targets.map(j => ({k: j, share: row[j] / sizeA[i]})), shareRatio,
+            change: fate === 'persisted' ? (shareRatio > 1.5 ? 'expanded' : shareRatio < 2 / 3 ? 'contracted' : 'stable') : null};
+        if (descent) { let d = 0; for (let j = 0; j < lb + 1; j++) d += descent.flows[j][i]; out.descendantsInB = d; out.descendantShareOfB = d / UB.N; }
+        return out;
+    });
+    // origins of B clusters
+    const origins = B.cl.listed.map((c, j) => {
+        const row = back[j], novel = row[la + 1] / sizeB[j], srcs = [];
+        for (let i = 0; i < la; i++) if (row[i] / sizeB[j] >= splitMin) srcs.push({k: i, share: row[i] / sizeB[j]});
+        const kind = novel >= novelMin ? 'new' : srcs.length >= 2 ? 'merged' : srcs.length === 1 ? 'continues' : 'mixed';
+        const out = {k: j, share: c.share, kind, novelShare: novel, fromOther: row[la] / sizeB[j], geneticSources: srcs};
+        if (descent) {
+            const D = descent.flows[j], tot = D.reduce((a, b) => a + b, 0), ds = [];
+            for (let i = 0; i < la; i++) if (D[i] / tot >= splitMin) ds.push({k: i, share: D[i] / tot});
+            out.descentSources = ds; out.descentFromOther = D[la] / tot; out.ancestors = descent.ancestorsByCluster[j];
+            // resemblance vs descent
+            const g = srcs.length ? srcs.slice().sort((a, b) => b.share - a.share)[0] : null;
+            if (!g) out.resemblanceVsDescent = novel >= novelMin ? 'new structure (no genetic match in A)' : 'no single genetic source';
+            else { const dShare = D[g.k] / tot; out.descentFromGeneticSource = dShare;
+                out.resemblanceVsDescent = dShare >= 0.5 ? 'resembles and descends from the same A cluster' : dShare < splitMin ? 'resembles an A cluster it mostly does not descend from (convergence candidate)' : 'partly inherited'; }
+        }
+        return out;
+    });
+    // convergence among persisting clusters
+    const pers = fates.filter(f => f.fate === 'persisted' || f.fate === 'merged'), conv = [];
+    for (let x = 0; x < pers.length; x++) for (let y = x + 1; y < pers.length; y++) {
+        const i = pers[x].k, i2 = pers[y].k, j = pers[x].targets[0].k, j2 = pers[y].targets[0].k;
+        const before = pgCompare(A.cl.profiles[i], sizeA[i], A.cl.profiles[i2], sizeA[i2], n).netFine;
+        const after = j === j2 ? 0 : pgCompare(B.cl.profiles[j], sizeB[j], B.cl.profiles[j2], sizeB[j2], n).netFine;
+        conv.push({a: [i, i2], b: [j, j2], netBefore: before, netAfter: after, change: after - before, sameTarget: j === j2});
+    }
+    return {a: UA.id, b: UB.id, t, flowsForward: fwd, flowsBack: back, distances: dist, fates, origins, convergence: conv, descent,
+        summary: {disappeared: fates.filter(f => f.fate === 'disappeared').length, split: fates.filter(f => f.fate === 'split').length, merged: fates.filter(f => f.fate === 'merged').length,
+            persisted: fates.filter(f => f.fate === 'persisted').length, dispersed: fates.filter(f => f.fate === 'dispersed').length, newInB: origins.filter(o => o.kind === 'new').length,
+            unmatchedShareOfB: back.reduce((s, r) => s + r[la + 1], 0) / UB.N, unmatchedShareOfA: fwd.reduce((s, r) => s + r[lb + 1], 0) / UA.N}};
+}
+
+// ── 8.7 lineage: founder lineages over units, convergence between lineages, coalescence of clusters
+function pgFounderLineages(units, ctx, {minShare = 0.05, maxLineages = 8} = {}) {
+    const withOrg = units.filter(u => u._work.pop.org);
+    if (!withOrg.length) return null;
+    const n = ctx.n, ncond = ctx.ncond, nO = n + 1;
+    const shares = withOrg.map(u => { const m = new Map(), o = u._work.pop.org; for (let j = 0; j < u.N; j++) m.set(o.founder[j], (m.get(o.founder[j]) || 0) + 1); return m; });
+    const tracked = new Map();
+    shares.forEach((m, k) => { for (const [f, c] of m) if (c / withOrg[k].N >= minShare) tracked.set(f, (tracked.get(f) || 0) + 1); });
+    const founders = [...tracked.entries()].sort((a, b) => b[1] - a[1]).slice(0, maxLineages).map(x => x[0]);
+    const profs = withOrg.map(u => {
+        const o = u._work.pop.org, map = new Map(founders.map(f => [f, {N: 0, prof: new Float64Array(ncond * nO)}]));
+        for (let j = 0; j < u.N; j++) { const e = map.get(o.founder[j]); if (!e) continue; e.N++; const g = u._work.pop.keys[o.genome[j]]; for (let c = 0; c < ncond; c++) e.prof[c * nO + PG_SYMCODE[g.charCodeAt(c)]]++; }
+        return map;
+    });
+    const pairs = [];
+    for (let x = 0; x < founders.length; x++) for (let y = x + 1; y < founders.length; y++) {
+        const traj = withOrg.map((u, k) => { const a = profs[k].get(founders[x]), b = profs[k].get(founders[y]);
+            return a.N >= ctx.minLineageOrganisms && b.N >= ctx.minLineageOrganisms ? pgCompare(a.prof, a.N, b.prof, b.N, n).netFine : null; });
+        const pts = traj.map((v, k) => [k, v]).filter(p => p[1] !== null);
+        pairs.push({founders: [founders[x], founders[y]], netDivergence: traj, firstShared: pts.length ? pts[0][1] : null, lastShared: pts.length ? pts[pts.length - 1][1] : null,
+            trend: pts.length >= 3 ? spearman(pts.map(p => p[0]), pts.map(p => p[1])) : null,
+            verdict: pts.length < 2 ? 'not co-occurring' : pts[pts.length - 1][1] < pts[0][1] * 0.8 ? 'converging' : pts[pts.length - 1][1] > pts[0][1] * 1.25 ? 'diverging' : 'no clear change'});
+    }
+    return {founders, units: withOrg.map(u => u.id), shares: withOrg.map((u, k) => founders.map(f => (shares[k].get(f) || 0) / u.N)), pairs, minShare,
+        note: 'Different founders share no recorded ancestor: genetic resemblance between founder lineages arose independently (shared mutation biases and positive insertion included), not by common descent.'};
+}
+// For each listed cluster of each unit: how many distinct ancestors its members had at every earlier capture tick.
+function pgCoalescence(U, ctx) {
+    const W = U._work; if (!W.pop.org) return null;
+    const K = ctx.K, o = W.pop.org, minTick = Math.min(...U.ticks), lb = W.cl.listed.length;
+    const ks = ctx.captureTicks.map((t, k) => [t, k]).filter(([t]) => t < minTick);
+    const sets = ks.map(() => Array.from({length: lb + 1}, () => new Set()));
+    for (let j = 0; j < U.N; j++) { const kb = W.cl.clusterOfPattern[W.P.patternOf[o.genome[j]]], c = kb < 0 ? lb : kb; ks.forEach(([, k], x) => { const a = o.anc[j * K + k]; if (a >= 0) sets[x][c].add(a); }); }
+    const all = ks.map((_, x) => { const s = new Set(); for (const z of sets[x]) for (const a of z) s.add(a); return s.size; });
+    return {ticks: ks.map(x => x[0]), population: all, clusters: W.cl.listed.map((_, c) => ks.map((_, x) => sets[x][c].size))};
+}
+
+// ── 8.8 genetic composition series and data-driven phase boundaries
+PG.COMPOSITION = ['piFine', 'piPresence', 'meanRules', 'alleleRichness', 'turnover', 'effGenomes', 'topGenomeShare'];
+// samples: [{tick, N, prof, genome?: {effGenomes, unique, topGenomeShare}}] in tick order.
+function pgCompositionSeries(samples, n) {
+    const S = samples.length, out = {tick: [], N: [], piFine: [], piPresence: [], meanRules: [], alleleRichness: [], fixedAlleles: [], turnover: [], netDivFromFinal: [], netDivFromStart: [],
+        effGenomes: [], uniqueGenomes: [], topGenomeShare: []};
+    const last = samples[S - 1], first = samples[0];
+    samples.forEach((s, i) => {
+        const st = pgProfileStats(s.prof, s.N, n);
+        out.tick.push(s.tick); out.N.push(s.N); out.piFine.push(st.piFine); out.piPresence.push(st.piPresence); out.meanRules.push(st.meanRules); out.alleleRichness.push(st.alleleRichness); out.fixedAlleles.push(st.fixedAlleles);
+        out.turnover.push(i ? pgCompare(samples[i - 1].prof, samples[i - 1].N, s.prof, s.N, n).netFine : null);
+        out.netDivFromFinal.push(pgCompare(s.prof, s.N, last.prof, last.N, n).netFine);
+        out.netDivFromStart.push(pgCompare(first.prof, first.N, s.prof, s.N, n).netFine);
+        out.effGenomes.push(s.genome ? s.genome.effGenomes : null); out.uniqueGenomes.push(s.genome ? s.genome.unique : null); out.topGenomeShare.push(s.genome ? s.genome.topGenomeShare : null);
+    });
+    for (const k of Object.keys(out)) if (out[k].every(v => v === null)) delete out[k];
+    return out;
+}
+// Candidate boundaries from three independent families of evidence:
+//   population  — robust change points in population dynamics (occupancy, colours, births, deaths, turnover, clustering)
+//   operational — boundaries of the threshold phase labels (surviving colours, full grid), across threshold settings
+//   genetic     — robust change points in genetic composition (diversity, genome size, allele richness, turnover, genome frequencies)
+// Tier: "observed change" (some detector setting finds it, support < minSupport in every family),
+// "candidate boundary" (support ≥ minSupport in one family), "corroborated boundary" (≥ minSupport in
+// at least two families, within ±tolerance samples). None of these is a demonstrated dynamical phase transition.
+function pgBoundaries({series, samples, comp, cpGrid = FGEA.DEFAULT_CP_GRID, thresholdGrid = FGEA.DEFAULT_THRESHOLD_GRID, minSupport = 0.5}) {
+    const tol = cpGrid.tolerance, fam = {};
+    const popGrid = {...cpGrid, metricSets: ['population']};
+    if (series) { const r = robustTransitions(series, popGrid); fam.population = {configurations: r.configurations, points: r.transitions.map(t => ({index: t.index, tick: t.tick, support: t.support, metricShifts: t.metricShifts}))}; }
+    if (samples && samples[0] && samples[0].colors) { const r = thresholdSensitivity(samples, thresholdGrid, tol); fam.operational = {configurations: r.settings.length, points: r.boundaries.map(b => ({index: b.index, tick: b.tick, support: b.support})), sequences: r.sequences}; }
+    if (comp) {
+        const groups = {composition: PG.COMPOSITION.filter(m => comp[m] && comp[m].some(Number.isFinite))};
+        const r = robustTransitions(comp, {...cpGrid, metricSets: ['composition']}, groups);
+        fam.genetic = {configurations: r.configurations, metrics: groups.composition, points: r.transitions.map(t => ({index: t.index, tick: t.tick, support: t.support, metricShifts: t.metricShifts}))};
+    }
+    // Both series and comp are indexed by the same sample ticks (checked by the caller); merge on tick.
+    const ticks = (series && series.tick) || (comp && comp.tick);
+    const idxOf = tk => { let b = 0, d = Infinity; ticks.forEach((t, i) => { if (Math.abs(t - tk) < d) { d = Math.abs(t - tk); b = i; } }); return b; };
+    const pts = []; for (const [f, F] of Object.entries(fam)) for (const p of F.points) pts.push({f, i: idxOf(p.tick), p});
+    pts.sort((a, b) => a.i - b.i);
+    const clusters = [];
+    for (const q of pts) { const last = clusters[clusters.length - 1]; if (last && q.i - last.max <= tol) { last.m.push(q); last.max = q.i; } else clusters.push({m: [q], max: q.i}); }
+    const boundaries = clusters.map(cl => {
+        const support = {}; for (const f of Object.keys(fam)) support[f] = 0;
+        for (const q of cl.m) support[q.f] = Math.max(support[q.f], q.p.support);
+        const strong = Object.entries(support).filter(([, v]) => v >= minSupport).map(([f]) => f);
+        const best = cl.m.slice().sort((a, b) => b.p.support - a.p.support)[0];
+        const index = best.i;
+        return {index, tick: ticks[index], spread: [ticks[Math.min(...cl.m.map(q => q.i))], ticks[cl.max]], support, families: strong,
+            tier: strong.length >= 2 ? 'corroborated boundary' : strong.length === 1 ? 'candidate boundary' : 'observed change',
+            geneticShifts: (cl.m.find(q => q.f === 'genetic') || {p: {}}).p.metricShifts || [], populationShifts: (cl.m.find(q => q.f === 'population') || {p: {}}).p.metricShifts || []};
+    });
+    return {families: fam, boundaries, minSupport, tolerance: tol,
+        definition: 'tier = number of evidence families (population dynamics, operational labels, genetic composition) with support ≥ minSupport within ±tolerance samples: 0 → observed change, 1 → candidate boundary, ≥ 2 → corroborated boundary. Descriptive only: not a demonstrated dynamical phase transition.'};
+}
+// Segments of sample indices between chosen boundary indices: [[start, end], …].
+function pgSegments(S, cuts) { const c = [...new Set(cuts)].filter(i => i > 0 && i < S).sort((a, b) => a - b), seg = []; let s = 0; for (const x of c) { seg.push([s, x - 1]); s = x; } seg.push([s, S - 1]); return seg; }
+// Within- vs between-phase divergence at matched time lags. For every pair of samples i < j with lag
+// j − i ≤ maxLag: net divergence d(i, j) from the profiles. Pairs in the same segment are "within",
+// pairs separated by a boundary "across". excess(L) = mean across − mean within at lag L; the summary
+// is the weighted mean over lags where both exist (weight = smaller count). Null: the same number of
+// boundaries placed at random (seeded), each segment at least minSeg samples.
+function pgLagContrast(profs, Ns, n, cuts, {maxLag = null, shuffles = 200, seed = 1, minSeg = 3} = {}) {
+    const S = profs.length; maxLag = maxLag || Math.max(2, Math.floor(S / 3));
+    const d = new Map();
+    for (let i = 0; i < S; i++) for (let j = i + 1; j <= Math.min(S - 1, i + maxLag); j++) d.set(i * S + j, pgCompare(profs[i], Ns[i], profs[j], Ns[j], n).netFine);
+    const excess = cutList => {
+        const seg = new Int32Array(S); let s = 0; const cs = [...cutList].sort((a, b) => a - b); for (let i = 0, k = 0; i < S; i++) { while (k < cs.length && cs[k] === i) { s++; k++; } seg[i] = s; }
+        const W = new Float64Array(maxLag + 1), Wn = new Float64Array(maxLag + 1), A = new Float64Array(maxLag + 1), An = new Float64Array(maxLag + 1);
+        for (const [key, v] of d) { if (v === null) continue; const i = Math.floor(key / S), j = key % S, L = j - i; if (seg[i] === seg[j]) { W[L] += v; Wn[L]++; } else { A[L] += v; An[L]++; } }
+        let num = 0, den = 0; const byLag = [];
+        for (let L = 1; L <= maxLag; L++) if (Wn[L] && An[L]) { const w = Math.min(Wn[L], An[L]), e = A[L] / An[L] - W[L] / Wn[L]; num += w * e; den += w; byLag.push({lag: L, within: W[L] / Wn[L], across: A[L] / An[L], nWithin: Wn[L], nAcross: An[L]}); }
+        return {excess: den ? num / den : null, byLag};
+    };
+    const obs = excess(cuts);
+    if (!cuts.length || obs.excess === null) return {...obs, maxLag, nullExcess: null, p: null, note: cuts.length ? 'no lag with both within- and across-boundary pairs' : 'no boundary: one phase'};
+    const rnd = mulberry32(seed), nulls = [], k = cuts.length;
+    for (let r = 0; r < shuffles; r++) {
+        let pick = null;
+        for (let tries = 0; tries < 50 && !pick; tries++) {
+            const c = new Set(); while (c.size < k) c.add(minSeg + Math.floor(rnd() * Math.max(1, S - 2 * minSeg + 1)));
+            const cs = [...c].sort((a, b) => a - b); let ok = cs[0] >= minSeg && S - cs[cs.length - 1] >= minSeg; for (let i = 1; i < cs.length; i++) if (cs[i] - cs[i - 1] < minSeg) ok = false;
+            if (ok) pick = cs;
+        }
+        if (pick) { const e = excess(pick).excess; if (e !== null) nulls.push(e); }
+    }
+    const ge = nulls.filter(v => v >= obs.excess).length;
+    return {...obs, maxLag, nullExcess: {mean: mean(nulls), sd: sd(nulls), reps: nulls.length}, p: nulls.length ? (1 + ge) / (1 + nulls.length) : null};
+}
+// Which changes first around a transition: earliest departure among genetic-composition metrics vs among
+// population metrics (FGEA.leadLag on the joined series). Temporal order only.
+function pgTiming(series, comp, T, {baseline, halfWidth}) {
+    const joined = {tick: series.tick}, popM = FGEA.METRIC_GROUPS.population.filter(m => series[m]), genM = PG.COMPOSITION.filter(m => comp[m] && comp[m].some(Number.isFinite));
+    for (const m of popM) joined[m] = series[m];
+    const at = new Map(comp.tick.map((t, i) => [t, i]));
+    for (const m of genM) joined['g_' + m] = series.tick.map(t => at.has(t) ? comp[m][at.get(t)] : null);
+    const ll = leadLag(joined, T, {baseline, halfWidth, metrics: [...popM, ...genM.map(m => 'g_' + m)]});
+    const first = list => { const v = list.filter(x => x.firstDeparture !== null); return v.length ? v.reduce((a, b) => a.firstDeparture <= b.firstDeparture ? a : b) : null; };
+    const pg = first(ll.filter(x => !x.metric.startsWith('g_'))), gg = first(ll.filter(x => x.metric.startsWith('g_')));
+    let order = 'undetermined';
+    if (pg && gg) order = gg.firstDeparture < pg.firstDeparture ? 'genetic composition departs first' : gg.firstDeparture > pg.firstDeparture ? 'population departs first' : 'same sample';
+    else if (gg) order = 'only genetic composition departs'; else if (pg) order = 'only population departs';
+    return {order, firstPopulation: pg && {metric: pg.metric, tick: pg.firstDeparture, relative: pg.relative}, firstGenetic: gg && {metric: gg.metric.slice(2), tick: gg.firstDeparture, relative: gg.relative},
+        metrics: ll.map(x => ({...x, metric: x.metric.replace(/^g_/, 'genetic:')}))};
+}
+
+// ── 8.9 unit selection
+// Manual: ticks (single checkpoints) and ranges ([from, to], pooled over up to perRange sample ticks).
+// Data-driven: one pooled unit per phase (segments between the chosen boundaries, trimmed by `margin`
+// samples at each boundary, up to perPhase evenly spaced sample ticks) and, around each chosen boundary,
+// single-tick checkpoints at the given sample offsets. Start and final samples are always included.
+function pgSelectUnits(sampleTicks, {boundaryIndices = [], ticks = [], ranges = [], perPhase = 3, perRange = 5, margin = 2, offsets = [-4, -2, -1, 0, 1, 2, 4], transitions = true, phases = true} = {}) {
+    const S = sampleTicks.length, units = [], even = (a, b, k) => { const L = b - a + 1; if (L <= k) return Array.from({length: L}, (_, i) => a + i); return [...new Set(Array.from({length: k}, (_, i) => a + Math.round(i * (L - 1) / (k - 1 || 1))))]; };
+    const nearest = t => { let b = 0, d = Infinity; sampleTicks.forEach((x, i) => { if (Math.abs(x - t) < d) { d = Math.abs(x - t); b = i; } }); return b; };
+    const segs = pgSegments(S, boundaryIndices);
+    if (phases) segs.forEach(([a, b], p) => {
+        let lo = a + (p > 0 ? margin : 0), hi = b - (p < segs.length - 1 ? margin : 0);
+        if (lo > hi) { lo = hi = Math.round((a + b) / 2); }
+        const idx = even(lo, hi, perPhase);
+        units.push({id: 'P' + (p + 1), kind: 'phase', phase: p, label: `phase ${p + 1} (ticks ${sampleTicks[a]}–${sampleTicks[b]})`, ticks: idx.map(i => sampleTicks[i]), span: [sampleTicks[a], sampleTicks[b]], trimmedTo: [sampleTicks[lo], sampleTicks[hi]]});
+    });
+    if (transitions) boundaryIndices.forEach((bi, k) => {
+        for (const off of offsets) { const i = bi + off; if (i < 0 || i >= S) continue; units.push({id: `B${k + 1}${off < 0 ? '-' : '+'}${Math.abs(off)}`, kind: 'transition', boundary: k, offset: off, label: `boundary ${k + 1} ${off < 0 ? '' : '+'}${off} samples (tick ${sampleTicks[i]})`, ticks: [sampleTicks[i]]}); }
+    });
+    for (const t of ticks) { const i = nearest(t); units.push({id: 'T' + sampleTicks[i], kind: 'checkpoint', label: `tick ${sampleTicks[i]}${sampleTicks[i] !== t ? ` (nearest sample to ${t})` : ''}`, ticks: [sampleTicks[i]]}); }
+    ranges.forEach(([a, b], k) => { const i0 = nearest(a), i1 = nearest(b); if (i1 < i0) return; units.push({id: 'R' + (k + 1), kind: 'range', label: `range ${sampleTicks[i0]}–${sampleTicks[i1]}`, ticks: even(i0, i1, perRange).map(i => sampleTicks[i]), span: [sampleTicks[i0], sampleTicks[i1]]}); });
+    units.push({id: 'start', kind: 'checkpoint', label: `first sample (tick ${sampleTicks[0]})`, ticks: [sampleTicks[0]]});
+    units.push({id: 'final', kind: 'checkpoint', label: `final sample (tick ${sampleTicks[S - 1]})`, ticks: [sampleTicks[S - 1]]});
+    const seen = new Set(), out = [];
+    for (const u of units) { const key = u.kind + ':' + u.ticks.join(','); if (seen.has(key)) continue; seen.add(key); out.push(u); }
+    out.sort((a, b) => Math.min(...a.ticks) - Math.min(...b.ticks) || (a.kind === 'phase') - (b.kind === 'phase'));
+    return {units: out, captureTicks: [...new Set(out.flatMap(u => u.ticks))].sort((a, b) => a - b), segments: segs};
+}
+
+// Plan for one run: composition series, boundaries (data-driven or researcher-chosen), and the units to
+// capture. cfg: {cpGrid, thresholdGrid, minSupport, boundaryTier ('corroborated boundary' | 'candidate
+// boundary' | 'observed change' | 'none'), boundaryTicks (researcher-chosen boundaries: override),
+// ticks, ranges ([[from, to]]), perPhase, perRange, transitions (bool), phases (bool)}.
+const PG_TIER_RANK = {'observed change': 0, 'candidate boundary': 1, 'corroborated boundary': 2};
+function pgPlan({series, samples, compSamples, n, reportingPeriod, cfg = {}}) {
+    const ticks = compSamples.map(s => s.tick), inSeries = series ? new Map(series.tick.map((t, i) => [t, i])) : null;
+    const common = inSeries ? ticks.filter(t => inSeries.has(t)) : ticks;
+    if (common.length < 3) throw new Error('fewer than 3 sample ticks shared by the population series and the genome data');
+    const keep = new Set(common), cs = compSamples.filter(s => keep.has(s.tick)), comp = pgCompositionSeries(cs, n);
+    let ser = null, smp = null;
+    if (series) { ser = {}; for (const [k, v] of Object.entries(series)) ser[k] = common.map(t => v[inSeries.get(t)]); }
+    if (samples) { const m = new Map(samples.map(s => [s.tick, s])); smp = common.map(t => m.get(t)).filter(Boolean); if (smp.length !== common.length) smp = null; }
+    const bd = pgBoundaries({series: ser, samples: smp, comp, cpGrid: cfg.cpGrid || FGEA.DEFAULT_CP_GRID, thresholdGrid: cfg.thresholdGrid || FGEA.DEFAULT_THRESHOLD_GRID, minSupport: cfg.minSupport ?? 0.5});
+    const tier = cfg.boundaryTier || 'corroborated boundary';
+    const near = tk => { let b = 0, d = Infinity; common.forEach((t, i) => { if (Math.abs(t - tk) < d) { d = Math.abs(t - tk); b = i; } }); return b; };
+    if (cfg.boundaryTicks && cfg.boundaryTicks.length) {
+        bd.chosen = [...new Set(cfg.boundaryTicks.map(near))].sort((a, b) => a - b).map(i => ({index: i, tick: common[i], tier: 'researcher-selected', support: (bd.boundaries.find(b => Math.abs(b.index - i) <= bd.tolerance) || {}).support || null}));
+        bd.chosenTier = 'researcher-selected boundary';
+    } else {
+        bd.chosen = tier === 'none' ? [] : bd.boundaries.filter(b => PG_TIER_RANK[b.tier] >= PG_TIER_RANK[tier]);
+        bd.chosenTier = tier === 'none' ? 'boundary (none chosen)' : tier;
+    }
+    const rp = reportingPeriod || (common[1] - common[0]), span = common[common.length - 1];
+    const scale = Math.max(1, Math.round(span / 20 / rp)) * rp, half = Math.max(rp, Math.round(scale / 2 / rp) * rp);
+    bd.windowEdges = [-2 * scale, -scale, scale, 2 * scale]; bd.halfWidth = half;
+    const offsets = [...new Set([-2 * scale, -scale, -half, 0, half, scale, 2 * scale].map(x => Math.round(x / rp)))].sort((a, b) => a - b);
+    const selection = pgSelectUnits(common, {boundaryIndices: bd.chosen.map(b => b.index), ticks: cfg.ticks || [], ranges: cfg.ranges || [], perPhase: cfg.perPhase || 3, perRange: cfg.perRange || 5,
+        margin: Math.max(1, Math.ceil(half / rp)), offsets, transitions: cfg.transitions !== false, phases: cfg.phases !== false});
+    selection.offsets = offsets;
+    return {ticks: common, comp, compProfiles: cs.map(s => ({tick: s.tick, N: s.N, prof: s.prof})), series: ser, samples: smp, boundaries: bd, selection};
+}
+
+// Executions per condition × output in the recording windows inside (T − reportingPeriod, T], per tick.
+function pgActivityByTick(records, ticks, rp = 1000, ncond, n) {
+    const out = {};
+    for (const t of ticks) {
+        const recs = records.filter(r => r.tickEnd <= t && r.tickStart >= t - rp);
+        if (!recs.length) continue;
+        const e = new Array(ncond * n).fill(0); for (const r of recs) for (let q = 0; q < e.length; q++) e[q] += r.output[q];
+        out[t] = {windows: recs.map(r => [r.tickStart, r.tickEnd]), executions: e};
+    }
+    return out;
+}
+
+// ── 8.10 the whole per-run analysis
+// input: {name, meta, n, ncond, conditions, useHistory, prior, series (FGEA buildSeries, sample ticks),
+//   samples (samples.json records or from the .hxlg header), comp (pgCompositionSeries), compProfiles
+//   ([{tick, N, prof}] per sample), boundaries (pgBoundaries), selection (pgSelectUnits), pops (Map tick →
+//   population at that tick), captureTicks (ticks of the genealogy capture, for ancestor indices; null for
+//   snapshots), activity (FGEA activity records, optional), cfg}
+function pgAnalyze(input, cfg = {}) {
+    cfg = {t: 8, dominanceTs: [4, 8, 16, 32], minShare: 0.01, maxListed: 16, theta: 0.5, minLineageOrganisms: 20, boundaryTier: 'corroborated boundary', shuffles: 200, seed: 1, ...cfg};
+    const {n, ncond} = input, info = conditionInfo(input.conditions, n, input.useHistory);
+    const ctx = {n, ncond, t: cfg.t, dominanceTs: cfg.dominanceTs, minShare: cfg.minShare, maxListed: cfg.maxListed, minLineageOrganisms: cfg.minLineageOrganisms,
+        captureTicks: input.captureTicks || [], K: (input.captureTicks || []).length, tickIndex: input.captureTicks ? new Map(input.captureTicks.map((t, k) => [t, k])) : null};
+    const units = input.selection.units.map(u => {
+        const pops = u.ticks.map(t => { const p = input.pops.get(t); if (!p) throw new Error(`no population captured at tick ${t}`); return p; });
+        return pgSummarizeUnit(u, pgPool(pops), ctx);
+    });
+    // activity per unit: executions in the recording windows inside the reporting period ending at each of
+    // the unit's ticks, (T − reportingPeriod, T]
+    const abt = input.activityByTick || (input.activity && input.activity.length ? pgActivityByTick(input.activity, [...new Set(units.flatMap(u => u.ticks))], input.reportingPeriod, ncond, n) : null);
+    if (abt) for (const u of units) {
+        const parts = u.ticks.map(t => abt[t]).filter(Boolean);
+        if (parts.length !== u.ticks.length) { u.activity = null; continue; }
+        const out = new Float64Array(ncond * n); for (const p of parts) for (let q = 0; q < out.length; q++) out[q] += p.executions[q];
+        u.activity = {windows: parts.flatMap(p => p.windows), executions: Array.from(out), functionalDiversity: hill1(out)};
+    }
+    const byId = new Map(units.map(u => [u.id, u]));
+    // all-pairs matrix from profiles (exact, cheap)
+    const matrix = units.map(a => units.map(b => {
+        if (a === b) { const w = pgWithin(a._work.prof, a.N, n); return {self: true, withinFine: w.fine, withinPresence: w.presence, netFine: 0, netPresence: 0, differentiation: 0, geneticSimilarity: 1, profileSimilarity: 1, exactJaccard: 1, sharedGenomeShareOfA: 1}; }
+        const c = pgCompare(a._work.prof, a.N, b._work.prof, b.N, n);
+        // Units that pool overlapping ticks share organism-samples; their between distance then includes identical pairs.
+        c.overlappingTicks = a.ticks.some(t => b.ticks.includes(t));
+        const kb = new Set(b._work.pop.keys); let sharedOrgs = 0, sharedU = 0;
+        a._work.pop.keys.forEach((g, u) => { if (kb.has(g)) { sharedU++; sharedOrgs += a._work.pop.counts[u]; } });
+        c.sharedGenomes = sharedU; c.sharedGenomeShareOfA = sharedOrgs / a.N; c.exactJaccard = sharedU / (a._work.pop.keys.length + b._work.pop.keys.length - sharedU);
+        if (a.activity && b.activity) { const ta = sum(a.activity.executions), tb = sum(b.activity.executions); c.functionalSimilarity = ta && tb ? activitySimilarity(a.activity.executions.map(v => v / ta), b.activity.executions.map(v => v / tb)) : null; }
+        return c;
+    }));
+    // detailed pairs: consecutive phases, each phase vs final, each transition's consecutive checkpoints and its outer pair
+    const phaseUnits = units.filter(u => u.kind === 'phase'), final = byId.get('final'), start = byId.get('start'), pairKeys = [];
+    for (let i = 0; i + 1 < phaseUnits.length; i++) pairKeys.push([phaseUnits[i].id, phaseUnits[i + 1].id, 'consecutive phases']);
+    for (const p of phaseUnits) if (final && Math.max(...p.ticks) < final.ticks[0]) pairKeys.push([p.id, 'final', 'phase vs final']);
+    if (start && final) pairKeys.push(['start', 'final', 'start vs final']);
+    const trans = [...new Set(units.filter(u => u.kind === 'transition').map(u => u.boundary))];
+    for (const b of trans) {
+        const seq = units.filter(u => u.kind === 'transition' && u.boundary === b).sort((x, y) => x.offset - y.offset);
+        for (let i = 0; i + 1 < seq.length; i++) pairKeys.push([seq[i].id, seq[i + 1].id, `boundary ${b + 1}: consecutive`]);
+        if (seq.length >= 2) pairKeys.push([seq[0].id, seq[seq.length - 1].id, `boundary ${b + 1}: before vs after`]);
+    }
+    for (const [x, y, why] of cfg.extraPairs || []) pairKeys.push([x, y, why || 'requested']);
+    const seenP = new Set(), pairs = [];
+    for (const [x, y, why] of pairKeys) {
+        const k = x + '|' + y; if (seenP.has(k)) continue; seenP.add(k);
+        const A = byId.get(x), B = byId.get(y); if (!A || !B) continue;
+        const actA = A.activity && A.activity.executions, actB = B.activity && B.activity.executions;
+        pairs.push({a: x, b: y, why, compare: matrix[units.indexOf(A)][units.indexOf(B)], rules: pgRuleComposition(A, B, info, n, {theta: cfg.theta, actA, actB, prior: input.prior}),
+            clusters: Math.max(...A.ticks) <= Math.min(...B.ticks) ? pgCorrespond(A, B, ctx) : null});
+    }
+    // transitions in detail
+    const transitions = trans.map(b => {
+        const bd = input.boundaries.chosen[b], seq = units.filter(u => u.kind === 'transition' && u.boundary === b).sort((x, y) => x.offset - y.offset);
+        const along = seq.map(u => ({id: u.id, offset: u.offset, tick: u.ticks[0], N: u.N, piFine: u.piFine, effGenomes: u.effGenomes, unique: u.unique, largestShare: u.clusters.largestShare,
+            effClusters: u.clusters.effClusters, netDivFromFinal: final ? pgCompare(u._work.prof, u.N, final._work.prof, final.N, n).netFine : null}));
+        const first = seq[0], last = seq[seq.length - 1];
+        const before = seq.filter(u => u.offset < 0), after = seq.filter(u => u.offset > 0);
+        const pi0 = before.length ? mean(before.map(u => u.piFine)) : null, pi1 = after.length ? mean(after.map(u => u.piFine)) : null;
+        const toF0 = before.length && final ? mean(before.map(u => pgCompare(u._work.prof, u.N, final._work.prof, final.N, n).netFine)) : null;
+        const toF1 = after.length && final ? mean(after.map(u => pgCompare(u._work.prof, u.N, final._work.prof, final.N, n).netFine)) : null;
+        const edges = input.boundaries.windowEdges || [-2000, -1000, 1000, 2000], half = input.boundaries.halfWidth || 1000;
+        return {boundary: b, tick: bd.tick, tier: bd.tier, support: bd.support, units: seq.map(u => u.id), along,
+            diversity: {before: pi0, after: pi1, change: pi0 !== null && pi1 !== null ? pi1 - pi0 : null,
+                reading: pi0 === null || pi1 === null ? null : pi1 < pi0 * 0.95 ? 'diversity falls: the population converges genetically' : pi1 > pi0 * 1.05 ? 'diversity rises: the population diverges' : 'diversity about unchanged'},
+            towardsFinal: {before: toF0, after: toF1},
+            timing: input.series && input.comp ? pgTiming(input.series, input.comp, bd.tick, {baseline: [edges[0], -half], halfWidth: half}) : null,
+            outer: first && last && first !== last ? {a: first.id, b: last.id} : null};
+    });
+    // within vs between phases at matched lags
+    const cuts = input.boundaries.chosen.map(b => b.index);
+    const lag = input.compProfiles ? pgLagContrast(input.compProfiles.map(s => s.prof), input.compProfiles.map(s => s.N), n, cuts, {shuffles: cfg.shuffles, seed: cfg.seed}) : null;
+    const trends = pgRuleTrends(phaseUnits.length >= 3 ? phaseUnits : units.filter(u => u.kind !== 'transition'), info, n);
+    const founders = pgFounderLineages(units.filter(u => u.kind !== 'transition'), ctx);
+    for (const u of units) { const c = pgCoalescence(u, ctx); if (c) u.coalescence = c; }
+    const res = {format: 'fgea-phase-genomes-v1', version: PG.VERSION, name: input.name, meta: input.meta, n, ncond, conditions: input.conditions, useHistory: !!input.useHistory, ruleLabels: info.map(i => i.label), prior: input.prior,
+        config: cfg, sources: input.sources || {}, populationSource: input.populationSource, notes: input.notes || [],
+        series: input.series ? {tick: input.series.tick, ...Object.fromEntries(FGEA.METRIC_GROUPS.population.filter(m => input.series[m]).map(m => [m, input.series[m]]))} : null,
+        composition: input.comp, boundaries: input.boundaries, selection: {segments: input.selection.segments, captureTicks: input.selection.captureTicks},
+        units: units.map(u => { const {_work, ...rest} = u; return rest; }), matrix: matrix.map(r => r.map(c => roundDeep(c))), pairs: pairs.map(p => roundDeep(p)), transitions: roundDeep(transitions),
+        withinVsBetween: lag && roundDeep(lag), ruleTrends: trends && roundDeep(trends), founderLineages: founders && roundDeep(founders)};
+    res.answers = pgAnswers(res);
+    // live objects (not serialised) so a page can compare any two units on demand with pgCorrespond
+    Object.defineProperty(res, '_live', {value: {units, ctx, info, prior: input.prior}, enumerable: false});
+    return res;
+}
+// Compares two units of a live result on demand (any pair, not only the stored ones).
+function pgPairOnDemand(R, idA, idB) {
+    const L = R._live; if (!L) throw new Error('this result has no live populations (load it with its populations, or re-analyse it)');
+    const A = L.units.find(u => u.id === idA), B = L.units.find(u => u.id === idB);
+    if (!A || !B) throw new Error('unknown unit');
+    const actA = A.activity && A.activity.executions, actB = B.activity && B.activity.executions;
+    return roundDeep({a: idA, b: idB, why: 'chosen in the page', compare: R.matrix[L.units.indexOf(A)][L.units.indexOf(B)],
+        rules: pgRuleComposition(A, B, L.info, L.ctx.n, {theta: R.config.theta, actA, actB, prior: L.prior}),
+        clusters: Math.max(...A.ticks) <= Math.min(...B.ticks) ? pgCorrespond(A, B, L.ctx) : null});
+}
+// Re-runs the analysis of a saved result (fgea-phase-genomes-v1 with populations) with other settings:
+// plan settings as pgPlan's cfg, analysis settings in cfg.analysis. Units are snapped to the captured ticks.
+function pgReanalyze(R, cfg = {}) {
+    if (!R.populations || !R.compProfiles) throw new Error('this result was saved with --slim: it holds no populations to re-analyse');
+    const pops = R._pops || pgUnpack(R.populations, R.captureTicks);
+    Object.defineProperty(R, '_pops', {value: pops, enumerable: false, configurable: true});
+    const C = R.composition, at = new Map(C.tick.map((t, i) => [t, i]));
+    const compSamples = R.compProfiles.map(c => { const i = at.get(c.tick); return {tick: c.tick, N: c.N, prof: Float64Array.from(c.prof),
+        genome: C.effGenomes && i !== undefined && C.effGenomes[i] !== null ? {effGenomes: C.effGenomes[i], unique: C.uniqueGenomes[i], topGenomeShare: C.topGenomeShare[i]} : null}; });
+    const plan = pgPlan({series: R.seriesFull, samples: R.samplesLite, compSamples, n: R.n, reportingPeriod: R.meta && R.meta.reportingPeriod, cfg});
+    // Only ticks whose population was captured can be used. A unit keeps its captured ticks; one with none is dropped
+    // (never moved to a nearby tick, which could put a "before" checkpoint on or across its boundary).
+    const cap = [...pops.keys()].sort((a, b) => a - b), have = new Set(cap), units = [], dropped = [], reduced = [];
+    for (const u of plan.selection.units) {
+        const ticks = u.ticks.filter(t => have.has(t));
+        if (!ticks.length) { dropped.push(u.id + ' (' + u.ticks.join(', ') + ')'); continue; }
+        if (ticks.length < u.ticks.length) reduced.push(u.id);
+        units.push(ticks.length === u.ticks.length ? u : {...u, ticks, label: u.label + ' [only captured ticks: ' + ticks.join(', ') + ']', requestedTicks: u.ticks});
+    }
+    if (!units.length) throw new Error('none of the requested ticks was captured (captured: ' + cap.join(', ') + '); capture them with phase-genomes.js analyze --ticks');
+    const capNote = (dropped.length ? 'Not captured, so left out: ' + dropped.join('; ') + '. ' : '') + (reduced.length ? 'Using only their captured ticks: ' + reduced.join(', ') + '. ' : '');
+    const res = pgAnalyze({name: R.name, meta: R.meta, n: R.n, ncond: R.ncond, conditions: R.conditions, useHistory: R.useHistory, prior: R.prior,
+        series: plan.series, samples: plan.samples, comp: plan.comp, compProfiles: plan.compProfiles, boundaries: plan.boundaries, selection: {...plan.selection, units, captureTicks: cap},
+        pops, captureTicks: R.captureTicks, activityByTick: R.activityByTick, reportingPeriod: R.meta && R.meta.reportingPeriod, sources: R.sources, populationSource: R.populationSource,
+        notes: [...(R.notes || []).filter(x => !/^Re-analysed|^Not captured|^Using only/.test(x)), 'Re-analysed with other settings; units use only the ticks captured when the result was made.', ...(capNote ? [capNote.trim()] : [])]}, {...R.config, ...(cfg.analysis || {}), boundaryTier: cfg.boundaryTicks && cfg.boundaryTicks.length ? 'researcher-selected' : (cfg.boundaryTier || 'corroborated boundary')});
+    for (const k of ['populations', 'captureTicks', 'compProfiles', 'samplesLite', 'seriesFull', 'activityByTick', 'capture', 'software', 'inputsKey']) if (R[k] !== undefined) res[k] = R[k];
+    res.plan = cfg;
+    Object.defineProperty(res, '_pops', {value: pops, enumerable: false, configurable: true});
+    return res;
+}
+// The whole analysis from a .hxlg Blob/File and its already-read bundle (two streamed passes: the bundle's
+// reconstruction gives the composition series; a second pass captures the chosen ticks). Bounded memory.
+async function pgAnalyzeHxlg(blob, bundle, cfg = {}, opts = {}) {
+    const ev = bundle.evolution, rec = ev && ev.reconstruction, n = bundle.n, ncond = bundle.ncond;
+    if (!rec || !rec.ticks.length) throw new Error('the bundle has no reconstruction at sample ticks (the .hxlg has no sample ticks)');
+    const compSamples = rec.ticks.map((t, k) => ({tick: t, N: rec.live[k], prof: pgProfileFromCarriers(rec.carrierOut.slice(k * ncond * n, (k + 1) * ncond * n), rec.live[k], ncond, n)})).filter(x => x.N > 0);
+    const s = bundle.series, ck = ['colorR', 'colorG', 'colorB', 'colorY', 'colorC', 'colorM'].slice(0, n);
+    const samples = s && s.colorR ? s.tick.map((t, i) => ({tick: t, pop: s.pop[i], colors: ck.map(k => s[k] ? s[k][i] : 0)})) : null;
+    const plan = pgPlan({series: s || null, samples, compSamples, n, reportingPeriod: bundle.meta.reportingPeriod, cfg});
+    const b2 = await readHxlgBlob(blob, {...opts, capture: () => plan.selection.captureTicks});
+    const cap = b2.phaseCapture, pops = new Map(cap.pops.map(p => [p.tick, p]));
+    const res = pgAnalyze({name: bundle.name, meta: {seed: bundle.meta.seed, params: bundle.meta.params, ticks: bundle.meta.ticks, reportingPeriod: bundle.meta.reportingPeriod},
+        n, ncond, conditions: bundle.conditions, useHistory: bundle.useHistory, prior: bundle.prior, series: plan.series, samples: plan.samples, comp: plan.comp, compProfiles: plan.compProfiles,
+        boundaries: plan.boundaries, selection: plan.selection, pops, captureTicks: cap.ticks, reportingPeriod: bundle.meta.reportingPeriod, sources: bundle.meta.sources,
+        populationSource: 'genealogy (.hxlg, read in the page): organisms alive at each capture tick with organism, founder, parent and ancestor ids',
+        notes: ['Composition series from the .hxlg reconstruction (carriers by output at every sample tick; no exact-genome frequency series).', 'No activity in a .hxlg: presence only.']}, cfg.analysis || {});
+    res.populations = pgPack(cap.pops, ncond, n); res.captureTicks = cap.ticks;
+    res.compProfiles = plan.compProfiles.map(c => ({tick: c.tick, N: c.N, prof: Array.from(c.prof)}));
+    res.samplesLite = plan.samples ? plan.samples.map(x => ({tick: x.tick, pop: x.pop, colors: x.colors})) : null;
+    res.seriesFull = plan.series ? roundDeep(plan.series) : null; res.activityByTick = null; res.plan = cfg;
+    res.capture = {peakLiveHeld: cap.peakLive, readSeconds: b2.meta.readStats.seconds};
+    Object.defineProperty(res, '_pops', {value: pops, enumerable: false, configurable: true});
+    return res;
+}
+function roundDeep(x) {
+    if (typeof x === 'number') return Number.isFinite(x) && !Number.isInteger(x) ? +x.toPrecision(6) : x;
+    if (Array.isArray(x)) return x.map(roundDeep);
+    if (x && typeof x === 'object' && !ArrayBuffer.isView(x)) { const o = {}; for (const [k, v] of Object.entries(x)) o[k] = roundDeep(v); return o; }
+    if (ArrayBuffer.isView(x)) return Array.from(x, roundDeep);
+    return x;
+}
+// Plain-language answers to the research questions, each with the numbers it rests on and its limits.
+function pgAnswers(R) {
+    const A = [], units = R.units, ph = units.filter(u => u.kind === 'phase'), ix = id => units.findIndex(u => u.id === id);
+    const chosen = R.boundaries.chosen;
+    A.push({q: 'How many phases does the data support?', a: chosen.length ? `${chosen.length + 1} segments separated by ${chosen.length} ${R.boundaries.chosenTier.replace(/y$/, chosen.length > 1 ? 'ies' : 'y')}${chosen.length > 1 && !/y$/.test(R.boundaries.chosenTier) ? 's' : ''} at tick${chosen.length > 1 ? 's' : ''} ${chosen.map(b => b.tick).join(', ')}.` : `No ${R.boundaries.chosenTier} was found, so the run is treated as one phase. ${R.boundaries.boundaries.filter(b => b.tier !== 'observed change').length} weaker candidate${R.boundaries.boundaries.filter(b => b.tier !== 'observed change').length === 1 ? '' : 's'} exist (see the boundary table).`,
+        caveat: 'Boundaries are descriptive (change points and operational labels), not demonstrated dynamical phase transitions.'});
+    const L = R.withinVsBetween;
+    if (L && L.excess !== null) A.push({q: 'Are genomes more similar within phases than between phases?', a: `At matched time lags, sample pairs across a boundary are on average ${L.excess >= 0 ? 'more' : 'less'} divergent than pairs within one phase by ${(+L.excess).toFixed(2)} conditions (net divergence)` + (L.p !== null ? `; random boundary placements give ${(+L.nullExcess.mean).toFixed(2)} ± ${(+L.nullExcess.sd).toFixed(2)} (p = ${(+L.p).toFixed(3)}, ${L.nullExcess.reps} placements).` : '.'),
+        caveat: 'Populations drift with time, so only lag-matched comparisons are used. Autocorrelated series make the placement null approximate.'});
+    if (ph.length >= 2) {
+        const nets = []; for (let i = 0; i + 1 < ph.length; i++) nets.push(R.matrix[ix(ph[i].id)][ix(ph[i + 1].id)]);
+        A.push({q: 'Does each phase have a characteristic genetic structure?', a: ph.map((p, i) => `${p.id}: diversity π = ${(+p.piFine).toFixed(1)} conditions, ${p.unique} unique genomes of ${p.N} organism-samples, largest cluster (t = ${p.clusters.t}) ${(100 * p.clusters.largestShare).toFixed(1)}%`).join('; ') +
+            '. Between consecutive phases: ' + nets.map((c, i) => `${ph[i].id}→${ph[i + 1].id} differentiation ${(+c.differentiation).toFixed(3)} (net divergence ${(+c.netFine).toFixed(2)})`).join(', ') + '.',
+            caveat: 'Differentiation = share of the between-phase distance not explained by within-phase diversity (0 = no phase structure).'});
+    }
+    const fu = units.find(u => u.id === 'final');
+    if (fu) A.push({q: 'Which rules and genome structures become dominant?', a: (R.ruleTrends && R.ruleTrends.increasing.length ? `Alleles rising steadily across phases: ${R.ruleTrends.increasing.slice(0, 6).map(r => `${r.rule} (${(100 * r.first).toFixed(0)}%→${(100 * r.last).toFixed(0)}%)`).join(', ')}. ` : 'No allele rises steadily across the phases by the stated rule. ') +
+        `Final population: largest exact genome ${(100 * fu.topGenomeShare).toFixed(1)}%, largest cluster at t = ${fu.clusters.t} ${(100 * fu.clusters.largestShare).toFixed(1)}% (${fu.dominance.map(d => `t=${d.t}: ${(100 * d.largestShare).toFixed(1)}%`).join(', ')}).`,
+        caveat: 'Presence only; whether these rules are executed is a separate (activity) question. Rules with prior 1 are carried by construction.'});
+    const tr = R.transitions.filter(t => t.timing);
+    if (tr.length) A.push({q: 'When do genetic changes occur relative to population changes?', a: tr.map(t => `boundary at ${t.tick}: ${t.timing.order}${t.timing.firstGenetic ? ` (genetic: ${t.timing.firstGenetic.metric} at ${t.timing.firstGenetic.relative >= 0 ? '+' : ''}${t.timing.firstGenetic.relative})` : ''}${t.timing.firstPopulation ? `, population: ${t.timing.firstPopulation.metric} at ${t.timing.firstPopulation.relative >= 0 ? '+' : ''}${t.timing.firstPopulation.relative}` : ''}; ${t.diversity.reading || 'diversity n/a'}`).join('. ') + '.',
+        caveat: 'Temporal order at the sampling resolution only: preceding is not causing.'});
+    if (R.founderLineages && R.founderLineages.pairs.length) { const P = R.founderLineages.pairs, cnt = v => P.filter(p => p.verdict === v).length, top = P.filter(p => p.verdict === 'converging' || p.verdict === 'diverging').slice(0, 4);
+        A.push({q: 'Do independent lineages develop similar genomes?', a: `Of ${P.length} pairs of founder lineages tracked (≥ ${(100 * R.founderLineages.minShare).toFixed(0)}% of some unit): ${cnt('converging')} converging, ${cnt('diverging')} diverging, ${cnt('no clear change')} no clear change, ${cnt('not co-occurring')} not co-occurring (net divergence first → last shared unit; converging = falls by > 20%).` + (top.length ? ' E.g. ' + top.map(p => `founders ${p.founders.join(' & ')}: ${p.verdict} (${(+p.firstShared).toFixed(2)} → ${(+p.lastShared).toFixed(2)})`).join('; ') + '.' : ''),
+        caveat: R.founderLineages.note}); }
+    return A;
+}
+
+// ── 8.11 cross-simulation comparison of per-run results (fgea-phase-genomes-v1)
+const PG_DISPLAY_PARAMS = new Set(['statsPage', 'drawMode', 'canvasWidth', 'canvasHeight', 'cellSize', 'graphWidth', 'graphHeight', 'updatesPerDraw', 'numGenomeBuckets', 'genomeSampleEvery', 'genomeSampleSize', 'rasterOrder', 'seed']);
+function pgParamDiff(a, b) { const d = []; for (const k of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) if (!PG_DISPLAY_PARAMS.has(k) && JSON.stringify((a || {})[k]) !== JSON.stringify((b || {})[k])) d.push({param: k, a: (a || {})[k], b: (b || {})[k]}); return d; }
+function pgCrossRuns(results, {allowParamDiff = false, theta = 0.5} = {}) {
+    const R0 = results[0], n = R0.n;
+    for (const r of results) if (r.n !== n || JSON.stringify(r.conditions) !== JSON.stringify(R0.conditions)) throw new Error(`${r.name} uses a different rule space (n or condition table) from ${R0.name}: not comparable`);
+    const cs = colourSpace(R0.conditions, n, R0.useHistory), nO = n + 1, ncond = R0.ncond, info = conditionInfo(R0.conditions, n, R0.useHistory);
+    const params = results.map(r => (r.meta && r.meta.params) || null), groups = [];
+    results.forEach((r, i) => { const g = groups.find(G => pgParamDiff(params[G[0]], params[i]).length === 0); if (g) g.push(i); else groups.push([i]); });
+    const frac = u => Float64Array.from(u.profile, v => v / u.N);
+    const fin = r => r.units.find(u => u.id === 'final');
+    const colourOrder = r => { const s = r.series; if (!s) return null; const last = s.tick.length - 1, sh = [0, 1, 2, 3, 4, 5].slice(0, n).map(k => (s['color' + SYM[k]] || [])[last] ?? null); if (sh.some(v => v === null)) return null; return sh.map((v, k) => [v, k]).filter(x => x[0] > 0.08).sort((a, b) => b[0] - a[0]).map(x => x[1]); };
+    const canon = results.map(r => { const o = colourOrder(r); return o ? cs.canonicalPerm(o) : cs.identity; });
+    const relabelUnit = (u, pi) => ({N: u.N, profile: relabelPresence(Float64Array.from(u.profile), cs, pi, n)});
+    const pairs = [];
+    for (let i = 0; i < results.length; i++) for (let j = i + 1; j < results.length; j++) {
+        const a = results[i], b = results[j], diff = pgParamDiff(params[i], params[j]);
+        if (diff.length && !allowParamDiff) { pairs.push({a: a.name, b: b.name, comparable: false, paramDiff: diff}); continue; }
+        const fa = fin(a), fb = fin(b);
+        let best = {pi: cs.identity, sim: -Infinity};
+        for (let pi = 0; pi < cs.perms.length; pi++) { const s = presenceSimilarity(frac(fa), relabelPresence(frac(fb), cs, pi, n), n); if (s > best.sim) best = {pi, sim: s}; }
+        const fbR = relabelUnit(fb, best.pi);
+        const finalCmp = pgCompare(Float64Array.from(fa.profile), fa.N, fbR.profile, fb.N, n);
+        const phA = a.units.filter(u => u.kind !== 'transition'), phB = b.units.filter(u => u.kind !== 'transition');
+        const unitMatrix = phA.map(ua => phB.map(ub => { const ubr = relabelUnit(ub, best.pi), c = pgCompare(Float64Array.from(ua.profile), ua.N, ubr.profile, ub.N, n); return {net: c.netFine, differentiation: c.differentiation, profileSimilarity: c.profileSimilarity}; }));
+        pairs.push({a: a.name, b: b.name, comparable: true, paramDiff: diff, rawFinalSimilarity: presenceSimilarity(frac(fa), frac(fb), n), bestPerm: cs.permName(best.pi), relabeledFinalSimilarity: best.sim,
+            finalNetDivergence: finalCmp.netFine, finalDifferentiation: finalCmp.differentiation, withinFinal: [finalCmp.withinFineA, finalCmp.withinFineB],
+            unitsA: phA.map(u => u.id), unitsB: phB.map(u => u.id), unitMatrix});
+    }
+    // recurring alleles in the final population, after canonical relabeling (dominant colour → R …)
+    const rec = new Map();
+    results.forEach((r, i) => {
+        const u = fin(r), P = relabelPresence(Float64Array.from(u.profile), cs, canon[i], n);
+        for (let c = 0; c < ncond; c++) for (let o = 0; o < n; o++) if (P[c * nO + 1 + o] / u.N >= theta) { const k = c * n + o; rec.set(k, (rec.get(k) || 0) + 1); }
+    });
+    const recurrence = [...rec.entries()].map(([k, runs]) => ({c: Math.floor(k / n), o: k % n, rule: info[Math.floor(k / n)].label + ' → ' + SYM[k % n], runs})).sort((a, b) => b.runs - a.runs);
+    const perRun = results.map((r, i) => {
+        const f = fin(r), bd = r.boundaries;
+        return {name: r.name, seed: r.meta && r.meta.seed, canonicalPerm: cs.permName(canon[i]), samples: r.composition ? r.composition.tick.length : null, lastTick: f.ticks[0],
+            boundaries: bd.boundaries.filter(b => b.tier !== 'observed change').map(b => ({tick: b.tick, tier: b.tier, families: b.families})), chosen: bd.chosen.map(b => b.tick), phases: bd.chosen.length + 1,
+            operationalSequence: bd.families.operational ? (bd.families.operational.sequences[0] || {}).sequence : null,
+            timing: r.transitions.map(t => t.timing ? t.timing.order : null), withinVsBetween: r.withinVsBetween ? {excess: r.withinVsBetween.excess, p: r.withinVsBetween.p} : null,
+            finalDiversity: f.piFine, finalUnique: f.unique, finalLargestCluster: f.clusters.largestShare, finalDominance: f.dominance};
+    });
+    const timingCounts = {}; for (const p of perRun) for (const t of p.timing) if (t) timingCounts[t] = (timingCounts[t] || 0) + 1;
+    return {format: 'fgea-phase-cross-v1', version: PG.VERSION, runs: perRun, parameterGroups: groups.map(g => g.map(i => results[i].name)), pairs, recurrence, theta,
+        reproducibility: {runsWithCorroboratedBoundary: perRun.filter(p => p.boundaries.some(b => b.tier === 'corroborated boundary')).length, runs: perRun.length,
+            phaseCounts: perRun.map(p => p.phases), timing: timingCounts},
+        notes: ['Runs are compared only within groups of identical simulation parameters (display settings and seed excepted) unless allowParamDiff was set.',
+            'Colour relabeling: the permutation maximising final-population profile similarity is chosen per pair (biased upward, as in FGEA.compareRuns) and applied to every unit of the second run.',
+            'Recurrence uses each run\'s canonical relabeling (surviving colours above 8% at the last sample, most common first → R, G, …).']};
+}
+Object.assign(PG, {pgPairOnDemand, pgReanalyze, pgAnalyzeHxlg, pgActivityByTick, pgPlan, CheckpointCapture, pgPack, pgUnpack, pgB64, pgUnB64, pgFromSnapshot, pgPool, pgProfile, pgProfileFromCarriers, pgWithin, pgBetween, pgCompare, pgGenomeStats, pgProfileStats, pgPatterns, pgRepresentatives, pgClusters, pgDominance,
+    pgSummarizeUnit, pgRuleComposition, pgRuleTrends, pgCorrespond, pgFounderLineages, pgCoalescence, pgCompositionSeries, pgBoundaries, pgSegments, pgLagContrast, pgTiming, pgSelectUnits, pgAnalyze, pgAnswers, pgCrossRuns, pgParamDiff, roundDeep});
+FGEA.PG = PG;
+FGEA.CheckpointCapture = CheckpointCapture;
 
 if (typeof module !== 'undefined' && module.exports) module.exports = FGEA; else root.FGEA = FGEA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

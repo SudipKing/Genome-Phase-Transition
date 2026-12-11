@@ -48,9 +48,9 @@ node analysis/experiment.js --checkpoint analysis/runs/f/f1/checkpoints/tick-200
 node analysis/test-fgea.js
 ```
 
-Open `functional-analyzer.html` (repo root) and load a bundle, cross-run or experiment JSON. It has seven tabs: Rule
-Activity, Rule Evolution, Functional Similarity, Phase Transitions, Cross-Run Convergence, Experiments and
-Functional Activity. The
+Open `functional-analyzer.html` (repo root) and load a bundle, cross-run or experiment JSON. It has eight tabs: Rule
+Activity, Rule Evolution, Functional Similarity, Phase Transitions, Cross-Run Convergence, Experiments,
+Functional Activity and Phase Genomes. The
 analysis code is `fgea-core.js`; the page embeds a copy, so run `node analysis/build-analyzer.js` after editing it.
 `node analysis/measures-doc.js --write` regenerates the measurement tables in `FGEA.md` from the code.
 
@@ -69,6 +69,20 @@ Which rules are actually executed, by whom and in which generations, functional 
 outcome associations and stage comparisons are described, with the audit, the c6 results and the limitations, in
 [FUNCTIONAL-ACTIVITY.md](./FUNCTIONAL-ACTIVITY.md).
 
+### Phase-resolved genome comparison
+
+Do distinct phases have distinct genome structures? Checkpoints and phases are captured from the genealogy in one
+streamed, resumable pass and compared (diversity, genome and rule frequencies, clusters and their fates across
+phases, rules gained and lost, transitions, founder lineages, independent runs):
+
+```
+node analysis/phase-genomes.js analyze analysis/runs/f/f1          # or: node analysis/fgea.js phases analysis/runs/f/f1
+node analysis/phase-genomes.js compare analysis/runs/f/f{1,2,3}/phase-genomes.json --out analysis/runs/f/phase-cross.json
+node analysis/test-phase-genomes.js
+```
+
+Definitions, options, results on f1–f3 and limitations: [PHASE-GENOMES.md](PHASE-GENOMES.md).
+
 ### Files the analyzer page opens
 
 The page recognises each file from its first bytes, not its name:
@@ -77,10 +91,12 @@ The page recognises each file from its first bytes, not its name:
 |---|---|---|
 | `fgea-bundle.json` (`fgea-bundle-v1`) | parsed as JSON | everything `fgea.js analyze` computed for the run |
 | cross-run JSON (`fgea-cross-run-v1`), `experiment.json` (`fgea-experiment-v1`) | parsed as JSON | cross-run and experiment tabs |
+| `phase-genomes.json` (`fgea-phase-genomes-v1`), `phase-cross.json` (`fgea-phase-cross-v1`) | parsed as JSON | tab 8 Phase genomes; results that include populations can be re-analysed in the page |
 | `.hxlg` lineage + genomes export (starts with `HXLG`) | binary, read 100 000 organisms at a time with `File.slice`; never decoded as text or JSON | genealogy: inheritance per rule and window, carriers alive, generations, founder divergence, the sample-tick reconstruction, allele origins, persistence, convergence and rule histories; for browser exports (which carry the population series) also the population series and phase transitions |
 
 - **Same result as the batch tool.** For an `.hxlg` the page builds the same bundle as `node analysis/fgea.js analyze file.hxlg --prepared`, using the same code: `FGEA.readHxlgBlob` and `FGEA.GenealogyStream` in `fgea-core.js`.
 - **Bounded memory.** The page keeps a genome only while its organism is alive, so memory depends on the population, not on the length of the run. A 510 MB export with 15.5 M organisms, allele origins included, reads in about 2 minutes in Node. At most 6 014 genomes and about 130 000 open origins are held at once, with a peak heap plus buffers of 80 MB.
+- **Phases from an `.hxlg`.** Tab 8 can capture checkpoints and phases from a loaded `.hxlg` in a second streamed pass (same result as `phase-genomes.js analyze --source genealogy`; tested).
 - **Not computed from an `.hxlg` upload:**
   - activation and functional similarity (need an instrumented run folder).
 - **Damaged files.** Truncated, damaged, wrong-version or misnamed files are refused with a message saying what is wrong.

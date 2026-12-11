@@ -173,6 +173,15 @@ Only the origins stage ran; the earlier stages were reused. Defaults: chunk 200 
 - **Memory.** It follows the living population and the open origins, not the history. Origins are closed in sweeps when their pool fills, so up to about 130 000 are held.
 - **Time.** About 10 µs per organism, roughly 3× the inheritance-only pass. Each carrier of each rule updates one record of its origin (carriers ever, last death, deepest generation), which is what the persistence and depth definitions need. Peak lineage counts are diagnostics: they are sampled per chunk, so they differ between the page and `prepare.js`.
 
+### Phase-capture stage (`phase-genomes.js`)
+
+Stage `phase-capture` (version 2) streams the genealogy once and copies the living population at each capture tick,
+with organism, founder, parent, generation and ancestor-at-earlier-capture ids. It is keyed by the capture ticks,
+resumes after an interruption and uses the prepared `genomes.bin` when present. Living organisms sit in a slot
+pool (`CheckpointCapture`) that is released at death, so memory follows the living population and the number of
+capture ticks. On f1 (6.4 M organisms, 18 capture ticks) the whole analysis took 47 s with a peak RSS of 610 MB and
+at most 2 940 living organisms held. Details: [PHASE-GENOMES.md](PHASE-GENOMES.md).
+
 ## 6. Not yet moved to the prepared path
 
 These still use whole-file loading. Each is a candidate for a new stage when it is needed:

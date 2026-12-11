@@ -824,6 +824,17 @@ Reading it:
 - Results are conditional on one checkpoint, i.e. one population history. Repeat with checkpoints from other runs
   and other ticks before generalising.
 
+### 6.7 Phase-resolved genome comparison
+
+Do phases have characteristic genome structures? `analysis/phase-genomes.js` (also `fgea.js phases` and
+`fgea.js phases-compare`) captures the living population at chosen sample ticks in one streamed pass over the
+genealogy, defines phases from boundaries corroborated by population dynamics, operational labels and genetic
+composition, and compares checkpoints and phases: exact within/between distances from rule-state profiles, net
+divergence and differentiation, genome frequencies, representative clusters and their correspondence by genome
+similarity and descent, rules gained and lost (presence and, where measured, execution), transitions, founder
+lineages and independent runs. Definitions, assumptions, results on f1–f3 and limitations:
+[PHASE-GENOMES.md](PHASE-GENOMES.md). The page shows it in tab 8.
+
 ---
 
 ## 7. Scientific-integrity rules
@@ -921,9 +932,10 @@ node analysis/experiment.js --checkpoint analysis/runs/f/f1/checkpoints/tick-200
 ### 8.5 Open the page
 
 Open `functional-analyzer.html` (repo root) in a browser and load a `fgea-bundle.json`; cross-run and experiment JSON
-files are loaded the same way. It is a single file that needs no server. It has six tabs: **Rule Activity**
+files are loaded the same way. It is a single file that needs no server. It has eight tabs: **Rule Activity**
 (Component A), **Rule Evolution** (Component B), **Functional Similarity** (Component C), **Phase Transitions**
-(Component D), **Cross-Run Convergence** and **Experiments**. Tabs whose inputs a bundle lacks (see
+(Component D), **Cross-Run Convergence**, **Experiments**, **Functional Activity** and **Phase Genomes** (6.7; opens
+`phase-genomes.json` / `phase-cross.json`, or captures phases from a loaded `.hxlg`). Tabs whose inputs a bundle lacks (see
 `availability`) have nothing to show for it. The page embeds a copy of `analysis/fgea-core.js`, so it computes with
 the same code as the CLI; after editing the core run
 
@@ -944,6 +956,7 @@ node analysis/test-hxlg-upload.js
 node analysis/test-lineage-export.js
 node analysis/test-genome-clusters.js
 node analysis/test-cluster-analysis.js
+node analysis/test-phase-genomes.js
 node analysis/measures-doc.js --write
 ```
 
@@ -956,7 +969,8 @@ is unchanged); reproducibility of analysis outputs; and that the page's embedded
 if the page is absent). `test-origins.js` checks rule origins, emergence events, rule histories, persistence and
 depth on a genealogy small enough to work out by hand, equality with `evolutionFromLog`, and independence from
 chunking and checkpoint restores. `test-prepare.js` and `test-hxlg-upload.js` check the prepared and browser paths
-(see DATA-ARCHITECTURE.md). `test-activity.js` checks the instrumentation v2 counters against an independent
+(see DATA-ARCHITECTURE.md). `test-phase-genomes.js` checks the phase-resolved genome comparison against brute force
+and across sources, chunk sizes, resumes and the page path (PHASE-GENOMES.md, section 3). `test-activity.js` checks the instrumentation v2 counters against an independent
 recount, the functional-activity analyses against direct calculation and across window sizes, and the verified
 replay (divergence detection, crash and resume, reuse, bounded memory); see FUNCTIONAL-ACTIVITY.md section 7. The other three are the existing lineage-export and cluster tests. `measures-doc.js --write` regenerates section 5 of this file
 from `FGEA.MEASURES` (without `--write` it prints the tables).
