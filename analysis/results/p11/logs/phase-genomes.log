@@ -1,0 +1,64 @@
+phase-genomes C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11
+  composition: 85 samples (genome snapshots (exact genome population at every sample))
+  boundaries: 6000 (corroborated boundary), 12000 (corroborated boundary), 16000 (candidate boundary), 22000 (observed change), 25000 (candidate boundary), 32000 (corroborated boundary), 40000 (candidate boundary), 45000 (corroborated boundary), 52000 (candidate boundary), 56000 (observed change), 65000 (corroborated boundary), 71000 (corroborated boundary), 77000 (corroborated boundary), 80000 (candidate boundary); phases defined by: corroborated boundary → 8 segment(s)
+  units: 46; capture ticks: 48
+  [phase-capture] 200,000/9,170,560 records 2.2% · 1.0 s (ETA 45 s) · mem 96/768 MB (rss 237 MB)
+  [phase-capture] 400,000/9,170,560 records 4.4% · 2.1 s (ETA 46 s) · mem 106/768 MB (rss 247 MB)
+  [phase-capture] 600,000/9,170,560 records 6.5% · 3.2 s (ETA 45 s) · mem 95/768 MB (rss 249 MB)
+  [phase-capture] 800,000/9,170,560 records 8.7% · 4.3 s (ETA 45 s) · mem 84/768 MB (rss 256 MB)
+  [phase-capture] 1,000,000/9,170,560 records 10.9% · 5.5 s (ETA 45 s) · mem 172/768 MB (rss 324 MB)
+  [phase-capture] 1,200,000/9,170,560 records 13.1% · 6.6 s (ETA 44 s) · mem 109/768 MB (rss 308 MB)
+  [phase-capture] 1,400,000/9,170,560 records 15.3% · 7.8 s (ETA 43 s) · mem 173/768 MB (rss 345 MB)
+  [phase-capture] 1,600,000/9,170,560 records 17.4% · 9.0 s (ETA 43 s) · mem 168/768 MB (rss 353 MB)
+  [phase-capture] 1,800,000/9,170,560 records 19.6% · 10.1 s (ETA 42 s) · mem 243/768 MB (rss 399 MB)
+  [phase-capture] 2,000,000/9,170,560 records 21.8% · 11.4 s (ETA 41 s) · mem 200/768 MB (rss 398 MB)
+  [phase-capture] 2,200,000/9,170,560 records 24.0% · 12.4 s (ETA 39 s) · mem 276/768 MB (rss 446 MB)
+  [phase-capture] 2,400,000/9,170,560 records 26.2% · 13.6 s (ETA 38 s) · mem 125/768 MB (rss 315 MB)
+  [phase-capture] 2,600,000/9,170,560 records 28.4% · 14.8 s (ETA 37 s) · mem 181/768 MB (rss 362 MB)
+  [phase-capture] 2,800,000/9,170,560 records 30.5% · 16.0 s (ETA 36 s) · mem 166/768 MB (rss 354 MB)
+  [phase-capture] 3,000,000/9,170,560 records 32.7% · 17.3 s (ETA 36 s) · mem 226/768 MB (rss 405 MB)
+  [phase-capture] 3,200,000/9,170,560 records 34.9% · 18.5 s (ETA 34 s) · mem 286/768 MB (rss 456 MB)
+  [phase-capture] 3,400,000/9,170,560 records 37.1% · 19.8 s (ETA 34 s) · mem 127/768 MB (rss 330 MB)
+  [phase-capture] 3,600,000/9,170,560 records 39.3% · 21.1 s (ETA 33 s) · mem 216/768 MB (rss 389 MB)
+  [phase-capture] 3,800,000/9,170,560 records 41.4% · 22.6 s (ETA 32 s) · mem 192/768 MB (rss 378 MB)
+  [phase-capture] 4,000,000/9,170,560 records 43.6% · 23.8 s (ETA 31 s) · mem 259/768 MB (rss 436 MB)
+  [phase-capture] 4,200,000/9,170,560 records 45.8% · 25.9 s (ETA 31 s) · mem 148/768 MB (rss 333 MB)
+  [phase-capture] 4,400,000/9,170,560 records 48.0% · 27.3 s (ETA 30 s) · mem 219/768 MB (rss 395 MB)
+  [phase-capture] 4,600,000/9,170,560 records 50.2% · 29.3 s (ETA 29 s) · mem 106/768 MB (rss 314 MB)
+  [phase-capture] 4,800,000/9,170,560 records 52.3% · 31.6 s (ETA 29 s) · mem 214/768 MB (rss 383 MB)
+  [phase-capture] 5,000,000/9,170,560 records 54.5% · 33.5 s (ETA 28 s) · mem 207/768 MB (rss 389 MB)
+  [phase-capture] 5,200,000/9,170,560 records 56.7% · 36.4 s (ETA 28 s) · mem 210/768 MB (rss 397 MB)
+  [phase-capture] 5,400,000/9,170,560 records 58.9% · 38.2 s (ETA 27 s) · mem 298/768 MB (rss 469 MB)
+  [phase-capture] 5,600,000/9,170,560 records 61.1% · 39.9 s (ETA 25 s) · mem 188/768 MB (rss 366 MB)
+  [phase-capture] 5,800,000/9,170,560 records 63.2% · 42.0 s (ETA 24 s) · mem 186/768 MB (rss 372 MB)
+  [phase-capture] 6,000,000/9,170,560 records 65.4% · 43.7 s (ETA 23 s) · mem 156/768 MB (rss 336 MB)
+  [phase-capture] 6,200,000/9,170,560 records 67.6% · 45.5 s (ETA 22 s) · mem 285/768 MB (rss 429 MB)
+  [phase-capture] 6,400,000/9,170,560 records 69.8% · 47.7 s (ETA 21 s) · mem 218/768 MB (rss 387 MB)
+  [phase-capture] 6,600,000/9,170,560 records 72.0% · 49.2 s (ETA 19 s) · mem 247/768 MB (rss 413 MB)
+  [phase-capture] 6,800,000/9,170,560 records 74.2% · 51.0 s (ETA 18 s) · mem 306/768 MB (rss 448 MB)
+  [phase-capture] 7,000,000/9,170,560 records 76.3% · 53.0 s (ETA 16 s) · mem 318/768 MB (rss 478 MB)
+  [phase-capture] 7,200,000/9,170,560 records 78.5% · 54.9 s (ETA 15 s) · mem 288/768 MB (rss 435 MB)
+  [phase-capture] 7,400,000/9,170,560 records 80.7% · 57.1 s (ETA 14 s) · mem 306/768 MB (rss 442 MB)
+  [phase-capture] 7,600,000/9,170,560 records 82.9% · 59.0 s (ETA 12 s) · mem 299/768 MB (rss 448 MB)
+  [phase-capture] 7,800,000/9,170,560 records 85.1% · 61.0 s (ETA 11 s) · mem 317/768 MB (rss 460 MB)
+  [phase-capture] 8,000,000/9,170,560 records 87.2% · 62.9 s (ETA 9 s) · mem 311/768 MB (rss 464 MB)
+  [phase-capture] 8,200,000/9,170,560 records 89.4% · 64.9 s (ETA 8 s) · mem 356/768 MB (rss 521 MB)
+  [phase-capture] 8,400,000/9,170,560 records 91.6% · 67.1 s (ETA 6 s) · mem 310/768 MB (rss 492 MB)
+  [phase-capture] 8,600,000/9,170,560 records 93.8% · 69.7 s (ETA 5 s) · mem 307/768 MB (rss 483 MB)
+  [phase-capture] 8,800,000/9,170,560 records 96.0% · 72.2 s (ETA 3 s) · mem 515/768 MB (rss 674 MB)
+  [phase-capture] 9,000,000/9,170,560 records 98.1% · 74.5 s (ETA 1 s) · mem 437/768 MB (rss 612 MB)
+  [phase-capture] 9,170,560/9,170,560 records 100.0% · 77.5 s (ETA 0 s) · mem 584/768 MB (rss 717 MB)
+  [phase-capture] 9,170,560/9,170,560 records 100.0% · 78.4 s (ETA 0 s) · mem 352/768 MB (rss 713 MB)
+  wrote C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11\phase-genomes.json (72.8 MB) in 242.2 s
+  · How many phases does the data support?
+      8 segments separated by 7 corroborated boundaries at ticks 6000, 12000, 32000, 45000, 65000, 71000, 77000.
+  · Are genomes more similar within phases than between phases?
+      At matched time lags, sample pairs across a boundary are on average more divergent than pairs within one phase by 2.84 conditions (net divergence); random boundary placements give -0.03 ± 2.09 (p = 0.080, 200 placements).
+  · Does each phase have a characteristic genetic structure?
+      P1: diversity π = 64.4 conditions, 4117 unique genomes of 4153 organism-samples, largest cluster (t = 8) 0.2%; P2: diversity π = 68.0 conditions, 4690 unique genomes of 4716 organism-samples, largest cluster (t = 8) 0.1%; P3: diversity π = 62.8 conditions, 8000 unique genomes of 8079 organism-samples, largest cluster (t = 8) 0.1%; P4: diversity π = 56.5 conditions, 9365 unique genomes of 9467 organism-samples, largest cluster (t = 8) 0.3%; P5: diversity π = 47.1 conditions, 12630 unique genomes of 12929 organism-samples, largest cluster (t = 8) 0.2%; P6: diversity π = 42.3 conditions, 9149 unique genomes of 9605 organism-samples, largest cluster (t = 8) 0.3%; P7: diversity π = 40.0 conditions, 10545 unique genomes of 11517 organism-samples, largest cluster (t = 8) 0.7%; P8: diversity π = 32.4 conditions, 17045 unique genomes of 18000 organism-samples, largest cluster (t = 8) 2.0%. Between consecutive phases: P1→P2 differentiation 0.111 (net divergence 8.30), P2→P3 differentiation 0.058 (net divergence 4.06), P3→P4 differentiation 0.027 (net divergence 1.65), P4→P5 differentiation 0.059 (net divergence 3.23), P5→P6 differentiation 0.071 (net divergence 3.44), P6→P7 differentiation 0.108 (net divergence 4.97), P7→P8 differentiation 0.238 (net divergence 11.30).
+  · Which rules and genome structures become dominant?
+      Alleles rising steadily across phases: R|2R 4G → G (1%→100%), R|1R 5G → G (1%→99%), G|6G → G (1%→99%), R|6G → G (2%→99%), G|4R 2G → G (1%→88%), R|4R 2G → R (2%→84%). Final population: largest exact genome 0.1%, largest cluster at t = 8 4.2% (t=4: 0.4%, t=8: 4.2%, t=16: 68.2%, t=32: 99.9%).
+  · When do genetic changes occur relative to population changes?
+      boundary at 6000: same sample (genetic: meanRules at -2000), population: colorB at -2000; diversity about unchanged. boundary at 12000: same sample (genetic: turnover at -2000), population: pop at -2000; diversity n/a. boundary at 32000: population departs first (genetic: piFine at +1000), population: colorR at +0; diversity falls: the population converges genetically. boundary at 45000: population departs first (genetic: effGenomes at -1000), population: colorR at -2000; diversity falls: the population converges genetically. boundary at 65000: genetic composition departs first (genetic: meanRules at -1000), population: pop at +2000; diversity about unchanged. boundary at 71000: same sample (genetic: effGenomes at -2000), population: pop at -2000; diversity n/a. boundary at 77000: same sample (genetic: piFine at -2000), population: colorR at -2000; diversity n/a.
+  · Do independent lineages develop similar genomes?
+      Of 28 pairs of founder lineages tracked (≥ 5% of some unit): 16 converging, 1 diverging, 11 no clear change, 0 not co-occurring (net divergence first → last shared unit; converging = falls by > 20%). E.g. founders 1039 & 286: converging (9.27 → 7.17); founders 1039 & 692: converging (9.08 → 6.77); founders 1039 & 812: diverging (7.68 → 12.82); founders 1039 & 1059: converging (8.29 → 6.22).

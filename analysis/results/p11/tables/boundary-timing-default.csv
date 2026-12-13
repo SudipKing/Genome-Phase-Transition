@@ -1,0 +1,8 @@
+boundary,order,diversityBefore,diversityAfter,diversityReading
+6000,same sample,65.9454,66.1973,diversity about unchanged
+12000,same sample,,61.0139,
+32000,population departs first,60.6463,56.3379,diversity falls: the population converges genetically
+45000,population departs first,55.2799,47.1015,diversity falls: the population converges genetically
+65000,genetic composition departs first,43.0119,41.976,diversity about unchanged
+71000,same sample,,38.7671,
+77000,same sample,,28.5047,

@@ -82,6 +82,8 @@ node analysis/test-phase-genomes.js
 ```
 
 Definitions, options, results on f1–f3 and limitations: [PHASE-GENOMES.md](PHASE-GENOMES.md).
+A full-length run analysed with phases taken from population dynamics only (seed 11, 85 000 ticks to its endpoint, 9.2 M
+organisms), with tables, figures and limitations: [results/p11/REPORT.md](results/p11/REPORT.md).
 
 ### Files the analyzer page opens
 

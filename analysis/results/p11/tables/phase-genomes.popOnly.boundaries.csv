@@ -1,0 +1,15 @@
+tick,tier,families,population,operational,genetic
+6000,corroborated boundary,population operational genetic,1,1,1
+12000,corroborated boundary,population genetic,1,0,1
+16000,candidate boundary,population,0.75,0,0
+22000,observed change,,0.125,0,0
+25000,candidate boundary,population,0.5,0,0
+32000,corroborated boundary,population genetic,1,0,1
+40000,candidate boundary,population,1,0,0.125
+45000,corroborated boundary,population genetic,1,0.3333333333,1
+52000,candidate boundary,genetic,0,0.1666666667,1
+56000,observed change,,0,0.1666666667,0
+65000,corroborated boundary,population genetic,0.625,0.1666666667,0.875
+71000,corroborated boundary,population genetic,1,0.05555555556,0.5
+77000,corroborated boundary,population operational,1,1,0
+80000,candidate boundary,genetic,0,0,1
