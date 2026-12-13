@@ -8,7 +8,7 @@ images are left out, and emails or token-like strings are redacted.
 ## How to pick this up again
 
 - **Repo:** https://github.com/SudipKing/Genome-Phase-Transition
-- **Branch when this file was saved:** `add-history`, latest commit `66299d3 Merge pull request #17 from SudipKing/research/phase-genomes (2026-12-11)`
+- **Branch when this file was saved:** `main` (added through the branch `add-history`), latest commit on `main` `66299d3 Merge pull request #17 from SudipKing/research/phase-genomes (2026-12-11)`
 - **Saved on:** 2026-12-12, from 9 Claude Code session(s)
 - **Last session started:** "Headless cellular automata simulation" (last active 2026-12-11)
 - **Note:** the first session ("Hex phase transition research access") ran from the parent folder `Phase Transition research`; the rest ran in this checkout. There's a second local clone at `C:\Users\sncha\Genome-Phase-Transition`. Research results and runs are under `analysis/`.
