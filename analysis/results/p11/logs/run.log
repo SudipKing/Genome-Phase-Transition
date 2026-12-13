@@ -1,0 +1,7 @@
+seed 11 t=20000 pop=0.46 genome=55.7 distinct=2743 dom=0.00 founders=1 180s
+seed 11 t=40000 pop=0.57 genome=52.4 distinct=3375 dom=0.00 founders=1 357s
+seed 11 t=60000 pop=0.73 genome=42.6 distinct=4304 dom=0.00 founders=1 510s
+seed 11 t=80000 pop=1.00 genome=33.5 distinct=5857 dom=0.00 founders=1 727s
+seed 11: births and deaths below 10 for 5 samples; stopping at tick 85000
+seed 11 done: 85000 ticks, 9170560 organisms, 838s
+exit 0

@@ -1,0 +1,3 @@
+p11: wrote C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11\fgea-bundle.json (14.4 MB, 5.9 s). Available: populationSeries, activation, outcomes, mutationMechanisms, profiles, genealogy, snapshots, presenceSeries, exposureSeries.
+  change points (support ≥ 0.5): 11000 (100%), 40000 (100%), 73000 (100%)
+  note: Genealogy read from a prepared dataset: inheritance counts, carriers, reconstruction and allele-origin statistics (origins, persistence, allele age, convergence, rule histories) are exact and use the same definitions as the in-memory pass.

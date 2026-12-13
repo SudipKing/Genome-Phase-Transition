@@ -1,0 +1,7 @@
+tick,support,configurations,spreadFrom,spreadTo,metricsShifting
+11000,1,32,4000,17000,pop|colorR|colorG|colorB|cluster|effGenomes|distinctGenomes|entropy|pi|velocity|meanDistFromConsensus|functionalDiversity|realizedBehaviours|transitionsPerLive|coverageMean
+22000,0.03125,1,22000,22000,colorG|cluster
+25000,0.25,8,25000,26000,colorR|colorB|births|deaths|turnover|transitionsPerLive|energyPerLive|coverageMean
+40000,1,32,32000,47000,pop|colorR|colorG|colorB|births|deaths|turnover|cluster|meanGenome|effGenomes|distinctGenomes|functionalDiversity|transitionsPerLive|energyPerLive|coverageMean
+52000,0.4375,14,50000,52000,meanGenome|entropy|pi|meanDistFromConsensus|realizedBehaviours
+73000,1,32,60000,83000,pop|colorR|colorG|births|deaths|turnover|cluster|meanGenome|effGenomes|distinctGenomes|entropy|pi|velocity|meanDistFromConsensus|functionalDiversity|realizedBehaviours|transitionsPerLive|energyPerLive|coverageMean

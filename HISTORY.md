@@ -8,10 +8,10 @@ images are left out, and emails or token-like strings are redacted.
 ## How to pick this up again
 
 - **Repo:** https://github.com/SudipKing/Genome-Phase-Transition
-- **Branch when this file was last updated:** `chore/noreply-email`, latest commit `304846a CLAUDE.md: commit with my GitHub noreply address (2026-12-12)`
-- **Last updated:** 2026-12-12, 10 Claude Code session(s) in this file
-- **Most recently active session:** "AWS verification and D1 spike" (last active 2026-12-13)
-- **Note:** the first session ("Hex phase transition research access") ran from the parent folder `Phase Transition research`; the rest ran in this checkout. There's a second local clone at `C:\Users\sncha\Genome-Phase-Transition`. Research results and runs are under `analysis/`.
+- **Branch when this file was last updated:** `research/long-run-p11`, latest commit `c1ff141 Run seed 11 to its endpoint and compare genomes across population-defined phases (2026-12-13)`
+- **Last updated:** 2026-12-13, 10 Claude Code session(s) in this file
+- **Most recently active session:** "Long headless run (seed 11) and population-only phase test" (last active 2026-12-13)
+- **Note:** the first session ("Hex phase transition research access") ran from the parent folder `Phase Transition research`; the rest ran in this checkout. There's a second local clone at `C:\Users\sncha\Genome-Phase-Transition`. Research results and runs are under `analysis/`; committed run reports are in `analysis/results/` (seed 11: `analysis/results/p11/REPORT.md`), and the raw run data (`.hxlg`, checkpoints, prepared dataset) stays only on this laptop in the git-ignored `analysis/runs/`. Commit as the noreply address in `CLAUDE.md`.
 
 To continue with a new Claude account, open this repo folder in Claude Code and start with:
 
@@ -32,7 +32,7 @@ The full step-by-step record follows, oldest session first.
 | 6 | Genome Cluster rule conservation analysis | 2026-11-27 → 2026-11-27 | 3 |
 | 7 | Functional Genome Evolution Analyzer | 2026-12-04 → 2026-12-05 | 15 |
 | 8 | Phase-resolved genome comparison | 2026-12-11 → 2026-12-11 | 4 |
-| 9 | Headless cellular automata simulation | 2026-12-11 → 2026-12-11 | 1 |
+| 9 | Long headless run (seed 11) and population-only phase test | 2026-12-11 → 2026-12-13 | 11 |
 | 10 | AWS verification and D1 spike | 2026-12-13 → 2026-12-13 | 7 |
 
 ## Where each session ended
@@ -204,7 +204,7 @@ The full step-by-step record follows, oldest session first.
 
 > I pushed the three log commits (`0d543de`, `1a6ac77`, `1e9042a`) to the `artifact-logs` branch of Sudip-Portfolio on GitHub. That branch had no other unpushed commits or uncommitted changes. Nothing was merged into the portfolio's main branch.
 
-### 9. Headless cellular automata simulation
+### 9. Long headless run (seed 11) and population-only phase test
 
 **First prompt:**
 
@@ -219,7 +219,7 @@ The full step-by-step record follows, oldest session first.
 
 **Claude's last message:**
 
-> Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+> Now the session history, then memory notes.
 
 ### 10. AWS verification and D1 spike
 
@@ -58276,11 +58276,11 @@ I pushed the three log commits (`0d543de`, `1a6ac77`, `1e9042a`) to the `artifac
 
 ---
 
-## Session: Headless cellular automata simulation
+## Session: Long headless run (seed 11) and population-only phase test
 
 - Transcript id: `fca24047-a5d8-4271-b549-99d12aa3dc66`
-- Dates (UTC): 2026-12-11 22:07 → 2026-12-11 22:07
-- Git branches seen: `main`
+- Dates (UTC): 2026-12-11 22:07 → 2026-12-13 18:42
+- Git branches seen: `main`, `research/long-run-p11`
 
 ### 🧑 Me (2026-12-11 22:07)
 
@@ -58375,6 +58375,3084 @@ If the available environment supports this workflow, execute it and provide the 
 ### 🤖 Claude (2026-12-11 22:07)
 
 Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+
+### 🧑 Me (2026-12-13 18:03)
+
+Something went wrong while you were working. Please continue from where you left off.
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **intro**: `Picking up where things stopped: first checking what the earlier attempt left in the repo.`
+- **items**:
+
+```
+[
+ {
+  "content": "Check repo state and any earlier run output",
+  "status": "in_progress"
+ },
+ {
+  "content": "Inspect engine, headless runner, memory limits",
+  "status": "pending"
+ },
+ {
+  "content": "Run one long headless simulation",
+  "status": "pending"
+ },
+ {
+  "content": "Prepare dataset and run existing FGEA analyses",
+  "status": "pending"
+ },
+ {
+  "content": "Write report, graphs, limitations",
+  "status": "pending"
+ },
+ {
+  "content": "Update logs, HISTORY.md, commit",
+  "status": "pending"
+ }
+]
+```
+- **scope**: `first_task`
+
+<details><summary>Result</summary>
+
+```
+Plan shown (6 steps).
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git status --short && git branch -a && git log --oneline -5 && ls -la && ls -lat | head -20`
+- **description**: `Show repo status, branches, and top-level files`
+
+<details><summary>Result</summary>
+
+```
+fix/cluster-explorer-hxlg
+  fix/explorer-standalone
+  fix/hxlg-upload
+* main
+  research/allele-origins
+  research/coarse-genome-clusters
+  research/common-endpoints
+  research/explorer-lineage
+  research/functional-activity
+  research/functional-analyzer
+  research/grid-frames
+  research/phase-genomes
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/add-history
+  remotes/origin/claude/happy-wozniak-5o7fks
+  remotes/origin/fix/cluster-explorer-hxlg
+  remotes/origin/fix/explorer-standalone
+  remotes/origin/fix/hxlg-upload
+  remotes/origin/main
+  remotes/origin/pr/1
+  remotes/origin/pr/2
+  remotes/origin/pr/3
+  remotes/origin/research/allele-origins
+  remotes/origin/research/coarse-genome-clusters
+  remotes/origin/research/common-endpoints
+  remotes/origin/research/explorer-lineage
+  remotes/origin/research/functional-activity
+  remotes/origin/research/functional-analyzer
+  remotes/origin/research/grid-frames
+  remotes/origin/research/phase-genomes
+eba4dd6 Merge pull request #18 from SudipKing/add-history
+3e79bd8 HISTORY.md: name main as the saved branch
+98c8e93 Add HISTORY.md: full record of my Claude Code sessions for this project
+66299d3 Merge pull request #17 from SudipKing/research/phase-genomes
+e5bfbe4 Compare genome structure across phases, checkpoints and runs
+total 3878
+drwxr-xr-x 1 Sudip 197121       0 Dec 12 23:09 .
+drwxr-xr-x 1 Sudip 197121       0 Nov 19 19:47 ..
+drwxr-xr-x 1 Sudip 197121       0 Dec 13 10:03 .git
+-rw-r--r-- 1 Sudip 197121     533 Nov 19 10:54 CLAUDE.md
+-rw-r--r-- 1 Sudip 197121 2971017 Dec 12 23:09 HISTORY.md
+-rw-r--r-- 1 Sudip 197121   25215 Nov  2 20:05 PHASE_LOG.md
+-rw-r--r-- 1 Sudip 197121    4886 Dec  4 14:54 README.md
+drwxr-xr-x 1 Sudip 197121       0 Dec 11 13:57 analysis
+-rw-r--r-- 1 Sudip 197121    1289 Nov  2 20:05 assetmanager.js
+-rw-r--r-- 1 Sudip 197121  498437 Dec 11 13:57 functional-analyzer.html
+-rw-r--r-- 1 Sudip 197121    2898 Nov  2 20:05 gameengine.js
+-rw-r--r-- 1 Sudip 197121   12650 Nov  2 20:05 genealogy.html
+-rw-r--r-- 1 Sudip 197121  170406 Dec  4 14:54 genome-cluster-explorer.html
+-rw-r--r-- 1 Sudip 197121    3142 Nov  2 20:05 graph.js
+-rw-r--r-- 1 Sudip 197121   37614 Dec 11 13:57 hexca.js
+-rw-r--r-- 1 Sudip 197121    3001 Nov  2 20:05 histogram.js
+-rw-r--r-- 1 Sudip 197121    6253 Nov  2 20:05 index.html
+-rw-r--r-- 1 Sudip 197121   17403 Dec 11 13:57 instrumentation.js
+-rw-r--r-- 1 Sudip 197121   13173 Nov  2 20:05 lineage-analysis.js
+-rw-r--r-- 1 Sudip 197121   38859 Nov  2 20:05 lineage-explore
+… [1,780 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && ls -la analysis research-notes && cat README.md | head -80; M="/c/Users/sncha/.claude/projects/C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git/memory"; cat "$M"/endpoint-runs-status.md "$M"/memory-limits.md "$M"/verified-replay.md; ls -la /c/Users/sncha/AppData/Local/Temp/claude/s/210288682763/scratchpad 2>&1 | head; ls -la /c/Users/sncha/Genome-Phase-Transition | head -40
+```
+- **description**: `List analysis folder, README, memory notes, scratchpad`
+
+<details><summary>Result</summary>
+
+```
+analysis:
+total 977
+drwxr-xr-x 1 Sudip 197121      0 Dec 11 13:57 .
+drwxr-xr-x 1 Sudip 197121      0 Dec 12 23:09 ..
+-rw-r--r-- 1 Sudip 197121     44 Nov  2 20:05 .gitignore
+-rw-r--r-- 1 Sudip 197121  17137 Dec 11 13:57 DATA-ARCHITECTURE.md
+-rw-r--r-- 1 Sudip 197121  98486 Dec 11 13:57 FGEA.md
+-rw-r--r-- 1 Sudip 197121  24539 Dec 11 13:57 FUNCTIONAL-ACTIVITY.md
+-rw-r--r-- 1 Sudip 197121  17513 Dec 11 13:57 PHASE-GENOMES.md
+-rw-r--r-- 1 Sudip 197121  26438 Dec 11 13:57 README.md
+-rw-r--r-- 1 Sudip 197121   8164 Dec  4 15:21 analyze.js
+-rw-r--r-- 1 Sudip 197121   1650 Dec  4 16:22 build-analyzer.js
+-rw-r--r-- 1 Sudip 197121   1601 Dec  4 15:21 build-report.js
+-rw-r--r-- 1 Sudip 197121   5122 Dec  4 15:21 checkpoint.js
+-rw-r--r-- 1 Sudip 197121  15723 Dec  4 15:21 cluster-lineage.js
+-rw-r--r-- 1 Sudip 197121  13895 Dec  4 15:21 clusters.js
+-rw-r--r-- 1 Sudip 197121   3708 Dec  4 15:21 colours.js
+drwxr-xr-x 1 Sudip 197121      0 Dec  4 16:08 data
+-rw-r--r-- 1 Sudip 197121  10166 Dec  4 15:21 endpoint-figure.js
+-rw-r--r-- 1 Sudip 197121   8803 Dec  4 15:21 endpoints.js
+-rw-r--r-- 1 Sudip 197121  17251 Dec  4 15:21 experiment.js
+-rw-r--r-- 1 Sudip 197121 245763 Dec 11 13:57 fgea-core.js
+-rw-r--r-- 1 Sudip 197121  32865 Dec 11 13:57 fgea.js
+-rw-r--r-- 1 Sudip 197121   8279 Nov  2 20:05 findings.json
+-rw-r--r-- 1 Sudip 197121  16435 Dec  4 15:21 genome-clusters.js
+-rw-r--r-- 1 Sudip 197121   9309 Dec  4 15:21 lineage-report.js
+-rw-r--r-- 1 Sudip 197121   3073 Dec  4 15:21 measure-genomes.js
+-rw-r--r-- 1 Sudip 197121   3094 Dec  4 15:21 measures-doc.js
+-rwxr-xr-x 1 Sudip 197121  22614 Dec 11 13:57 phase-genomes.js
+-rwxr-xr-x 1 Sudip 197121  19714 Dec  4 16:08 prepare.js
+-rwxr-xr-x 1 Sudip 197121  16618 Dec 11 13:57 replay.js
+-rw-r--r-- 1 Sudip 197121  15285 Dec 11 13:57 run.js
+drwxr-xr-x 1 Sudip 197121      0 Dec 11 13:13 runs
+-rw-r--r-- 1 Sudip 197121   3660 Dec 11 13:57 sim.js
+drwxr-xr-x 1 Sudip 197121      0 Dec  4 14:54 storage
+-rw-r--r-- 1 Sudip 197121   3485 Dec  4 15:21 symmetry.js
+-rw-r--r-- 1 Sudip 197121  23665 Nov  2 20:05 template.html
+-rw-r--r-- 1 Sudip 197121  23074 Dec 11 13:57 test-activity.js
+-rw-r--r-- 1 Sudip 197121  31744 Dec  4 15:21 test-cluster-analysis.js
+-rw-r--r-- 1 Sudip 197121  53639 Dec  4 16:22 test-fgea.js
+-rw-r--r-- 1 Sudip 197121   5785 Dec  4 15:21 test-genome-clusters.js
+-rw-r--r-- 1 Sudip 197121   7248 Dec  4 15:21 test-hxlg-upload.js
+-rw-r--r-- 1 Sudip 197121   3662 Dec  4 15:21 test-lineage-export.js
+-rw-r--r-- 1 Sudip 197121  
+… [10,817 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && ls -la runs runs/* | head -80; echo ---; find runs -newer ../HISTORY.md -maxdepth 3 | head; echo ---; tasklist | grep -i node; echo; wmic OS get FreePhysicalMemory,TotalVisibleMemorySize; nproc
+```
+- **description**: `List existing runs, recent files, node processes, memory`
+
+<details><summary>Result</summary>
+
+```
+-rw-r--r-- 1 Sudip 197121     194 Nov 19 10:42 runs/c6-grid.log
+-rw-r--r-- 1 Sudip 197121     497 Nov 19 10:46 runs/c9-grid.log
+-rw-r--r-- 1 Sudip 197121    6798 Nov  2 21:16 runs/clusters-c.json
+-rw-r--r-- 1 Sudip 197121    2126 Nov  2 21:16 runs/clusters-c.txt
+-rw-r--r-- 1 Sudip 197121    5247 Nov  2 20:50 runs/clusters-e.json
+-rw-r--r-- 1 Sudip 197121   41513 Nov  2 21:15 runs/endpoints-c.json
+-rw-r--r-- 1 Sudip 197121    4053 Nov  2 21:13 runs/endpoints-c.txt
+-rw-r--r-- 1 Sudip 197121   16436 Nov  2 20:14 runs/endpoints.json
+-rw-r--r-- 1 Sudip 197121   36359 Nov  2 21:16 runs/figure-c.html
+-rw-r--r-- 1 Sudip 197121   12666 Nov  2 20:54 runs/figure-e.html
+-rw-r--r-- 1 Sudip 197121 2609808 Nov  6 17:19 runs/genome-clusters.json
+-rw-r--r-- 1 Sudip 197121   25012 Nov  6 17:19 runs/genome-clusters.txt
+
+runs:
+total 2814
+drwxr-xr-x 1 Sudip 197121       0 Dec 11 13:13 .
+drwxr-xr-x 1 Sudip 197121       0 Dec 11 13:57 ..
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 21:05 c1
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:59 c10
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:58 c2
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 21:02 c3
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:57 c4
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:58 c5
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:54 c6
+drwxr-xr-x 1 Sudip 197121       0 Nov 19 10:42 c6-grid
+-rw-r--r-- 1 Sudip 197121     194 Nov 19 10:42 c6-grid.log
+drwxr-xr-x 1 Sudip 197121       0 Dec  4 16:25 c6-replay
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:48 c7
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 21:03 c8
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 21:00 c9
+drwxr-xr-x 1 Sudip 197121       0 Nov 19 10:46 c9-grid
+-rw-r--r-- 1 Sudip 197121     497 Nov 19 10:46 c9-grid.log
+-rw-r--r-- 1 Sudip 197121    6798 Nov  2 21:16 clusters-c.json
+-rw-r--r-- 1 Sudip 197121    2126 Nov  2 21:16 clusters-c.txt
+-rw-r--r-- 1 Sudip 197121    5247 Nov  2 20:50 clusters-e.json
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:14 e1
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:14 e2
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:14 e3
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:14 e4
+drwxr-xr-x 1 Sudip 197121       0 Nov  2 20:14 e5
+-rw-r--r-- 1 Sudip 197121   41513 Nov  2 21:15 endpoints-c.json
+-rw-r--r-- 1 Sudip 197121    4053 Nov  2 21:13 endpoints-c.txt
+-rw-r--r-- 1 Sudip 197121   16436 Nov  2 20:14 endpoints.json
+drwxr-xr-x 1 Sudip 197121       0 Dec 11 12:56 f
+-rw-r--r-- 1 Sudip 197121   36359 Nov  2 21:16 figure-c.html
+-rw-r--r-- 1 Sudip 197121   12666 Nov  2 20:54 f
+… [1,653 more characters cut]
+```
+
+</details>
+
+**Tool call — `PowerShell`**
+
+- **command**:
+
+```
+Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Select-Object ProcessId,CreationDate,CommandLine | Format-List; $os=Get-CimInstance Win32_OperatingSystem; "Total MB: $([math]::Round($os.TotalVisibleMemorySize/1024))  Free MB: $([math]::Round($os.FreePhysicalMemory/1024))"; Get-ChildItem runs\f -Recurse | Select-Object FullName,Length,LastWriteTime | Format-Table -AutoSize | Out-String -Width 250; node --version
+```
+- **description**: `Show node processes, memory, and the f runs`
+
+<details><summary>Result</summary>
+
+```
+ProcessId    : 9932
+CreationDate : 12/13/2026 9:58:33 AM
+CommandLine  : "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt
+               \dependencies\node\bin\node.exe" "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1123-915-0
+               _26.1123.915.0_x64__3k8sg7r9htsxt\dependencies\node\node_modules\@oai\artifact-tool\dist\artifact-sessio
+               n\host-daemon.mjs"
+
+ProcessId    : 5268
+CreationDate : 12/13/2026 9:59:07 AM
+CommandLine  : "C:\Program Files\Adobe\Adobe Creative Cloud Experience\libs\node.exe" "C:\Program Files\Adobe\Adobe 
+               Creative Cloud Experience\js\main.js"
+
+
+
+Total MB: 7628  Free MB: 1153
+
+FullName                                                                                                                                    Length    LastWriteTime         
+--------                                                                                                                                    ------    -------------         
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\exp-f3-Rinterior                                   12/4/2026 1:15:15 PM  
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\f1                                                 12/11/2026 12:48:20 PM
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\f2                                                 12/11/2026 12:54:05 PM
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\f3                                                 12/11/2026 12:56:44 PM
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\analyze.log                              0         12/4/2026 1:21:10 PM  
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\ckpt-sha-before.txt                      113       12/4/2026 1:10:58 PM  
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\cross-run.json                           24682     12/4/2026 1:20:07 PM  
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\f\exp.log                                  3776      12/4/2026 1:15:15 PM  
+C:\Users\sncha\OneDrive - UW\Ph
+… [15,643 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && sed -n 1,140p run.js`
+- **description**: `Read the headless runner's options`
+
+<details><summary>Result</summary>
+
+```
+// Headless runner for Genome-Phase-Transition.
+// Loads the repo's real simulation/stat code into a VM context with a seeded RNG,
+// steps it without drawing, and writes per-sample metrics plus the genealogy export.
+//
+// usage: node analysis/run.js --seed 1 --ticks 200000 --out runs/s1 [--genealogy] [--lineageGenomes]
+//        [--instrument [--profileEvery K] [--activityEvery T] [--genBin G] [--lifeEdges a,b,…]]
+//        [--checkpointEvery T | --checkpointAt t1,t2]
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const runStorage = require('./storage/local.js');
+
+const args = {};
+for (let i = 2; i < process.argv.length; i++) {
+    const a = process.argv[i];
+    if (a.startsWith('--')) {
+        const next = process.argv[i + 1];
+        if (next === undefined || next.startsWith('--')) args[a.slice(2)] = true;
+        else { args[a.slice(2)] = next; i++; }
+    }
+}
+const repo = path.resolve(args.repo || path.join(__dirname, '..'));
+const seed = parseInt(args.seed || '1');
+const ticks = parseInt(args.ticks || '50000');
+const out = path.resolve(args.out || path.join(__dirname, 'runs', 's' + seed));
+const overrides = args.params ? JSON.parse(args.params) : {};
+fs.mkdirSync(out, {recursive: true});
+
+const {createSim} = require('./sim.js');
+const checkpoint = require('./checkpoint.js');
+const instrument = !!args.instrument;
+// Instrumentation options (read-only counters; they do not change the simulation):
+// --genBin G groups executions by organism generation in bins of G generations (default 10);
+// --lifeEdges a,b,… sets the lifespan strata for outcome comparisons (default 10,30,100,300,1000,3000).
+const instrOpts = instrument ? {genBin: args.genBin ? parseInt(args.genBin) : 10,
+    lifeEdges: args.lifeEdges ? String(args.lifeEdges).split(',').map(Number) : undefined} : false;
+const sim = createSim({seed, params: overrides, repo, instrument: instrOpts});
+const blobs = sim.blobs;
+const hexca = sim.hexca, stats = sim.stats, P = sim.P;
+const {N, ncond, n} = hexca;
+const period = P.reportingPeriod;
+const SYM = '.' + 'RGBYCM'.slice(0, n);   // '.' = no rule, else output colour
+
+function genomeKey(i) {
+    return Buffer.from(hexca.genomes.buffer, hexca.genomes.byteOffset + i * ncond, ncond).toString('latin1');
+}
+function genomeString(key) {
+    let s = '';
+    for (let c = 0; c < ncond; c++) { const v = key.charCodeAt(c); s += v === 255 ? '.' : SYM[v + 1]; }
+    return s;
+}
+
+// The organism log grows by ~150 records per tick, so 
+… [4,832 more characters cut]
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:04)
+
+Still in the inspection step: reading the headless runner (`analysis/run.js`) to check its memory behaviour before starting any simulation.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && sed -n 140,330p run.js; echo ----; cat f/../runs/f/f1.log 2>/dev/null; cat runs/f/f1.log; node -e "const r=require('./runs/f/f1/run.json');console.log(JSON.stringify(r,null,1).slice(0,3000))"
+```
+- **description**: `Read rest of runner and a past run's record`
+
+<details><summary>Result</summary>
+
+```
+if (instrument) {
+        if (profileEvery > 0 && samples.length % profileEvery === profileEvery - 1) {
+            // Genomes are referenced by their index in this tick's genome snapshot (not repeated).
+            const gIndex = new Map(gSorted.map(([key], idx) => [key, idx]));
+            const rows = sim.instr.profiles().map(([cell, pairs, off, cens]) => [hexca.organismId[cell], hexca.ancestorId[cell],
+                hexca.birthTick[cell], gIndex.get(genomeKey(cell)), off, cens, pairs]);
+            runStorage.appendJsonl(profilePath, {tick: hexca.tick, columns: ['organismId', 'founderId', 'birthTick', 'genomeIndex', 'offspring', 'censored', 'encounters'], rows}, !args.plainSnapshots);
+        }
+    }
+    const fSorted = [...founderCounts.entries()].sort((a, b) => b[1] - a[1]);
+    let founderSimpson = 0;
+    for (const [, c] of founderCounts) founderSimpson += (c / alive) ** 2;
+    let simpson = 0;
+    for (const [, c] of genomeCounts) simpson += (c / alive) ** 2;
+    const domStr = gSorted.length ? genomeString(gSorted[0][0]) : '';
+    if (domStr && !(domStr in dominantGenomes)) dominantGenomes[domStr] = hexca.tick;
+
+    const rs = stats.rs;
+
+    // Nearly every cell's genome is unique, so describe the population by its consensus:
+    // per condition, the most common output (from rs.P, rows of [absent, colour0..]).
+    const nOut = n + 1;
+    let consensus = '', agree = 0;
+    const Prow = [];
+    for (let c = 0; c < ncond; c++) {
+        let best = 0;
+        for (let o = 1; o < nOut; o++) if (rs.P[c * nOut + o] > rs.P[c * nOut + best]) best = o;
+        consensus += SYM[best];
+        agree += rs.P[c * nOut + best];
+        for (let o = 0; o < nOut; o++) Prow.push(Math.round(rs.P[c * nOut + o] * 1000));
+    }
+    // Mean Hamming distance of living cells from the consensus.
+    let hamSum = 0;
+    for (let i = 0; i < N; i++) {
+        if (hexca.color[i] === -1) continue;
+        const base = i * ncond;
+        for (let c = 0; c < ncond; c++) if (SYM[hexca.genomes[base + c] + 1] !== consensus[c]) hamSum++;
+    }
+    const enc = last(rs.encFreq);
+    if (gridEvery && hexca.tick % gridEvery === 0) gridFrames.push(gridFrame());
+    samples.push({
+        tick: hexca.tick,
+        pop: alive / N,
+        colors: stats.colorSeries.map(s => last(s)),
+        meanGenome: last(stats.genomeSeries),
+        births: last(stats.birthSeries),
+        ruleDeaths: sampleRuleDeaths,
+        randomDeaths: sampleRandomDeaths,
+        totalDeaths: sampleTotalDeaths,
+
+… [8,394 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && grep -n -i -E "MB|GB|RSS|heap|memory" DATA-ARCHITECTURE.md | head -60; echo ----; grep -n -i -E "resume|--resume|checkpoint" run.js checkpoint.js README.md | head -30
+```
+- **description**: `Find memory figures and resume support in docs`
+
+<details><summary>Result</summary>
+
+```
+1:# Memory-bounded processing: architecture
+3:The analysis tools used to load a run's whole history (the `.hxlg` lineage + genomes file) into memory and then build several more arrays of the same length. Their memory therefore grew with the length of the run. This layer processes the history in chunks, keeps the results on disk, resumes after interruptions, and lets analysis code read prepared data instead of the raw history.
+7:Peak resident memory was measured with `node -r maxrss.js …` on a 6 000-tick run: 915 k organisms, 30 MB `.hxlg`.
+9:| operation | peak RSS | what holds the memory |
+11:| `OrganismLog.parse` (every genealogy tool) | 91 MB | the whole file plus typed-array views of it |
+12:| `fgea.js analyze` | 202 MB | the parse above, then `evolutionFromLog`'s per-organism arrays (value, origin and four origin statistics, ≈ 25 B per organism), with activity, profiles and snapshots each read whole |
+13:| `cluster-lineage.js` | 293 MB | parse plus per-organism genomes |
+14:| `lineage-report.js` | 120 MB | parse |
+15:| `genome-clusters.js` | 131 MB | snapshots read whole |
+16:| `run.js --lineageGenomes` | 192 MB | in-simulation organism log |
+17:| `run.js --genealogy` | 752 MB | the JSON genealogy is built as one string |
+19:All of these grow linearly with the number of organisms. The 214 MB f1 run (6.4 M organisms) needs about 1.5–2 GB for each analysis, and a 510 MB export needs 3.5 GB or more. Several of these running at once (three analyses plus experiment workers) used up the 7.4 GB machine. Raising Node's heap limit (`--max-old-space-size`) only delayed the crash.
+24:analysis/data/resources.js    settings, progress + memory monitor, MemoryBudgetError, one-heavy-job lock
+46:The aggregates and origins use the same definitions as `FGEA.evolutionFromLog`, and the tests check they are equal number for number. "Alive at tick T" means `birth < T` and (`death < 0` or `death ≥ T`), the same convention used everywhere else.
+50:- **Chunks.** Organisms are processed in id order, `--chunk` at a time (default 200 000). Parents always precede children, so a parent is either in the current chunk or already on disk. Parents already on disk are read through an LRU block cache bounded by `--cache` MB.
+51:- **Checkpoints.** After every chunk, a stage writes its accumulator (typed arrays) and `state/<stage>.json` (records done, stage key). A stage whose running state is an object, rather than typed arrays, gives `snapshot(acc)` and `restore(saved)`. The origins stage
+… [10,048 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && sed -n 1,80p organismlog.js; grep -n "exportLineageGenomes" -A40 hexca.js | head -70`
+- **description**: `Read organism log storage and the HXLG export`
+
+<details><summary>Result</summary>
+
+```
+// ─── Organism log ─────────────────────────────────────────────────────────────
+// Permanent record of every organism: parent, founder, birth/death tick, and its
+// genome stored as the rules that differ from its parent's genome.
+//
+// Why deltas: across a 10k-tick run, 98% of ~1.8M organisms have a genome no other
+// organism shares, so a genome -> [ids] map saves almost nothing. A child differs
+// from its parent in ~4 of 252 rules, so storing only those changes is ~30x smaller,
+// and any genome is rebuilt by replaying changes from the founder down the tree.
+// Founders store their full genome as changes from an empty (all -1) genome.
+//
+// Columns are growable typed arrays, so millions of organisms stay compact in memory.
+// File format "hex-ca-lineage-genomes-v1" (little-endian):
+//   "HXLG" | u32 version | u32 headerBytes | header JSON (UTF-8) | pad to 4 | sections
+// header.sections lists {name, type, length, offset} for each typed-array section.
+
+class OrganismLog {
+    constructor(ncond) {
+        this.ncond = ncond;
+        this.length = 0;
+        this.deltaLength = 0;
+        this.enabled = true;       // when false, new organisms are not recorded (ids still advance)
+        const cap = 1 << 16;
+        this.parent = new Int32Array(cap);
+        this.founder = new Int32Array(cap);
+        this.birth = new Int32Array(cap);
+        this.death = new Int32Array(cap);
+        this.deltaStart = new Uint32Array(cap + 1);
+        this.deltaCond = new Uint16Array(cap * 4);
+        this.deltaVal = new Int8Array(cap * 4);
+    }
+
+    _growRows() {
+        const cap = this.parent.length * 2;
+        for (const k of ['parent', 'founder', 'birth', 'death']) {
+            const a = new Int32Array(cap); a.set(this[k]); this[k] = a;
+        }
+        const ds = new Uint32Array(cap + 1); ds.set(this.deltaStart); this.deltaStart = ds;
+    }
+
+    _growDeltas(need) {
+        let cap = this.deltaCond.length;
+        while (cap < need) cap *= 2;
+        const c = new Uint16Array(cap); c.set(this.deltaCond); this.deltaCond = c;
+        const v = new Int8Array(cap); v.set(this.deltaVal); this.deltaVal = v;
+    }
+
+    // Records an organism whose genome is `genome` (an Int8Array view of ncond rules).
+    // `parentGenome` is the parent's genome view, or null for a founder.
+    // Returns the id, which must equal the caller's own organism counter.
+    add(id, parentId, founderId, tick, genome, parentGenome) {
+        if (!this.enabled) return id;
+        if (id !== this
+… [2,959 more characters cut]
+```
+
+</details>
+
+**Tool call — `PowerShell`**
+
+- **command**:
+
+```
+(Get-Counter '\Memory\Available MBytes').CounterSamples.CookedValue; (Get-Counter '\Memory\Committed Bytes','\Memory\Commit Limit').CounterSamples | % { "{0}: {1:N0} MB" -f $_.Path, ($_.CookedValue/1MB) }; Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 8 Name,@{n='MB';e={[int]($_.WorkingSet64/1MB)}} | Format-Table -AutoSize; Get-PSDrive C | Select Used,Free; foreach($c in 1..10){ $r = Get-Content "analysis\runs\c$c\run.json" -Raw | ConvertFrom-Json; "c$c ticks=$($r.ticks) stop=$($r.stopReason)" }
+```
+- **description**: `Check available memory, disk, and past run lengths`
+
+<details><summary>Result</summary>
+
+```
+1365
+\\gatedchief\memory\committed bytes: 9,211 MB
+\\gatedchief\memory\commit limit: 17,868 MB
+
+Name                MB
+----                --
+Memory Compression 845
+claude             509
+MsMpEng            340
+claude             297
+explorer           270
+chrome             233
+ChatGPT            198
+claude             172
+
+
+
+        Used        Free
+        ----        ----
+430873096192 80142024704
+c1 ticks=169000 stop=births-and-deaths-below-threshold
+c2 ticks=54000 stop=births-and-deaths-below-threshold
+c3 ticks=89000 stop=births-and-deaths-below-threshold
+c4 ticks=56000 stop=births-and-deaths-below-threshold
+c5 ticks=77000 stop=births-and-deaths-below-threshold
+c6 ticks=36000 stop=births-and-deaths-below-threshold
+Get-Content : Cannot find path 'C:\Users\sncha\OneDrive - UW\Phase Transition 
+research\Genome-Phase-Transition-git\analysis\runs\c7\run.json' because it does not exist.
+At line:1 char:783
++ ... in 1..10){ $r = Get-Content "analysis\runs\c$c\run.json" -Raw | Conve ...
++                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\sncha\...uns\c7\run.json:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+c7 ticks= stop=
+c8 ticks=120000 stop=births-and-deaths-below-threshold
+c9 ticks=104000 stop=births-and-deaths-below-threshold
+c10 ticks=88000 stop=births-and-deaths-below-threshold
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && sed -n 1,60p sim.js; echo -----; sed -n 30,130p README.md`
+- **description**: `Read sim loader and analysis commands`
+
+<details><summary>Result</summary>
+
+```
+// Headless simulation loader shared by run.js, experiment.js and the tests.
+// Loads the repo's real simulation/stat source files into a VM context with a seeded
+// mulberry32 RNG (the same generator run.js has always used), so a seed reproduces a run
+// exactly. The RNG state can be read and set, which is what makes checkpoints resumable.
+//
+//   const sim = createSim({seed: 1, params: {...}, instrument: true});
+//   sim.step();               // hexca.update() + stats.update(), as run.js does
+//   sim.rng.get() / sim.rng.set(state)
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const SIM_FILES = ['params.js', 'util.js', 'graph.js', 'histogram.js', 'views.js', 'rulespace.js', 'stats.js',
+    'organismlog.js', 'instrumentation.js', 'hexca.js'];
+
+function createSim({seed = 1, params = {}, repo = path.join(__dirname, '..'), instrument = false, build = true} = {}) {
+    const stubCtx = new Proxy({}, {get: () => () => ({width: 0})});
+    const blobs = [];
+    const sandbox = {
+        console, TextEncoder, TextDecoder,
+        document: {
+            getElementById: () => ({textContent: '', value: '', checked: false}),
+            createElement: () => ({getContext: () => stubCtx, click() {}, remove() {}, style: {}}),
+            body: {appendChild() {}},
+        },
+        // Keeps each export's parts as written: strings for JSON, ArrayBuffers for binary.
+        Blob: class { constructor(parts) { blobs.push(parts); } },
+        URL: {createObjectURL: () => '', revokeObjectURL() {}},
+        gameEngine: {ctx: stubCtx},
+    };
+    vm.createContext(sandbox);
+    // Seeded RNG (mulberry32), defined in the same script as the sim so V8 can inline it.
+    // State lives in a closure: global vars in a VM context go through a slow interceptor.
+    let src = `Math.random = (function () { let s = ${seed >>> 0} ^ 0xA5A5A5A5;
+    const f = function () { s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    globalThis.__rngGet = () => s; globalThis.__rngSet = v => { s = v | 0; };
+    return f; })();\n`;
+    src += SIM_FILES.map(f => fs.readFileSync(path.join(repo, f), 'utf8')).join('\n;\n');
+    src += `
+;Object.assign(PARAMETERS, ${JSON.stringify(params)});
+globalThis.__PARAMETERS = PARAMETERS;
+globalThis.__make = () => { const h = new HexCA(); const st = new Stats(h); return [h, st]; };
+globalThis.
+… [8,506 more characters cut]
+```
+
+</details>
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 2 of 6 is in progress.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && cat .gitignore; ls runs/p 2>&1; grep -n "seed" -i runs/e1/run.json | head -3; for d in runs/e*; do node -e "const r=require('./$d/run.json');console.log('$d',r.seed,r.ticks)"; done; git log -1 --format=%H
+```
+- **description**: `Check gitignore and seeds already used`
+
+<details><summary>Result</summary>
+
+```
+runs/
+rd.json
+symmetry.json
+report.html
+ls: cannot access 'runs/p': No such file or directory
+3:  "seed": 1,
+runs/e1 1 50000
+runs/e2 2 50000
+runs/e3 3 50000
+runs/e4 4 50000
+runs/e5 5 50000
+node:internal/modules/cjs/loader:1424
+  throw err;
+  ^
+
+Error: Cannot find module './runs/endpoints-c.json/run.json'
+Require stack:
+- C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\[eval]
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+    at Module._load (node:internal/modules/cjs/loader:1227:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at Module.require (node:internal/modules/cjs/loader:1504:12)
+    at require (node:internal/modules/helpers:152:16)
+    at [eval]:1:9
+    at runScriptInThisContext (node:internal/vm:219:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\sncha\\OneDrive - UW\\Phase Transition research\\Genome-Phase-Transition-git\\analysis\\[eval]'
+  ]
+}
+
+Node.js v24.13.0
+node:internal/modules/cjs/loader:1424
+  throw err;
+  ^
+
+Error: Cannot find module './runs/endpoints-c.txt/run.json'
+Require stack:
+- C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\[eval]
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+    at Module._load (node:internal/modules/cjs/loader:1227:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at Module.require (node:internal/modules/cjs/loader:1504:12)
+    at require (node:internal/modules/helpers:152:16)
+    at [eval]:1:9
+    at runScriptInThisContext (node:internal/vm:219:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\sncha\\OneDrive - UW\\Phase Transition research\\Genome-Phase-Transition-git\\analysis\\[eval]'
+  ]
+}
+
+Node.js v24.13.0
+node:internal/modules/cjs/loader:1424
+  throw err;
+  ^
+
+Error: Cannot find module './runs/endpoints.json/run.json'
+Require stack:
+- C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\a
+… [859 more characters cut]
+```
+
+</details>
+
+**Tool call — `Write`**
+
+- **file_path**: `C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\monitor.ps1`
+- **content**:
+
+```
+param([int]$TargetPid, [string]$Log, [int]$MinAvailMB = 350)
+# Logs the run's memory and the machine's available memory every 30 s.
+# Stops the run if the machine's available memory falls below $MinAvailMB for 3 checks in a row.
+"time,elapsed_s,rss_mb,private_mb,available_mb" | Out-File -Encoding utf8 $Log
+$t0 = Get-Date; $low = 0
+while ($true) {
+    $p = Get-Process -Id $TargetPid -ErrorAction SilentlyContinue
+    if (-not $p) { "# process $TargetPid ended" | Out-File -Append -Encoding utf8 $Log; break }
+    $avail = [int](Get-Counter '\Memory\Available MBytes').CounterSamples.CookedValue
+    $el = [int]((Get-Date) - $t0).TotalSeconds
+    "{0},{1},{2},{3},{4}" -f (Get-Date -Format s), $el, [int]($p.WorkingSet64/1MB), [int]($p.PrivateMemorySize64/1MB), $avail | Out-File -Append -Encoding utf8 $Log
+    if ($avail -lt $MinAvailMB) { $low++ } else { $low = 0 }
+    if ($low -ge 3) { "# STOPPED: available memory below $MinAvailMB MB for 3 checks" | Out-File -Append -Encoding utf8 $Log; Stop-Process -Id $TargetPid -Force; break }
+    Start-Sleep -Seconds 30
+}
+```
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && mkdir -p analysis/runs/p/p11 && node analysis/run.js --seed 11 --ticks 200000 --out analysis/runs/p/p11 --instrument --lineageGenomes --checkpointEvery 10000 --gridEvery 5000 > analysis/runs/p/p11/run.log 2>&1; echo "exit $?" >> analysis/runs/p/p11/run.log
+```
+- **description**: `Run the seed-11 simulation headlessly`
+- **run_in_background**: `true`
+
+<details><summary>Result</summary>
+
+```
+File created successfully at: C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\monitor.ps1 (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+Command running in background with ID: b4y5g0134. Output is being written to: C:\Users\sncha\AppData\Local\Temp\claude\a54241ef86b8a71d\fca24047-a5d8-4271-b549-99d12aa3dc66\tasks\b4y5g0134.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis; directory changes made by the backgrounded command do not apply to subsequent commands.
+```
+
+</details>
+
+**Tool call — `PowerShell`**
+
+- **command**:
+
+```
+$p = Get-CimInstance Win32_Process -Filter "Name='node.exe'" | ? { $_.CommandLine -like '*run.js --seed 11*' }; $p.ProcessId; Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$PWD\runs\p\monitor.ps1`"",'-TargetPid',$p.ProcessId,'-Log',"`"$PWD\runs\p\p11\memory.csv`""
+```
+- **description**: `Find the run's process and start the memory watchdog`
+
+<details><summary>Result</summary>
+
+```
+1340
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:05)
+
+While it runs, reading how the existing tools identify phases so the analysis uses their definitions.
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && sed -n 1,200p PHASE-GENOMES.md`
+- **description**: `Read the phase-genomes documentation`
+
+<details><summary>Result</summary>
+
+````
+# Phase-resolved genome comparison
+
+**Question.** Do distinct evolutionary phases correspond to distinct genome structures and rule configurations?
+
+This module does not add a new pipeline. It reuses what the repository already has:
+
+| reused | for |
+|---|---|
+| prepared datasets, `Job` stages, `HxlgReader`, `GenealogyStream` (`data/`, `fgea-core.js`) | streaming the genealogy in chunks, resumable, bounded memory |
+| `robustTransitions`, `thresholdSensitivity`, `leadLag` (FGEA §6.4) | phase boundaries and timing |
+| representative clustering of `genome-clusters.js` | genome clusters at each checkpoint (identical labels; tested) |
+| colour relabeling and `presenceSimilarity` (FGEA §6.5) | comparing independent runs |
+| `activity.jsonl` (instrumented runs, or `replay.js`) | which rules were executed, kept apart from which were carried |
+| `functional-analyzer.html` | the new tab **8 · Phase genomes** |
+
+Code: section 8 of `analysis/fgea-core.js` (`FGEA.PG`, `FGEA.CheckpointCapture`), the command-line tool
+`analysis/phase-genomes.js` (also `fgea.js phases` / `fgea.js phases-compare`), tests in
+`analysis/test-phase-genomes.js`.
+
+```
+node analysis/phase-genomes.js analyze analysis/runs/f/f1            # → f1/phase-genomes.json + .units/.matrix/.boundaries CSVs
+node analysis/phase-genomes.js analyze f1 --boundaries candidate --t 16
+node analysis/phase-genomes.js analyze f1 --boundaryTicks 5000,15000 --ticks 2000,20000 --ranges 30000-40000
+node analysis/phase-genomes.js compare f1/phase-genomes.json f2/phase-genomes.json f3/phase-genomes.json --out phase-cross.json
+node analysis/test-phase-genomes.js                                  # 67 checks, ~2 min (makes a small run once)
+```
+
+Then open `functional-analyzer.html` and load `phase-genomes.json` or `phase-cross.json`, or load a run's `.hxlg`
+and press **Capture phases from this .hxlg** on tab 8. A result that includes its populations (the default; not with
+`--slim`) can be re-analysed in the page with other boundaries, checkpoints, ranges, cluster threshold `t` and core
+threshold θ, without reading the genealogy again.
+
+## 1. Definitions
+
+### Populations and units
+
+- **Alive at tick T**: born before T and not dead at T (`birth < T` and `death < 0 or death ≥ T`), the convention of
+  the genome cluster explorer and of `run.js` snapshots. A parent is always alive at its child's birth.
+- **Checkpoint**: the population alive at one sample tick. Captured from the genealogy (`.hxlg`) with organism,
+  founder, parent, 
+… [11,165 more characters cut]
+````
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && sed -n 200,320p PHASE-GENOMES.md; echo ====; cat runs/p/p11/run.log; tail -3 runs/p/p11/memory.csv`
+- **description**: `Read prior results and check run progress`
+
+<details><summary>Result</summary>
+
+```
+| phases | 3 | 4 | 6 |
+| π fine by phase (conditions) | 66.8 → 79.8 → 84.2 | 68.7 → 65.4 → 57.8 → 51.2 | 69.9 → 80.6 → 76.4 → 64.0 → 60.5 → 56.7 |
+| differentiation, consecutive phases | 0.059, 0.024 | 0.124, 0.031, 0.029 | 0.046, 0.032, 0.069, 0.014, 0.030 |
+| within vs across (excess, null mean ± sd, p) | 1.17, −0.17 ± 0.89, 0.06 | 1.72, −0.66 ± 2.50, 0.22 | 1.26, −0.24 ± 1.16, 0.09 |
+| founder lineages present, P1 → last phase | 65 → 3 | 44 → 1 | 32 → 1 |
+| largest cluster in the final population, t = 8 / 32 | 0.3 % / 1.1 % | 0.4 % / 19.7 % | 0.4 % / 5.4 % |
+| founder-lineage pairs converging / diverging / no clear change | 17 / 1 / 10 | 6 / 1 / 8 | 14 / 3 / 11 |
+
+Reading:
+
+- **Phases differ genetically, but weakly.** Across-boundary pairs are more divergent than within-phase pairs at
+  the same lag in all three runs (excess 1.2–1.7 conditions), but the random-placement null does not exclude
+  chance at the 5 % level in any run (p = 0.06, 0.22, 0.09). Between consecutive phases, 1–12 % of the between-phase
+  distance is not explained by within-phase diversity. In f1 and f2 the largest step is at the first boundary; in f3 it
+  is at the third (17 000).
+- **No phase has a characteristic genome or dominant cluster.** In every unit the number of distinct genomes is 98–99 % of the
+  organism-samples (the effective number 97–99 %); at
+  t = 8 no cluster holds 1 % of any phase. Populations are a diffuse cloud of related genomes. Only at coarse
+  thresholds do structures appear late in f2 (one cluster with 19.7 % at t = 32) and f3 (5.4 %).
+- **What changes at boundaries is lineage composition and diversity.** The first corroborated boundary
+  (5 000–6 000) coincides with the loss of most founder lineages; after it two to four founder lineages remain, and one by the last phase of f2 and f3.
+  Diversity then rises in f1, falls steadily in f2 and rises then falls in f3.
+- **Timing**: of 10 corroborated boundaries, 6 show genetic and population changes in the same sample, 2 genetic
+  first, 2 population first. No consistent order.
+- **Independent convergence**: most tracked founder-lineage pairs became more similar over time (in f1 17 of 28).
+  These lineages share no recorded ancestor, so the resemblance arose independently; it is not shown to be adaptive.
+- **Across runs**: every run has corroborated boundaries, but their number and timing differ (3, 4 and 6 phases).
+  Final populations of f2 and f3 are close after relabeling colours (similarity 0.81, net diverge
+… [1,104 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && cat runs/p/p11/run.log; tail -2 runs/p/p11/memory.csv; ls runs/p/p11`
+- **description**: `Check run progress and memory`
+
+<details><summary>Result</summary>
+
+```
+﻿time,elapsed_s,rss_mb,private_mb,available_mb
+2026-12-13T10:05:41,2,82,66,1289
+activity.jsonl.gz
+genome-snapshots.jsonl.gz
+memory.csv
+profiles.jsonl.gz
+run.log
+```
+
+</details>
+
+**Tool call — `PowerShell`**
+
+- **command**:
+
+```
+Get-Date -Format s; Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | ? { $_.CommandLine -like '*monitor.ps1*' } | Select ProcessId,CreationDate; Get-Process -Id 1340 | Select CPU,@{n='MB';e={[int]($_.WorkingSet64/1MB)}}
+```
+- **description**: `Check watchdog and run process are alive`
+
+<details><summary>Result</summary>
+
+```
+2026-12-13T10:05:55
+
+ProcessId CreationDate          
+--------- ------------          
+     2600 12/13/2026 10:05:37 AM
+```
+
+</details>
+
+**Tool call — `ToolSearch`**
+
+- **query**: `select:Monitor`
+
+<details><summary>Result</summary>
+
+```
+{"type": "tool_reference", "tool_name": "Monitor"}
+```
+
+</details>
+
+**Tool call — `Monitor`**
+
+- **description**: `seed-11 run progress, memory watchdog stops, errors`
+- **timeout_ms**: `1800000`
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && tail -n +1 -f run.log memory.csv 2>&1 | grep -E --line-buffered "t=|done|extinct|stopping|STOPPED|Error|error|exit|heap|ended"
+```
+
+<details><summary>Result</summary>
+
+```
+Monitor started (task bx6ni5jcz, expires in 30m unless the source ends first; you get one notice at expiry — re-arm if you still need the watch). You will be notified on each event. Keep working — do not poll or sleep. Events may arrive while you are waiting for the user — an event is not their reply.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && head -c 600 runs/f/f1/phase-genomes.boundaries.csv; echo; head -5 runs/f/f1/phase-genomes.units.csv; echo; node -e "
+const j=require('./runs/f/f1/phase-genomes.json');
+const show=(o,d=0,p='')=>{ if(d>2) return; for(const k of Object.keys(o)){const v=o[k]; const t=Array.isArray(v)?'array['+v.length+']':typeof v; console.log(' '.repeat(d*2)+k+': '+t+(t==='number'||t==='string'?' = '+String(v).slice(0,60):'')); if(v&&typeof v==='object'&&!Array.isArray(v)) show(v,d+1);} };
+show(j);" | head -120
+```
+- **description**: `Inspect phase-genomes output structure`
+
+<details><summary>Result</summary>
+
+```
+tick,tier,families,population,operational,genetic
+5000,corroborated boundary,population genetic,1,0,1
+9000,observed change,,0.375,0.1666666667,0
+15000,corroborated boundary,population genetic,1,0.1666666667,0.625
+22000,observed change,,0,0,0.375
+28000,observed change,,0,0,0.375
+31000,candidate boundary,population,1,0,0
+34000,candidate boundary,genetic,0,0.1666666667,0.75
+38000,observed change,,0.125,0.1666666667,0.25
+
+id,kind,ticks,organisms,unique,effGenomes,topGenomeShare,piFine,piPresence,meanRules,alleleRichness,clusters,largestCluster,effClusters,founders,effFounders,functionalDiversity
+B1-4,transition,1000,896,889,886.3482998,0.002232142857,57.49130836,44.46401387,43.16183036,183,491,0.005580357143,446.0299568,65,17.45791792,40.60190565
+start,checkpoint,1000,896,889,886.3482998,0.002232142857,57.49130836,44.46401387,43.16183036,183,491,0.005580357143,446.0299568,65,17.45791792,40.60190565
+P1,phase,1000 2000 3000,4236,4200,4186.38624,0.0004721435316,66.84121674,52.40076792,50.39754485,250,2330,0.002124645892,2101.089937,65,7.207446053,64.18357315
+B1-2,transition,3000,1857,1841,1834.951232,0.001077005924,70.93883639,55.26222193,55.16585891,272,1024,0.003231017771,923.7386603,8,3.801484908,61.15889014
+
+format: string = fgea-phase-genomes-v1
+version: string = fgea-phase-genomes-1.0.0
+name: string = f1
+meta: object
+  seed: number = 1
+  params: object
+    asyncUpdate: boolean
+    historyRules: boolean
+    coherenceBonus: number = 0
+    updatesPerDraw: number = 50
+    statsPage: number = 0
+    drawMode: string = state
+    rasterOrder: string = ndead
+    genomeSampleEvery: number = 10
+    genomeSampleSize: number = 120
+    canvasWidth: number = 1800
+    canvasHeight: number = 1000
+    gridCols: number = 100
+    gridRows: number = 60
+    cellSize: number = 8
+    n: number = 3
+    k: number = 0.1
+    pDeath: number = 0.001
+    reportingPeriod: number = 1000
+    graphWidth: number = 560
+    graphHeight: number = 130
+    numGenomeBuckets: number = 20
+    mutationRate: number = 0.01
+    localAtrophyRate: number = 0.02
+    globalAtrophyRate: number = 0.1
+    positiveRate: number = 0.02
+    initialDensity: number = 0.2
+    genomeP: number = 0.05
+  ticks: number = 40000
+  stopReason: string = max-ticks
+  reportingPeriod: number = 1000
+n: number = 3
+ncond: number = 252
+conditions: array[252]
+useHistory: boolean
+ruleLabels: array[252]
+prior: array[252]
+config: object
+  t: number = 8
+  dominanceTs: array[4]
+  minShare: number = 0.01
+  maxListed: number = 16
+  theta: nu
+… [2,067 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && node phase-genomes.js 2>&1 | head -40; node prepare.js --help 2>&1 | head -30`
+- **description**: `Show phase-genomes and prepare options`
+
+<details><summary>Result</summary>
+
+```
+Phase-resolved genome comparison: batch pipeline (the analysis itself is FGEA.PG in fgea-core.js;
+the page functional-analyzer.html runs the same code, tab 8).
+
+  node analysis/phase-genomes.js analyze <runDir | file.hxlg> [options]   → <runDir>/phase-genomes.json (+ CSVs)
+  node analysis/phase-genomes.js compare <a.json> <b.json> ... [--out phase-cross.json] [--allowParamDiff]
+  (also: node analysis/fgea.js phases … and node analysis/fgea.js phases-compare …)
+
+Inputs it reuses, never modifies:
+  samples.json                  population series (phase evidence), colour shares (operational labels)
+  genome-snapshots.jsonl.gz     exact genome populations at every sample (streamed one line at a time)
+  lineage-genomes.hxlg          family tree: organism, founder, parent and ancestor ids at the checkpoints
+                                (one streamed, resumable pass; a prepared dataset's genomes.bin is used if present)
+  <work>/aggregates/…           a prepared dataset's reconstruction (carriers by output per sample) when there are no snapshots
+  activity.jsonl.gz             execution counts per condition and output (instrumented or replayed runs)
+
+Options:
+  --ticks T1,T2,…        researcher checkpoints (nearest sample tick)       --ranges A-B,C-D   pooled tick ranges
+  --boundaries TIER      corroborated (default) | candidate | observed | none: which data-driven boundaries define phases
+  --boundaryTicks T,…    researcher-chosen phase boundaries (replaces data-driven ones)
+  --perPhase K (3)       sample ticks pooled per phase                        --perRange K (5)
+  --noTransitions        no checkpoints around boundaries                     --t N (8) cluster threshold (presence distance)
+  --source auto|genealogy|snapshots   where checkpoint populations come from (auto: genealogy if a .hxlg exists)
+  --minSupport S (0.5)   support a boundary family needs to count             --shuffles N (200) boundary-placement null
+  --out FILE --noCsv --force (recompute even if inputs and settings are unchanged)
+  --slim                 leave out the packed populations and per-sample profiles (the page then shows the
+                         stored results only and cannot re-cluster or choose other checkpoints)
+  --chunk N --memory MB --cache MB --work DIR --allowConcurrent   (as prepare.js)
+
+const fs = require('fs');
+Builds a prepared dataset from a run: processing in bounded memory, separate from analysis.
+
+  node analysis/prepare.js <r
+… [1,285 more characters cut]
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:06)
+
+Seed 11 is running headlessly through the repository's own simulation code, with instrumentation, the full genealogy (`.hxlg`) and checkpoints every 10,000 ticks. It stops when births and deaths settle, the same rule the c1–c10 runs used, or at 200,000 ticks. A watchdog stops it if free memory stays below 350 MB. I'll pick up as soon as its progress lines arrive.
+
+### 🧑 Me (2026-12-13 18:08)
+
+<task-notification>
+<task-id>bx6ni5jcz</task-id>
+<summary>Monitor event: "seed-11 run progress, memory watchdog stops, errors"</summary>
+<event>seed 11 t=20000 pop=0.46 genome=55.7 distinct=2743 dom=0.00 founders=1 180s</event>
+</task-notification>
+
+**Tool call — `Bash`**
+
+- **command**: `tail -3 "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11/memory.csv"`
+- **description**: `Check run memory use`
+
+<details><summary>Result</summary>
+
+```
+2026-12-13T10:07:14,95,193,244,1415
+2026-12-13T10:07:45,126,313,348,1306
+2026-12-13T10:08:16,158,328,348,1354
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:08)
+
+The run reached tick 20,000 after 3 minutes, using 328 MB with 1.35 GB of memory still free. One founder lineage is already left. Waiting for further progress.
+
+### 🧑 Me (2026-12-13 18:11)
+
+<task-notification>
+<task-id>bx6ni5jcz</task-id>
+<summary>Monitor event: "seed-11 run progress, memory watchdog stops, errors"</summary>
+<event>seed 11 t=40000 pop=0.57 genome=52.4 distinct=3375 dom=0.00 founders=1 357s</event>
+</task-notification>
+
+### 🤖 Claude (2026-12-13 18:11)
+
+Tick 40,000 after about 6 minutes. Still waiting.
+
+### 🧑 Me (2026-12-13 18:14)
+
+<task-notification>
+<task-id>bx6ni5jcz</task-id>
+<summary>Monitor event: "seed-11 run progress, memory watchdog stops, errors"</summary>
+<event>seed 11 t=60000 pop=0.73 genome=42.6 distinct=4304 dom=0.00 founders=1 510s</event>
+</task-notification>
+
+**Tool call — `Bash`**
+
+- **command**: `tail -2 "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11/memory.csv"`
+- **description**: `Check run memory use`
+
+<details><summary>Result</summary>
+
+```
+2026-12-13T10:13:26,468,311,510,1202
+2026-12-13T10:13:57,499,279,515,1219
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:14)
+
+Tick 60,000 after 8.5 minutes. The run's private memory is 515 MB and 1.2 GB is still free. The population is growing, now 73% of the grid.
+
+### 🧑 Me (2026-12-13 18:17)
+
+<task-notification>
+<task-id>bx6ni5jcz</task-id>
+<summary>Monitor event: "seed-11 run progress, memory watchdog stops, errors"</summary>
+<event>seed 11 t=80000 pop=1.00 genome=33.5 distinct=5857 dom=0.00 founders=1 727s</event>
+</task-notification>
+
+### 🤖 Claude (2026-12-13 18:17)
+
+Tick 80,000: the grid is now full and the mean genome size has dropped to 33.5 rules. Still running.
+
+### 🧑 Me (2026-12-13 18:19)
+
+<task-notification>
+<task-id>bx6ni5jcz</task-id>
+<summary>Monitor event: "seed-11 run progress, memory watchdog stops, errors"</summary>
+<event>seed 11: births and deaths below 10 for 5 samples; stopping at tick 85000</event>
+</task-notification>
+
+### 🤖 Claude (2026-12-13 18:19)
+
+The run settled at tick 85,000: births and deaths stayed below 10 for 5 samples in a row, the same stopping rule as c1–c10. It is now writing the `.hxlg`.
+
+### 🧑 Me (2026-12-13 18:19)
+
+<task-notification>
+<task-id>b4y5g0134</task-id>
+<tool-use-id>toolu_017euBWLJ7uvVSK8QHCVGahP</tool-use-id>
+<output-file>C:\Users\sncha\AppData\Local\Temp\claude\a54241ef86b8a71d\fca24047-a5d8-4271-b549-99d12aa3dc66\tasks\b4y5g0134.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the seed-11 simulation headlessly" completed (exit code 0)</summary>
+</task-notification>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && cat run.log; sort -t, -k4 -n memory.csv | tail -1; tail -2 memory.csv; ls -la . checkpoints; node -e "const r=require('./run.json');console.log(r.ticks,r.stopReason,r.sampleCount,JSON.stringify(r.software))"
+```
+- **description**: `Check finished run files, memory peak, provenance`
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+seed 11 t=20000 pop=0.46 genome=55.7 distinct=2743 dom=0.00 founders=1 180s
+seed 11 t=40000 pop=0.57 genome=52.4 distinct=3375 dom=0.00 founders=1 357s
+seed 11 t=60000 pop=0.73 genome=42.6 distinct=4304 dom=0.00 founders=1 510s
+seed 11 t=80000 pop=1.00 genome=33.5 distinct=5857 dom=0.00 founders=1 727s
+seed 11: births and deaths below 10 for 5 samples; stopping at tick 85000
+seed 11 done: 85000 ticks, 9170560 organisms, 838s
+exit 0
+2026-12-13T10:19:08,809,270,813,1279
+2026-12-13T10:18:37,778,271,809,1238
+2026-12-13T10:19:08,809,270,813,1279
+.:
+total 295333
+drwxr-xr-x 1 Sudip 197121         0 Dec 13 10:19 .
+drwxr-xr-x 1 Sudip 197121         0 Dec 13 10:05 ..
+-rw-r--r-- 1 Sudip 197121   3636560 Dec 13 10:19 activity.jsonl.gz
+drwxr-xr-x 1 Sudip 197121         0 Dec 13 10:17 checkpoints
+-rw-r--r-- 1 Sudip 197121   6365423 Dec 13 10:19 genome-snapshots.jsonl.gz
+-rw-r--r-- 1 Sudip 197121    102557 Dec 13 10:19 grids.json
+-rw-r--r-- 1 Sudip 197121 290914220 Dec 13 10:19 lineage-genomes.hxlg
+-rw-r--r-- 1 Sudip 197121     83736 Dec 13 10:19 lineages.json
+-rw-r--r-- 1 Sudip 197121      1068 Dec 13 10:19 memory.csv
+-rw-r--r-- 1 Sudip 197121    741647 Dec 13 10:17 profiles.jsonl.gz
+-rw-r--r-- 1 Sudip 197121     14218 Dec 13 10:19 run.json
+-rw-r--r-- 1 Sudip 197121       436 Dec 13 10:19 run.log
+-rw-r--r-- 1 Sudip 197121    529650 Dec 13 10:19 samples.json
+
+checkpoints:
+total 36744
+drwxr-xr-x 1 Sudip 197121       0 Dec 13 10:17 .
+drwxr-xr-x 1 Sudip 197121       0 Dec 13 10:19 ..
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:07 tick-10000.hxck
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:08 tick-20000.hxck
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:10 tick-30000.hxck
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:11 tick-40000.hxck
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:12 tick-50000.hxck
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:14 tick-60000.hxck
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:15 tick-70000.hxck
+-rw-r--r-- 1 Sudip 197121 4701432 Dec 13 10:17 tick-80000.hxck
+85000 births-and-deaths-below-threshold 85 {"analysisVersion":"fgea-1.0.0","node":"v24.13.0","gitCommit":"eba4dd6ef8d44852d66a7285b58b306738cc7b38","simulationSourceSha256":"e22954e3fc667096f9a537527f01c2364ea65aaa5e196662e8b4a4ae5f51a1aa"}
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 3 of 6 is in progress.
+```
+
+</details>
+
+**Tool call — `ToolSearch`**
+
+- **query**: `select:TaskStop`
+
+<details><summary>Result</summary>
+
+```
+{"type": "tool_reference", "tool_name": "TaskStop"}
+```
+
+</details>
+
+**Tool call — `TaskStop`**
+
+- **task_id**: `bx6ni5jcz`
+
+<details><summary>Result</summary>
+
+```
+{"message":"Successfully stopped task: bx6ni5jcz (cd \"/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11\" && tail -n +1 -f run.log memory.csv 2>&1 | grep -E --line-buffered \"t=|done|extinct|stopping|STOPPED|Error|error|exit|heap|ended\")","task_id":"bx6ni5jcz","task_type":"local_bash","command":"cd \"/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11\" && tail -n +1 -f run.log memory.csv 2>&1 | grep -E --line-buffered \"t=|done|extinct|stopping|STOPPED|Error|error|exit|heap|ended\""}
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && /usr/bin/time -v true 2>/dev/null; start=$(date +%s); node analysis/prepare.js analysis/runs/p/p11 > analysis/runs/p/p11/prepare.log 2>&1; echo "exit $? $(( $(date +%s)-start ))s"; tail -c 1500 analysis/runs/p/p11/prepare.log
+```
+- **description**: `Build the prepared dataset in bounded memory`
+- **timeout**: `600000`
+
+<details><summary>Result</summary>
+
+```
+exit 0 167s
+ 72.0% · 99.7 s (ETA 39 s) · mem 99/768 MB (rss 161 MB)
+  [origins] 6,800,000/9,170,560 records 74.2% · 102.7 s (ETA 36 s) · mem 99/768 MB (rss 161 MB)
+  [origins] 7,000,000/9,170,560 records 76.3% · 105.2 s (ETA 33 s) · mem 99/768 MB (rss 162 MB)
+  [origins] 7,200,000/9,170,560 records 78.5% · 107.7 s (ETA 29 s) · mem 117/768 MB (rss 179 MB)
+  [origins] 7,400,000/9,170,560 records 80.7% · 110.7 s (ETA 26 s) · mem 110/768 MB (rss 171 MB)
+  [origins] 7,600,000/9,170,560 records 82.9% · 113.2 s (ETA 23 s) · mem 110/768 MB (rss 172 MB)
+  [origins] 7,800,000/9,170,560 records 85.1% · 115.5 s (ETA 20 s) · mem 112/768 MB (rss 174 MB)
+  [origins] 8,000,000/9,170,560 records 87.2% · 117.8 s (ETA 17 s) · mem 112/768 MB (rss 174 MB)
+  [origins] 8,200,000/9,170,560 records 89.4% · 120.1 s (ETA 14 s) · mem 110/768 MB (rss 172 MB)
+  [origins] 8,400,000/9,170,560 records 91.6% · 122.4 s (ETA 11 s) · mem 112/768 MB (rss 174 MB)
+  [origins] 8,600,000/9,170,560 records 93.8% · 124.8 s (ETA 8 s) · mem 111/768 MB (rss 173 MB)
+  [origins] 8,800,000/9,170,560 records 96.0% · 127.2 s (ETA 5 s) · mem 110/768 MB (rss 171 MB)
+  [origins] 9,000,000/9,170,560 records 98.1% · 129.4 s (ETA 2 s) · mem 111/768 MB (rss 172 MB)
+  [origins] 9,170,560/9,170,560 records 100.0% · 131.4 s (ETA 0 s) · mem 113/768 MB (rss 173 MB)
+  [origins] 9,170,560/9,170,560 records 100.0% · 131.6 s (ETA 0 s) · mem 76/768 MB (rss 149 MB)
+  done in 165.8 s; peak memory in use 153.6 MB (rss 206.2 MB)
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:22)
+
+Prepared dataset built (166 s, peak RSS 206 MB). Now FGEA analysis on the prepared layers.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && start=$(date +%s); node analysis/fgea.js analyze analysis/runs/p/p11 --prepared > analysis/runs/p/p11/fgea.log 2>&1; echo "exit $? $(( $(date +%s)-start ))s"; grep -v "records" analysis/runs/p/p11/fgea.log | tail -25; ls -la analysis/runs/p/p11 | grep fgea
+```
+- **description**: `Run FGEA analysis on the prepared dataset`
+- **timeout**: `600000`
+
+<details><summary>Result</summary>
+
+```
+exit 0 6s
+p11: wrote C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11\fgea-bundle.json (14.4 MB, 5.9 s). Available: populationSeries, activation, outcomes, mutationMechanisms, profiles, genealogy, snapshots, presenceSeries, exposureSeries.
+  change points (support ≥ 0.5): 11000 (100%), 40000 (100%), 73000 (100%)
+  note: Genealogy read from a prepared dataset: inheritance counts, carriers, reconstruction and allele-origin statistics (origins, persistence, allele age, convergence, rule histories) are exact and use the same definitions as the in-memory pass.
+-rw-r--r-- 1 Sudip 197121     84768 Dec 13 10:22 fgea-bundle.activity.csv
+-rw-r--r-- 1 Sudip 197121     49563 Dec 13 10:22 fgea-bundle.evolution.csv
+-rw-r--r-- 1 Sudip 197121  14391246 Dec 13 10:22 fgea-bundle.json
+-rw-r--r-- 1 Sudip 197121    886695 Dec 13 10:22 fgea-bundle.pairs.csv
+-rw-r--r-- 1 Sudip 197121    136270 Dec 13 10:22 fgea-bundle.rules.csv
+-rw-r--r-- 1 Sudip 197121     16041 Dec 13 10:22 fgea-bundle.series.csv
+-rw-r--r-- 1 Sudip 197121       921 Dec 13 10:22 fgea-bundle.transitions.csv
+-rw-r--r-- 1 Sudip 197121       608 Dec 13 10:22 fgea.log
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && start=$(date +%s); node analysis/phase-genomes.js analyze analysis/runs/p/p11 > analysis/runs/p/p11/phase-genomes.log 2>&1; echo "exit $? $(( $(date +%s)-start ))s"; grep -v -E "records|ticks? [0-9,]+/" analysis/runs/p/p11/phase-genomes.log | tail -40
+```
+- **description**: `Run phase-resolved genome comparison`
+- **timeout**: `600000`
+
+<details><summary>Result</summary>
+
+```
+exit 0 246s
+phase-genomes C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11
+  composition: 85 samples (genome snapshots (exact genome population at every sample))
+  boundaries: 6000 (corroborated boundary), 12000 (corroborated boundary), 16000 (candidate boundary), 22000 (observed change), 25000 (candidate boundary), 32000 (corroborated boundary), 40000 (candidate boundary), 45000 (corroborated boundary), 52000 (candidate boundary), 56000 (observed change), 65000 (corroborated boundary), 71000 (corroborated boundary), 77000 (corroborated boundary), 80000 (candidate boundary); phases defined by: corroborated boundary → 8 segment(s)
+  units: 46; capture ticks: 48
+  wrote C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11\phase-genomes.json (72.8 MB) in 242.2 s
+  · How many phases does the data support?
+      8 segments separated by 7 corroborated boundaries at ticks 6000, 12000, 32000, 45000, 65000, 71000, 77000.
+  · Are genomes more similar within phases than between phases?
+      At matched time lags, sample pairs across a boundary are on average more divergent than pairs within one phase by 2.84 conditions (net divergence); random boundary placements give -0.03 ± 2.09 (p = 0.080, 200 placements).
+  · Does each phase have a characteristic genetic structure?
+      P1: diversity π = 64.4 conditions, 4117 unique genomes of 4153 organism-samples, largest cluster (t = 8) 0.2%; P2: diversity π = 68.0 conditions, 4690 unique genomes of 4716 organism-samples, largest cluster (t = 8) 0.1%; P3: diversity π = 62.8 conditions, 8000 unique genomes of 8079 organism-samples, largest cluster (t = 8) 0.1%; P4: diversity π = 56.5 conditions, 9365 unique genomes of 9467 organism-samples, largest cluster (t = 8) 0.3%; P5: diversity π = 47.1 conditions, 12630 unique genomes of 12929 organism-samples, largest cluster (t = 8) 0.2%; P6: diversity π = 42.3 conditions, 9149 unique genomes of 9605 organism-samples, largest cluster (t = 8) 0.3%; P7: diversity π = 40.0 conditions, 10545 unique genomes of 11517 organism-samples, largest cluster (t = 8) 0.7%; P8: diversity π = 32.4 conditions, 17045 unique genomes of 18000 organism-samples, largest cluster (t = 8) 2.0%. Between consecutive phases: P1→P2 differentiation 0.111 (net divergence 8.30), P2→P3 differentiation 0.058 (net divergence 4.06), P3→P4 differentiation 0.027 (net divergence 1.65), P4→P5 differentiation 0.059 (net div
+… [1,921 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && cat phase-genomes.boundaries.csv; echo; cat fgea-bundle.transitions.csv; echo; grep -i -E "peak|done" phase-genomes.log | tail -3
+```
+- **description**: `Show boundary evidence by family and FGEA transitions`
+
+<details><summary>Result</summary>
+
+```
+tick,tier,families,population,operational,genetic
+6000,corroborated boundary,population operational genetic,1,1,1
+12000,corroborated boundary,population genetic,1,0,1
+16000,candidate boundary,population,0.75,0,0
+22000,observed change,,0.125,0,0
+25000,candidate boundary,population,0.5,0,0
+32000,corroborated boundary,population genetic,1,0,1
+40000,candidate boundary,population,1,0,0.125
+45000,corroborated boundary,population genetic,1,0.3333333333,1
+52000,candidate boundary,genetic,0,0.1666666667,1
+56000,observed change,,0,0.1666666667,0
+65000,corroborated boundary,population genetic,0.625,0.1666666667,0.875
+71000,corroborated boundary,population genetic,1,0.05555555556,0.5
+77000,corroborated boundary,population operational,1,1,0
+80000,candidate boundary,genetic,0,0,1
+
+tick,support,configurations,spreadFrom,spreadTo,metricsShifting
+11000,1,32,4000,17000,pop|colorR|colorG|colorB|cluster|effGenomes|distinctGenomes|entropy|pi|velocity|meanDistFromConsensus|functionalDiversity|realizedBehaviours|transitionsPerLive|coverageMean
+22000,0.03125,1,22000,22000,colorG|cluster
+25000,0.25,8,25000,26000,colorR|colorB|births|deaths|turnover|transitionsPerLive|energyPerLive|coverageMean
+40000,1,32,32000,47000,pop|colorR|colorG|colorB|births|deaths|turnover|cluster|meanGenome|effGenomes|distinctGenomes|functionalDiversity|transitionsPerLive|energyPerLive|coverageMean
+52000,0.4375,14,50000,52000,meanGenome|entropy|pi|meanDistFromConsensus|realizedBehaviours
+73000,1,32,60000,83000,pop|colorR|colorG|births|deaths|turnover|cluster|meanGenome|effGenomes|distinctGenomes|entropy|pi|velocity|meanDistFromConsensus|functionalDiversity|realizedBehaviours|transitionsPerLive|energyPerLive|coverageMean
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && R=analysis/runs/p/p11 && node analysis/phase-genomes.js analyze $R --boundaryTicks 6000,12000,16000,25000,32000,40000,45000,65000,71000,77000 --out $R/phase-genomes.popOnly.json > $R/phase-genomes.popOnly.log 2>&1; echo "A exit $?"; node analysis/phase-genomes.js analyze $R --boundaryTicks 6000,12000,32000,40000,45000,71000,77000 --out $R/phase-genomes.popStrong.json > $R/phase-genomes.popStrong.log 2>&1; echo "B exit $?"
+```
+- **description**: `Rerun phase analysis with population-only boundaries`
+- **run_in_background**: `true`
+
+<details><summary>Result</summary>
+
+```
+Command running in background with ID: bofgga436. Output is being written to: C:\Users\sncha\AppData\Local\Temp\claude\a54241ef86b8a71d\fca24047-a5d8-4271-b549-99d12aa3dc66\tasks\bofgga436.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11; directory changes made by the backgrounded command do not apply to subsequent commands.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && column -s, -t < phase-genomes.units.csv | cut -c1-230; node -e "
+const s=require('./samples.json').samples;
+console.log('tick pop R G B births ruleD randD meanGenome distinct effG foundersAlive consensusSize');
+for(const x of s) if(x.tick%5000===0||x.tick===85000) console.log(x.tick,x.pop.toFixed(3),x.colors.map(c=>(+c).toFixed(3)).join(' '),x.births,x.ruleDeaths,x.randomDeaths,x.meanGenome.toFixed(1),x.distinctGenomes,x.effGenomes.toFixed(0),x.foundersAlive,x.consensusSize)"
+```
+- **description**: `Show phase unit table and population series`
+
+<details><summary>Result</summary>
+
+```
+id     kind        ticks              organisms  unique  effGenomes   topGenomeShare   piFine       piPresence   meanRules    alleleRichness  clusters  largestCluster  effClusters  founders  effFounders  functionalDiversity
+start  checkpoint  1000               1125       1117    1113.964131  0.001777777778   58.10942349  43.68026572  45.08355556  183             599       0.007111111111  537.0554544  36        12.97163025  57.84518718
+P1     phase       1000 2000 3000     4153       4117    4102.875104  0.0007223693715  64.41047584  47.5942648   50.67613773  226             2243      0.001926318324  2026.38999   36        11.02016983  82.14862606
+B1-4   transition  2000               1504       1488    1481.466549  0.001994680851   64.68900497  47.67938414  51.34441489  226             809       0.003324468085  729.7180378  11        9.447729851  80.83936659
+B1-2   transition  4000               1559       1542    1535.61023   0.001282873637   67.20179487  49.27695661  54.25016036  247             863       0.003848620911  778.2894108  8         6.71123903   87.54905548
+B1+0   transition  6000               1992       1976    1969.942323  0.001004016064   71.82656039  54.46275458  58.38604418  265             1077      0.003514056225  970.9506233  6         2.77032712   72.5047298
+B1+2   transition  8000               2385       2372    2367.046091  0.0008385744235  67.97862831  52.22162495  58.77190776  258             1274      0.002935010482  1132.534758  3         1.161799821  59.56399213
+P2     phase       8000 9000          4716       4690    4680.093734  0.0004240882103  68.03354488  52.06648471  58.55788804  253             2516      0.001484308736  2233.05934   3         1.208244024  58.42564886
+B1+4   transition  10000              2516       2499    2492.543026  0.0007949125596  68.26346531  51.73026989  59.46860095  254             1314      0.003179650238  1160.46931   2         1.271168421  60.84529779
+B2+0   transition  12000              2663       2646    2639.53697   0.0007510326699  62.48849061  47.44753224  57.42320691  227             1328      0.002628614345  1168.954719  1         1            56.55728268
+B1+8   transition  14000              2535       2497    2481.839637  0.001183431953   62.34968001  47.29881112  56.63353057  226             1292      0.003944773176  1125.259794  1         1            55.90086248
+P3     phase       14000 22000 29000  8079       8000    7969.18936   0.0003713330858  62.81346842  47.35866544  57.3
+… [8,939 more characters cut]
+```
+
+</details>
+
+**Tool call — `Skill`**
+
+- **skill**: `dataviz`
+
+<details><summary>Result</summary>
+
+```
+Launching skill: dataviz
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "C:/Users/sncha/AppData/Local/Temp/claude/bundled-skills/2.1.345/790660b02fecc1384f8fab0401ee09b5/dataviz" && sed -n 1,80p references/palette.md`
+- **description**: `Read the reference palette`
+
+<details><summary>Result</summary>
+
+````
+# Reference palette
+
+This is the **reference instance** of the data-viz method: every parameter the
+method needs, filled in with a validated default palette. The rest of the skill
+is system-agnostic - **to target your brand, substitute this file's values** and
+re-run the validator. Nothing else changes.
+
+## How to use these values
+
+Everything below is plain hex. In an HTML chart, **define the slots you use as
+CSS custom properties in a local `<style>` block** at the top of the file, then
+reference them by role throughout - so the light/dark values swap in one place,
+and the chart body is written against roles rather than raw hex:
+
+```css
+.viz-root {
+  color-scheme: light;
+  --surface-1:      #ffffff;   /* chart surface */
+  --text-primary:   #191919;
+  --text-secondary: #666666;
+  --series-1:       #257de0;   /* categorical slot 1 */
+  /* ...only the roles this chart uses */
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1:      #191919;
+    --text-primary:   #efefef;
+    --text-secondary: #9c9c9c;
+    --series-1:       #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1:      #191919;
+  --text-primary:   #efefef;
+  --text-secondary: #9c9c9c;
+  --series-1:       #338ced;
+}
+```
+
+Declare the dark values under both scopes as above - the media query covers
+the OS setting; the `data-theme` scope covers the viewer's theme toggle,
+which must win both ways (the `:not(...)` guard lets a light stamp beat
+OS-dark; `:where()` keeps the media block below the toggle scope).
+
+## Categorical palette
+
+Both modes are selected. The dark column is the same eight hues stepped for the
+dark surface, not a separate palette:
+
+| Slot | Hue | Light | Dark |
+|------|-----|-------|------|
+| 1 | blue | `#257de0` | `#338ced` |
+| 2 | orange | `#f47230` | `#e76624` |
+| 3 | aqua | `#00b894` | `#00a888` |
+| 4 | yellow | `#f2a600` | `#d28e05` |
+| 5 | magenta | `#ee7fac` | `#e24d8b` |
+| 6 | green | `#008a17` | `#0aac23` |
+| 7 | violet | `#6a4ce2` | `#9887ef` |
+| 8 | red | `#ec4647` | `#eb6263` |
+
+This order passes every hard gate in both modes on the default *adjacent*
+pairlist (stacks, bars, lines): worst adjacent CVD Delta E 11.8 light / 10.1 dark
+(OKLab ×100, >=8 target), worst adjacent normal-vision Delta E 20.5 light / 21.1
+dark (>=15 floor). Under `--pairs all` (scatter, bubble, choropleth, small
+multiples) the full eight cannot clear the floors - with all 28 pairs in
+… [1,082 more characters cut]
+````
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "C:/Users/sncha/AppData/Local/Temp/claude/bundled-skills/2.1.345/790660b02fecc1384f8fab0401ee09b5/dataviz" && node scripts/validate_palette.js "#ec4647,#008a17,#257de0" --mode light --pairs all 2>&1 | tail -15; sed -n 80,140p references/palette.md | grep -i -E "surface|text|grid|sequential|#" | head -30
+```
+- **description**: `Validate the red/green/blue state palette`
+
+<details><summary>Result</summary>
+
+```
+(node:15640) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/sncha/AppData/Local/Temp/claude/bundled-skills/2.1.345/790660b02fecc1384f8fab0401ee09b5/dataviz/scripts/validate_palette.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\sncha\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Palette (light, surface #ffffff, categorical): 3 slots
+  [PASS] Lightness band         all 3 inside L 0.43–0.78
+  [PASS] Chroma floor           all 3 >= 0.1
+  [PASS] CVD separation         worst all-pairs #008a17↔#ec4647 ΔE 8.3 (protan) · tritan 7.4
+  [PASS] Normal-vision floor    worst all-pairs #257de0↔#008a17 ΔE 29.2 (normal)
+  [PASS] Contrast vs surface    all 3 >= 3:1
+
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
+
+## Sequential hue
+Default single hue: **blue**, light->dark. When two sequential contexts appear at
+| 100 | `#cce3fd` | 250 | `#84b9f3` | 400 | `#338ced` | 550 | `#1b64be` |
+| 150 | `#b6d5f8` | 300 | `#6aabf1` | 450 | `#257de0` | 600 | `#1757ac` |
+| 200 | `#9dc8f7` | 350 | `#519ced` | 500 | `#2370cd` | 650 | `#0f4a96` |
+| | | | | | | 700 | `#0e3d7e` |
+The full 100->700 range is for **sequential** encoding (continuous magnitude -
+to recede toward the surface. For an **ordinal** ramp (discrete ordered marks -
+funnel stages, tiers - validated with `--ordinal`), the step nearest the surface
+must still clear 2:1: on light, start no lighter than **step 250** (`#84b9f3`,
+2.06:1); on dark, go no darker than **step 600** (`#1757ac`, 2.51:1; step 650
+## Diverging pair
+(light `#efefef`, dark `#383838`). Equal step count per arm. (blue<->aqua was
+## Status palette (fixed - never themed)
+| role | hex | light-surface contrast | dark-surface contrast |
+| good | `#0aac23` | 3.03 | 5.81 |
+| warning | `#fbb315` | 1.82 | 9.68 |
+| serious | `#f18a59` | 2.46 | 7.13 |
+| critical | `#dc3c3d` | 4.41 | 3.98 |
+Dark: same four steps - all clear 3:1 on the dark surface (`#191919`), and good
+is the same green as dark slot 6. On the light surface, warning and
+slot-2 orange sits 5.2 from status-serious, and the success text
+green 
+… [176 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+sleep 1; cat "C:/Users/sncha/AppData/Local/Temp/claude/a54241ef86b8a71d/fca24047-a5d8-4271-b549-99d12aa3dc66/tasks/bofgga436.output"; tail -c 300 "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11/phase-genomes.popOnly.log"
+```
+- **description**: `Check sensitivity rerun progress`
+
+<details><summary>Result</summary>
+
+```
+ture] 2,200,000/9,170,560 records 24.0% · 19.8 s (ETA 63 s) · mem 174/768 MB (rss 376 MB)
+  [phase-capture] 2,400,000/9,170,560 records 26.2% · 22.2 s (ETA 63 s) · mem 193/768 MB (rss 400 MB)
+  [phase-capture] 2,600,000/9,170,560 records 28.4% · 24.1 s (ETA 61 s) · mem 252/768 MB (rss 450 MB)
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:27)
+
+I'm re-running the phase-genome analysis with phases defined only from population dynamics, which takes about 4 minutes per version. Once both versions finish, I'll build the figures and the report from these outputs.
+
+### 🧑 Me (2026-12-13 18:30)
+
+<command-name>/autocompact</command-name>
+            
+            <command-args>auto model</command-args>
+
+### 🧑 Me (2026-12-13 18:30)
+
+keep going
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && cat "C:/Users/sncha/AppData/Local/Temp/claude/a54241ef86b8a71d/fca24047-a5d8-4271-b549-99d12aa3dc66/tasks/bofgga436.output" | tail -3; ls -la phase-genomes.pop*; for f in popOnly popStrong; do echo "== $f"; grep -A1 -E "within phases than between|How many phases" phase-genomes.$f.log | grep -v "^--"; done
+```
+- **description**: `Check sensitivity rerun results`
+
+<details><summary>Result (error)</summary>
+
+```
+Exit code 1
+-rw-r--r-- 1 Sudip 197121 5641 Dec 13 10:28 phase-genomes.popOnly.log
+== popOnly
+== popStrong
+grep: phase-genomes.popStrong.log: No such file or directory
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && tail -c 1200 phase-genomes.popOnly.log; echo; date; tasklist | grep -i node`
+- **description**: `Inspect the sensitivity run log tail`
+
+<details><summary>Result</summary>
+
+```
+ds 78.5% · 62.5 s (ETA 17 s) · mem 357/768 MB (rss 513 MB)
+  [phase-capture] 7,400,000/9,170,560 records 80.7% · 66.9 s (ETA 16 s) · mem 312/768 MB (rss 482 MB)
+  [phase-capture] 7,600,000/9,170,560 records 82.9% · 71.0 s (ETA 15 s) · mem 291/768 MB (rss 489 MB)
+  [phase-capture] 7,800,000/9,170,560 records 85.1% · 73.5 s (ETA 13 s) · mem 303/768 MB (rss 496 MB)
+  [phase-capture] 8,000,000/9,170,560 records 87.2% · 76.3 s (ETA 11 s) · mem 299/768 MB (rss 500 MB)
+  [phase-capture] 8,200,000/9,170,560 records 89.4% · 79.3 s (ETA 9 s) · mem 518/768 MB (rss 679 MB)
+  [phase-capture] 8,400,000/9,170,560 records 91.6% · 82.1 s (ETA 8 s) · mem 351/768 MB (rss 551 MB)
+  [phase-capture] 8,600,000/9,170,560 records 93.8% · 84.7 s (ETA 6 s) · mem 373/768 MB (rss 563 MB)
+  [phase-capture] 8,800,000/9,170,560 records 96.0% · 87.1 s (ETA 4 s) · mem 400/768 MB (rss 577 MB)
+  [phase-capture] 9,000,000/9,170,560 records 98.1% · 90.6 s (ETA 2 s) · mem 484/768 MB (rss 655 MB)
+  [phase-capture] 9,170,560/9,170,560 records 100.0% · 94.8 s (ETA 0 s) · mem 656/768 MB (rss 788 MB)
+  [phase-capture] 9,170,560/9,170,560 records 100.0% · 96.0 s (ETA 0 s) · mem 423/768 MB (rss 788 MB)
+
+Sun Dec 13 10:30:42 PST 2026
+node.exe                      9932 Console                    1     27,560 K
+node.exe                      5268 Console                    1     64,908 K
+node.exe                     16440 Console                    1  1,822,268 K
+```
+
+</details>
+
+**Tool call — `PowerShell`**
+
+- **command**: `(Get-Counter '\Memory\Available MBytes').CounterSamples.CookedValue; Get-Process -Id 16440 | Select @{n='WS';e={[int]($_.WorkingSet64/1MB)}},@{n='Priv';e={[int]($_.PrivateMemorySize64/1MB)}},CPU`
+- **description**: `Check available memory and analysis process size`
+
+<details><summary>Result</summary>
+
+```
+801
+
+  WS Priv        CPU
+  -- ----        ---
+1637 2079 245.984375
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:30)
+
+The analysis stage after the streamed capture uses about 2 GB, more than its 768 MB target, which is only checked during the streamed stages. I'm attaching the same watchdog to it.
+
+**Tool call — `PowerShell`**
+
+- **command**:
+
+```
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$PWD\..\monitor.ps1`"",'-TargetPid','16440','-Log',"`"$PWD\memory-popOnly.csv`""; Start-Sleep 35; Get-Content memory-popOnly.csv
+```
+- **description**: `Attach the memory watchdog to the analysis process`
+
+<details><summary>Result</summary>
+
+```
+time,elapsed_s,rss_mb,private_mb,available_mb
+2026-12-13T10:31:03,2,1633,2078,786
+2026-12-13T10:31:35,33,1653,2081,846
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:31)
+
+The analysis is holding steady at about 2.1 GB, with 850 MB still free. Waiting for it to finish.
+
+### 🧑 Me (2026-12-13 18:35)
+
+<task-notification>
+<task-id>bofgga436</task-id>
+<tool-use-id>toolu_01W4wQNkTDgTpG2wYoAm4BCQ</tool-use-id>
+<output-file>C:\Users\sncha\AppData\Local\Temp\claude\a54241ef86b8a71d\fca24047-a5d8-4271-b549-99d12aa3dc66\tasks\bofgga436.output</output-file>
+<status>completed</status>
+<summary>Background command "Rerun phase analysis with population-only boundaries" completed (exit code 0)</summary>
+</task-notification>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && cat "C:/Users/sncha/AppData/Local/Temp/claude/a54241ef86b8a71d/fca24047-a5d8-4271-b549-99d12aa3dc66/tasks/bofgga436.output"; sort -t, -k4 -n memory-popOnly.csv | tail -1; ls -la *.json *.csv | grep phase; for f in popOnly popStrong; do echo "== $f"; grep -v -E "records|^\s*\[" phase-genomes.$f.log | tail -16; done
+```
+- **description**: `Show the two sensitivity results`
+
+<details><summary>Result</summary>
+
+```
+A exit 0
+B exit 0
+
+[exited with code 0]
+2026-12-13T10:31:35,33,1653,2081,846
+-rw-r--r-- 1 Sudip 197121      777 Dec 13 10:26 phase-genomes.boundaries.csv
+-rw-r--r-- 1 Sudip 197121 72840345 Dec 13 10:26 phase-genomes.json
+-rw-r--r-- 1 Sudip 197121    66623 Dec 13 10:26 phase-genomes.matrix.csv
+-rw-r--r-- 1 Sudip 197121      777 Dec 13 10:32 phase-genomes.popOnly.boundaries.csv
+-rw-r--r-- 1 Sudip 197121 95383629 Dec 13 10:32 phase-genomes.popOnly.json
+-rw-r--r-- 1 Sudip 197121   117660 Dec 13 10:32 phase-genomes.popOnly.matrix.csv
+-rw-r--r-- 1 Sudip 197121     9185 Dec 13 10:32 phase-genomes.popOnly.units.csv
+-rw-r--r-- 1 Sudip 197121      777 Dec 13 10:35 phase-genomes.popStrong.boundaries.csv
+-rw-r--r-- 1 Sudip 197121 67332906 Dec 13 10:35 phase-genomes.popStrong.json
+-rw-r--r-- 1 Sudip 197121    69699 Dec 13 10:35 phase-genomes.popStrong.matrix.csv
+-rw-r--r-- 1 Sudip 197121     7128 Dec 13 10:35 phase-genomes.popStrong.units.csv
+-rw-r--r-- 1 Sudip 197121     6980 Dec 13 10:26 phase-genomes.units.csv
+== popOnly
+  composition: 85 samples (genome snapshots (exact genome population at every sample))
+  boundaries: 6000 (corroborated boundary), 12000 (corroborated boundary), 16000 (candidate boundary), 22000 (observed change), 25000 (candidate boundary), 32000 (corroborated boundary), 40000 (candidate boundary), 45000 (corroborated boundary), 52000 (candidate boundary), 56000 (observed change), 65000 (corroborated boundary), 71000 (corroborated boundary), 77000 (corroborated boundary), 80000 (candidate boundary); phases defined by: researcher-selected boundary → 11 segment(s)
+  units: 61; capture ticks: 57
+  wrote C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11\phase-genomes.popOnly.json (95.4 MB) in 294 s
+  · How many phases does the data support?
+      11 segments separated by 10 researcher-selected boundaries at ticks 6000, 12000, 16000, 25000, 32000, 40000, 45000, 65000, 71000, 77000.
+  · Are genomes more similar within phases than between phases?
+      At matched time lags, sample pairs across a boundary are on average more divergent than pairs within one phase by 1.43 conditions (net divergence); random boundary placements give -0.12 ± 1.46 (p = 0.137, 196 placements).
+  · Does each phase have a characteristic genetic structure?
+      P1: diversity π = 64.4 conditions, 4117 unique genomes of 4153 organism-samples, largest cluster (t = 8) 0.2%; P2: diversity π = 68.0 conditions, 4690 unique genomes of
+… [8,122 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && node --max-old-space-size=2048 -e "
+const j=JSON.parse(require('fs').readFileSync('phase-genomes.popOnly.json','utf8'));
+const brief=(v,d=0)=>{ if(Array.isArray(v)) return 'array['+v.length+']'+(v.length&&typeof v[0]==='object'?' of {'+Object.keys(v[0]).slice(0,40).join(',')+'}':''); if(v&&typeof v==='object') return '{'+Object.keys(v).slice(0,40).join(',')+'}'; return JSON.stringify(v).slice(0,80);};
+for(const k of Object.keys(j)) console.log(k,':',brief(j[k]));
+console.log('---units[0]'); const u=j.units.find(u=>u.id==='P2'); for(const k of Object.keys(u)) console.log(' ',k,brief(u[k]));
+console.log('---transitions[0]'); for(const k of Object.keys(j.transitions[0])) console.log(' ',k,brief(j.transitions[0][k]));
+console.log('---pairs[0]'); console.log(brief(j.pairs[0]));
+" 2>&1 | head -120
+```
+- **description**: `Explore the population-only phase result structure`
+
+<details><summary>Result</summary>
+
+```
+format : "fgea-phase-genomes-v1"
+version : "fgea-phase-genomes-1.0.0"
+name : "p11"
+meta : {seed,params,ticks,stopReason,reportingPeriod}
+n : 3
+ncond : 252
+conditions : array[252] of {0,1,2,3}
+useHistory : false
+ruleLabels : array[252]
+prior : array[252]
+config : {t,dominanceTs,minShare,maxListed,theta,minLineageOrganisms,boundaryTier,shuffles,seed}
+sources : {samples,snapshots,activity,hxlg}
+populationSource : "genealogy (.hxlg): organisms alive at each capture tick with organism, founder,
+notes : array[2]
+series : {tick,pop,colorR,colorG,colorB,births,deaths,turnover,cluster}
+composition : {tick,N,piFine,piPresence,meanRules,alleleRichness,fixedAlleles,turnover,netDivFromFinal,netDivFromStart,effGenomes,uniqueGenomes,topGenomeShare}
+boundaries : {families,boundaries,minSupport,tolerance,definition,chosen,chosenTier,windowEdges,halfWidth}
+selection : {segments,captureTicks}
+units : array[61] of {id,kind,label,ticks,N,source,pooled,meanRules,piFine,piPresence,withinSimilarity,alleleRichness,fixedAlleles,unique,effGenomes,simpson,topGenomeShare,singletonShare,top,patterns,profile,clusters,dominance,lineage,activity,coalescence}
+matrix : array[61] of {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39}
+pairs : array[68] of {a,b,why,compare,rules,clusters}
+transitions : array[10] of {boundary,tick,tier,support,units,along,diversity,towardsFinal,timing,outer}
+withinVsBetween : {excess,byLag,maxLag,nullExcess,p}
+ruleTrends : {increasing,decreasing,rule}
+founderLineages : {founders,units,shares,pairs,minShare,note}
+answers : array[6] of {q,a,caveat}
+inputsKey : "969a055127e42ebb60fb9d53"
+plan : {cpGrid,thresholdGrid,minSupport,boundaryTier,boundaryTicks,ticks,ranges,perPhase,perRange,transitions}
+capture : {stage,peakLiveHeld,usage,crossCheck}
+populations : {encoding,ncond,n,bits,pops}
+captureTicks : array[57]
+compProfiles : array[85] of {tick,N,prof}
+samplesLite : array[85] of {tick,pop,colors}
+seriesFull : {tick,pop,colorR,colorG,colorB,births,deaths,turnover,cluster,meanGenome,effGenomes,distinctGenomes,entropy,pi,velocity,meanDistFromConsensus,foundersAlive,effFounders,topFounderShare,functionalDiversity,realizedBehaviours,transitionsPerLive,energyPerLive,coverageMean,reproSuccessRate}
+activityByTick : {1000,2000,3000,4000,6000,8000,9000,10000,12000,14000,16000,17000,18000,20000,21000,22000,23000,24000,25000,27000,28000,29000,30000,32000,33000,34000,36000,37000,38000,40000,41000,42000,43000,44000,4500
+… [1,432 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && node --max-old-space-size=2048 -e "
+const j=JSON.parse(require('fs').readFileSync('phase-genomes.popOnly.json','utf8'));
+const p=j.pairs.find(p=>p.a==='P10'&&p.b==='P11')||j.pairs.find(p=>p.why&&/consecutive/.test(p.why));
+console.log(JSON.stringify({a:p.a,b:p.b,why:p.why,compare:p.compare},null,0).slice(0,800));
+console.log(JSON.stringify(p.rules).slice(0,2500));
+console.log(JSON.stringify(p.clusters).slice(0,1200));
+console.log(JSON.stringify(j.withinVsBetween).slice(0,1500));
+console.log(JSON.stringify(j.ruleTrends).slice(0,1500));
+console.log(JSON.stringify(j.founderLineages.founders).slice(0,600));
+const u=j.units.find(u=>u.id==='P11'); console.log(JSON.stringify(u.activity).slice(0,600)); console.log(JSON.stringify(u.dominance)); console.log(JSON.stringify(j.software));
+console.log([...new Set(j.pairs.map(p=>p.why))]);
+"
+```
+- **description**: `Inspect pair, rule and test structures`
+
+<details><summary>Result</summary>
+
+```
+{"a":"P10","b":"P11","why":"consecutive phases","compare":{"betweenFine":47.5037,"betweenPresence":41.7514,"withinFineA":39.9706,"withinFineB":32.428,"withinPresenceA":32.8149,"withinPresenceB":28.9713,"netFine":11.3045,"netPresence":10.8583,"differentiation":0.23797,"geneticSimilarity":0.905879,"profileSimilarity":0.643817,"overlappingTicks":false,"sharedGenomes":1,"sharedGenomeShareOfA":0.000173656,"exactJaccard":0.0000362463,"functionalSimilarity":0.496296}}
+{"theta":0.5,"sets":[{"theta":0.25,"shared":18,"lost":30,"gained":3,"jaccard":0.352941},{"theta":0.5,"shared":10,"lost":27,"gained":4,"jaccard":0.243902},{"theta":0.75,"shared":7,"lost":19,"gained":4,"jaccard":0.233333},{"theta":0.95,"shared":3,"lost":1,"gained":3,"jaccard":0.428571}],"gained":[{"c":147,"o":0,"rule":"G|2R 4G → R","fa":0.0966397,"fb":0.902556,"d":0.805916,"prior":0.05},{"c":83,"o":1,"rule":"R|6R → G","fa":0.0618217,"fb":0.642333,"d":0.580512,"prior":0.05},{"c":73,"o":1,"rule":"R|3R 3G → G","fa":0.393071,"fb":0.951889,"d":0.558818,"prior":0.05},{"c":82,"o":0,"rule":"R|5R 1G → R","fa":0.293306,"fb":0.536667,"d":0.243361,"prior":0.05}],"lost":[{"c":147,"o":1,"rule":"G|2R 4G → G","fa":0.902666,"fb":0.0973889,"d":-0.805277,"prior":0.05},{"c":22,"o":1,"rule":"R|4G 2· → G","fa":0.804723,"fb":0.139833,"d":-0.66489,"prior":0.366667},{"c":127,"o":1,"rule":"G|1R 3G 2· → G","fa":0.908223,"fb":0.245444,"d":-0.662778,"prior":0.366667},{"c":106,"o":0,"rule":"G|4G 2· → R","fa":0.894504,"fb":0.235667,"d":-0.658837,"prior":0.366667},{"c":109,"o":0,"rule":"G|5G 1· → R","fa":0.798645,"fb":0.146833,"d":-0.651812,"prior":0.208333},{"c":142,"o":1,"rule":"G|2R 2G 2· → G","fa":0.851784,"fb":0.206889,"d":-0.644895,"prior":0.366667},{"c":61,"o":1,"rule":"R|2R 3G 1· → G","fa":0.893549,"fb":0.254,"d":-0.639549,"prior":0.208333},{"c":145,"o":1,"rule":"G|2R 3G 1· → G","fa":0.877138,"fb":0.242833,"d":-0.634305,"prior":0.208333},{"c":123,"o":0,"rule":"G|1R 2G 3· → R","fa":0.850308,"fb":0.225889,"d":-0.624419,"prior":0.525},{"c":58,"o":1,"rule":"R|2R 2G 2· → G","fa":0.83329,"fb":0.216556,"d":-0.616734,"prior":0.366667},{"c":43,"o":1,"rule":"R|1R 3G 2· → G","fa":0.847096,"fb":0.235222,"d":-0.611873,"prior":0.366667},{"c":18,"o":1,"rule":"R|3G 3· → G","fa":0.800903,"fb":0.206278,"d":-0.594625,"prior":0.525},{"c":39,"o":1,"rule":"R|1R 2G 3· → G","fa":0.834679,"fb":0.247444,"d":-0.587235,"prior":0.525},{"c":138,"o":1,"rule":"G|2R 1G 3· → G","fa":0.781801,"fb":0.1995,"d":-0.582301,"prior":0.525},{"c":152,"o":1,"rule":"G|3
+… [6,081 more characters cut]
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:36)
+
+Both sensitivity versions are done. Next I'm pulling compact tables out of the three phase results and drawing the figures.
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 4 of 6 is in progress.
+```
+
+</details>
+
+**Tool call — `Write`**
+
+- **file_path**: `C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\extract-p11.js`
+- **content**:
+
+```
+// Reads the existing tools' outputs for run p11 (samples.json, phase-genomes*.json, fgea-bundle.json)
+// and writes compact tables (CSV + summary.json) for the report. Computes nothing new: every number
+// is copied from those outputs. One JSON is held in memory at a time.
+const fs = require('fs');
+const path = require('path');
+const dir = path.join(__dirname, 'p11');
+const out = path.join(dir, 'report');
+fs.mkdirSync(out, {recursive: true});
+const csv = (file, rows) => {
+    const cols = Object.keys(rows[0]);
+    const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    fs.writeFileSync(path.join(out, file), [cols.join(','), ...rows.map(r => cols.map(c => esc(r[c])).join(','))].join('\n') + '\n');
+};
+const r4 = v => v == null || Number.isNaN(v) ? null : Math.round(v * 1e4) / 1e4;
+const summary = {};
+
+// Population series straight from samples.json (the runner's per-sample record).
+const S = JSON.parse(fs.readFileSync(path.join(dir, 'samples.json'), 'utf8'));
+const run = JSON.parse(fs.readFileSync(path.join(dir, 'run.json'), 'utf8'));
+summary.run = {seed: run.seed, ticks: run.ticks, stopReason: run.stopReason, samples: run.sampleCount,
+    software: run.software, params: run.params, quietThreshold: run.quietThreshold, stableSamples: run.stableSamples,
+    checkpoints: run.checkpoints.map(c => c.tick)};
+const series = S.samples.map(s => ({tick: s.tick, occupancy: r4(s.pop), R: r4(s.colors[0]), G: r4(s.colors[1]), B: r4(s.colors[2]),
+    birthsPerTick: r4(s.births), ruleDeathsPerTick: r4(s.ruleDeaths), randomDeathsPerTick: r4(s.randomDeaths),
+    meanGenomeSize: r4(s.meanGenome), distinctGenomes: s.distinctGenomes, effGenomes: r4(s.effGenomes),
+    domGenomeShare: r4(s.domGenomeShare), foundersAlive: s.foundersAlive, effFounders: r4(s.effFounders),
+    consensusSize: s.consensusSize, meanDistFromConsensus: r4(s.meanDistFromConsensus), organismsRecorded: s.organismsRecorded}));
+csv('population-series.csv', series);
+summary.series = series;
+
+const variants = [
+    {key: 'popOnly', file: 'phase-genomes.popOnly.json', title: 'Population-only boundaries (population family support ≥ 0.5)'},
+    {key: 'popStrong', file: 'phase-genomes.popStrong.json', title: 'Strong population boundaries (population family support = 1)'},
+    {key: 'default', file: 'phase-genomes.json', title: 'Tool default (corroborated: ≥ 2 evidence families, incl. genetic)'},
+];
+summary.variants = {};
+for (const v of variants) {
+    const j = JSON.parse(fs.readFileSync(path.join(dir, v.file), 'utf8'));
+    const phases = j.units.filter(u => u.kind === 'phase');
+    const dom = (u, t) => { const d = (u.dominance || []).find(x => x.t === t); return d ? r4(d.largestShare) : null; };
+    const phaseRows = phases.map(u => ({phase: u.id, label: u.label, firstTick: u.span ? u.span[0] : null, lastTick: u.span ? u.span[1] : null,
+        sampleTicks: (u.ticks || []).join(' '), organismSamples: u.N, uniqueGenomes: u.unique, meanRules: r4(u.meanRules),
+        piFine: r4(u.piFine), piPresence: r4(u.piPresence), alleleRichness: u.alleleRichness, fixedAlleles: u.fixedAlleles,
+        largestCluster_t4: dom(u, 4), largestCluster_t8: dom(u, 8), largestCluster_t16: dom(u, 16), largestCluster_t32: dom(u, 32),
+        clusters_t8: u.clusters ? u.clusters.clusters : null, founders: u.lineage ? u.lineage.founders : null,
+        effFounders: u.lineage ? r4(u.lineage.effFounders) : null, meanGeneration: u.lineage ? r4(u.lineage.meanGeneration) : null,
+        functionalDiversity: u.activity ? r4(u.activity.functionalDiversity) : null}));
+    const cons = j.pairs.filter(p => p.why === 'consecutive phases').map(p => {
+        const set = (p.rules && p.rules.sets || []).find(s => s.theta === 0.5) || {};
+        const f = p.clusters && p.clusters.summary || {};
+        return {from: p.a, to: p.b, betweenFine: r4(p.compare.betweenFine), netDivergence: r4(p.compare.netFine),
+            differentiation: r4(p.compare.differentiation), geneticSimilarity: r4(p.compare.geneticSimilarity),
+            profileSimilarity: r4(p.compare.profileSimilarity), functionalSimilarity: r4(p.compare.functionalSimilarity),
+            coreShared_theta50: set.shared, coreLost_theta50: set.lost, coreGained_theta50: set.gained, coreJaccard_theta50: r4(set.jaccard),
+            topGained: (p.rules.gained || []).slice(0, 3).map(g => `${g.rule} (${Math.round(g.fa * 100)}→${Math.round(g.fb * 100)}%)`).join('; '),
+            topLost: (p.rules.lost || []).slice(0, 3).map(g => `${g.rule} (${Math.round(g.fa * 100)}→${Math.round(g.fb * 100)}%)`).join('; '),
+            clustersPersisted: f.persisted, clustersSplit: f.split, clustersMerged: f.merged, clustersDispersed: f.dispersed,
+            clustersDisappeared: f.disappeared, clustersNewInB: f.newInB, unmatchedShareOfB: r4(f.unmatchedShareOfB)};
+    });
+    const wvb = j.withinVsBetween;
+    const bounds = j.boundaries.boundaries.map(b => ({tick: b.tick, tier: b.tier, families: (b.families || []).join(' '),
+        population: r4(b.support ? b.support.population : b.population), operational: r4(b.support ? b.support.operational : b.operational),
+        genetic: r4(b.support ? b.support.genetic : b.genetic)}));
+    const timing = j.transitions.map(t => ({boundary: t.tick, order: t.timing && t.timing.order,
+        diversityBefore: t.diversity && r4(t.diversity.before), diversityAfter: t.diversity && r4(t.diversity.after),
+        diversityReading: t.diversity && t.diversity.reading}));
+    const trends = ['increasing', 'decreasing'].flatMap(k => (j.ruleTrends[k] || []).map(r => ({direction: k, rule: r.rule, condition: r.c, output: r.o,
+        first: r4(r.first), last: r4(r.last), rho: r4(r.rho), byPhase: r.values.map(x => r4(x)).join(' ')})));
+    const fl = j.founderLineages;
+    const founderPairs = (fl.pairs || []).map(p => ({a: p.a, b: p.b, trend: p.trend || p.reading, first: r4(p.first), last: r4(p.last)}));
+    summary.variants[v.key] = {title: v.title,
+… [2,850 more characters cut]
+```
+
+<details><summary>Result</summary>
+
+```
+File created successfully at: C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\extract-p11.js (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p" && node --max-old-space-size=2048 extract-p11.js && ls p11/report && cat p11/report/phase-test-summary.csv && head -3 p11/report/consecutive-phases-popOnly.csv && node -e "const s=require('./p11/report/summary.json');console.log(JSON.stringify(s.founderLineages.pairs.slice(0,2)));console.log(JSON.stringify(s.variants.popOnly.timing))"
+```
+- **description**: `Extract report tables from tool outputs`
+
+<details><summary>Result</summary>
+
+```
+wrote C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\p11\report [
+  'run',
+  'series',
+  'variants',
+  'composition',
+  'familySupport',
+  'founderLineages',
+  'functionalSeries',
+  'fgea'
+]
+fgea keys format, name, meta, n, ncond, useHistory, conditions, ruleLabels, prior, availability, series, activity, uniqueGenomesTick, ruleTable, evolution, functional, phases
+boundary-evidence.csv
+boundary-timing-default.csv
+boundary-timing-popOnly.csv
+boundary-timing-popStrong.csv
+consecutive-phases-default.csv
+consecutive-phases-popOnly.csv
+consecutive-phases-popStrong.csv
+functional-series.csv
+genome-composition-series.csv
+phase-test-summary.csv
+phases-default.csv
+phases-popOnly.csv
+phases-popStrong.csv
+population-series.csv
+rule-trends-default.csv
+rule-trends-popOnly.csv
+rule-trends-popStrong.csv
+summary.json
+within-vs-across-by-lag-default.csv
+within-vs-across-by-lag-popOnly.csv
+within-vs-across-by-lag-popStrong.csv
+variant,definition,boundaries,phases,excess,nullMean,nullSd,placements,p
+popOnly,Population-only boundaries (population family support ≥ 0.5),6000 12000 16000 25000 32000 40000 45000 65000 71000 77000,11,1.4268,-0.1244,1.4644,196,0.1371
+popStrong,Strong population boundaries (population family support = 1),6000 12000 32000 40000 45000 71000 77000,8,2.552,-0.0307,2.0877,200,0.1144
+default,"Tool default (corroborated: ≥ 2 evidence families, incl. genetic)",6000 12000 32000 45000 65000 71000 77000,8,2.8394,-0.0307,2.0877,200,0.0796
+from,to,betweenFine,netDivergence,differentiation,geneticSimilarity,profileSimilarity,functionalSimilarity,coreShared_theta50,coreLost_theta50,coreGained_theta50,coreJaccard_theta50,topGained,topLost,clustersPersisted,clustersSplit,clustersMerged,clustersDispersed,clustersDisappeared,clustersNewInB,unmatchedShareOfB
+P1,P2,74.5202,8.2982,0.1114,0.8888,0.6981,0.3778,3,2,16,0.1429,G|1R 2G 3· → R (15→77%); G|2R 1G 3· → R (26→85%); G|3R 1G 2· → R (9→57%),B|1B 5· → R (57→24%); B|1R 5· → R (52→20%),0,0,0,0,0,0,1
+P2,P3,68.4927,3.3011,0.0482,0.9327,0.8337,0.7138,14,5,6,0.56,G|3R 1G 2· → G (13→55%); G|2R 4· → G (25→61%); R|3R 1G 2· → G (27→54%),R|6· → G (53→13%); G|2R 4· → R (69→36%); G|3R 1G 2· → R (57→29%),0,0,0,0,0,0,1
+[{"founders":[1039,286],"netDivergence":[9.26729,7.16999,null,null,null,null,null,null,null,null,null,null,null],"firstShared":9.26729,"lastShared":7.16999,"trend":null,"verdict":"converging"},{"founders":[1039,608],"netDivergence":[7.66317,6.97577,null,null,null,null,
+… [1,564 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && node --max-old-space-size=2048 -e "
+const B=JSON.parse(require('fs').readFileSync('fgea-bundle.json','utf8'));
+const b=v=>Array.isArray(v)?'array['+v.length+']':(v&&typeof v==='object')?'{'+Object.keys(v).slice(0,30).join(',')+'}':JSON.stringify(v).slice(0,100);
+for(const k of ['availability','activity','functional','phases']) console.log(k, b(B[k]));
+for(const k of Object.keys(B.phases)) console.log(' phases.'+k, b(B.phases[k]));
+for(const k of Object.keys(B.activity)) console.log(' activity.'+k, b(B.activity[k]));
+"; head -5 fgea-bundle.activity.csv | cut -c1-300
+```
+- **description**: `Inspect FGEA bundle activity and phases`
+
+<details><summary>Result</summary>
+
+```
+availability {populationSeries,activation,outcomes,mutationMechanisms,profiles,genealogy,snapshots,presenceSeries,exposureSeries}
+activity {ticks,tickStart,liveEnd,scalars,fields,output,carriers,carrierOut,ext}
+functional {tick,timeline,redundancy,lineages,comparison,organisms,ancestry,lineageAvailable}
+phases {changePoints,thresholds,defaultThresholdPhases,windowEdges,halfWidth}
+ phases.changePoints {configurations,grid,transitions}
+ phases.thresholds {settings,boundaries,sequences}
+ phases.defaultThresholdPhases array[3]
+ phases.windowEdges array[4]
+ phases.halfWidth 2000
+ activity.ticks array[85]
+ activity.tickStart array[85]
+ activity.liveEnd array[85]
+ activity.scalars {ticks,liveTicks,births,ruleDeaths,randomDeaths,deaths,censoredDeaths,offspringOfDead,reproducedDead,lifespanDead,transitions,energy,reproQueued,reproSuccess,reproNoSpace,reproParentDied,reproTargetTaken,execGenUnknown,usedRulesDead,genomeSizeDead,emptyGenomeDead}
+ activity.fields {exposure,activation,fatal,transition,energy,distinctExposed,distinctActivators,trigger,trigSuccess,trigNoSpace,trigParentDied,randomDeathAfter,followed,ruleDeathNext,carrierTicks,transmissions,unchanged,outputChanged,lostPoint,lostAtrophyLocal,lostAtrophyGlobal,gainedPoint,gainedPositive,pointEvents,carriedDeaths,carriedOffspring,carriedReproduced,carriedLifespan,firedDeaths,firedOffspring}
+ activity.output array[64260]
+ activity.carriers array[21420]
+ activity.carrierOut array[64260]
+ activity.ext array[85]
+c,rule,executions,relFrequency,executionsPerLive,distinctMaxWindow,distinctSumWindows,distinctFirstInRange,distinctLower,distinctUpper,opportunities,fatalEncounters,coverage,prevalence,carrierTicks,usageRate,present,active,meanExecGeneration,transitionShare,energyShare,dormant,executedDeaths,notExec
+0,R|6·,1147977,0.003788983368,0.003681276494,26762,302012,300293,300293,302012,1220424,72447,0.9406378439,0.403160597,125722448,0.009131042374,true,true,627.3076873,0.4139603842,0.005357740387,false,300293,5199037,0.9134445358,0.4004270406,3.155707925,0.8855793871,0.5130174952,1.216703398,0.1575082
+1,R|1B 5·,418851,0.00138244884,0.0013431509,32340,183967,182891,182891,183967,453971,35120,0.9226382302,0.1386630501,43240977,0.009686437011,true,true,241.0844668,0.5522297905,0.002457064201,false,182891,2315522,0.8776921773,0.3932417831,2.654477257,0.8740612268,0.4844503942,1.060030506,0.214407056
+2,R|2B 4·,110289,0.0003640170375,0.0003536693708,11827,72311,72030,72030,72311,130576,20287,0.8446345423,0.08199477824,
+… [480 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && node -e "
+const L=require('fs').readFileSync('fgea-bundle.activity.csv','utf8').trim().split('\n');const h=L[0].split(',');const rows=L.slice(1).map(l=>{const v=l.split(',');const o={};h.forEach((k,i)=>o[k]=v[i]);return o;});
+const n=rows.length, present=rows.filter(r=>r.present==='true').length, active=rows.filter(r=>r.active==='true').length, dormant=rows.filter(r=>r.dormant==='true').length;
+const ex=rows.map(r=>+r.executions).sort((a,b)=>b-a); const tot=ex.reduce((a,b)=>a+b,0);
+console.log({conditions:n,present,active,dormant,totalExec:tot,top10share:(ex.slice(0,10).reduce((a,b)=>a+b,0)/tot).toFixed(3),top25share:(ex.slice(0,25).reduce((a,b)=>a+b,0)/tot).toFixed(3)});
+console.log(rows.sort((a,b)=>b.executions-a.executions).slice(0,8).map(r=>r.rule+' '+r.executions+' prev='+(+r.prevalence).toFixed(2)).join('\n'));
+"; cut -d, -f1,2,5,6 ../../../runs/p/p11/report/consecutive-phases-popOnly.csv | column -s, -t; cut -d, -f1,3,4,8,9,13,14,15,18,19,20 report/phases-popOnly.csv | column -s, -t
+```
+- **description**: `Summarise rule activity and phase tables`
+
+<details><summary>Result</summary>
+
+```
+{
+  conditions: 252,
+  present: 252,
+  active: 225,
+  dormant: 74,
+  totalExec: 302977577,
+  top10share: '0.589',
+  top25share: '0.841'
+}
+G|6G 45048394 prev=0.73
+G|5G 1· 24805929 prev=0.72
+G|1R 5G 24662087 prev=0.76
+G|4G 2· 20241462 prev=0.78
+G|2R 4G 17952657 prev=0.76
+G|3R 3G 10939615 prev=0.66
+R|2R 4G 9498062 prev=0.61
+G|1R 3G 2· 8985292 prev=0.83
+from  to   differentiation  geneticSimilarity
+P1    P2   0.1114           0.8888
+P2    P3   0.0482           0.9327
+P3    P4   0.0113           0.9776
+P4    P5   0.0174           0.9756
+P5    P6   0.0156           0.9745
+P6    P7   0.0141           0.9755
+P7    P8   0.0456           0.948
+P8    P9   0.0714           0.9556
+P9    P10  0.1077           0.9509
+P10   P11  0.238            0.9059
+phase  firstTick  lastTick  meanRules  piFine   largestCluster_t4  largestCluster_t8  largestCluster_t16  founders  effFounders  meanGeneration
+P1     1000       5000      50.6761    64.4105  0.001              0.0019             0.0026              36        11.0202      134.4654
+P2     6000       11000     58.5579    68.0335  0.0011             0.0015             0.0032              3         1.2082       441.7405
+P3     12000      15000     56.6335    62.3497  0.0024             0.0039             0.0067              1         1            698.0627
+P4     16000      24000     56.8373    61.6882  0.0007             0.0011             0.0023              1         1            833.9686
+P5     25000      31000     56.9955    60.9617  0.0007             0.0012             0.0022              1         1            1050.9767
+P6     32000      39000     54.0193    56.9765  0.0011             0.0021             0.0052              1         1            1114.3087
+P7     40000      44000     52.1317    54.8837  0.0038             0.0085             0.0143              1         1            1127.5007
+P8     45000      64000     45.1319    47.0826  0.0009             0.0017             0.0044              1         1            1129.5765
+P9     65000      70000     47.6009    42.3338  0.0018             0.0029             0.0098              1         1            1177.4973
+P10    71000      76000     49.6028    39.9706  0.0015             0.0065             0.039               1         1            1203.118
+P11    77000      85000     30.542     32.428   0.0021             0.0203             0.3781              1         1            1232.3637
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && grep -n -i -E "\bdormant\b|\| *active *\||\bpresent\b.*\|" FGEA.md | head -12`
+- **description**: `Look up FGEA definitions of active and dormant`
+
+<details><summary>Result</summary>
+
+```
+480:| **Initial-genome prior** (`initialPrior`) | Probability a founder genome carried the rule at tick 0. | genomeP + (1 − genomeP)·n_dead/6 (hexca.js _generateRandomGenome). | run parameters | Founders draw each rule independently. | Rules with prior 1 (6 empty neighbours) are present at the start by construction; their prevalence is not evidence of selection. |
+499:| **Carried but rarely executed** (`dormant`) | Rules carried by at least the chosen share of the population on average, whose carriers executed them at most the chosen rate per carrier-tick (or never) in the range. | prevalence ≥ threshold and executions / carrier-ticks ≤ threshold. | activity.jsonl | Thresholds are settings, shown on the page. | Rarely executed is not useless: a rule met rarely may still matter when it is met. |
+503:| **Active rule sets of founder lineages** (`lineageActiveSets`) | For each founder lineage alive at a profile tick: rules executed by at least half of its living organisms (active set) and rules carried by at least half (present set); pairs compared by Jaccard index. | From per-organism lifetime encounter profiles (living organisms; every encounter of a living organism was an execution) and their genomes. | profiles.jsonl + genome lists | Lineages with at least 20 living organisms. | Late in a run often only one founder lineage survives; then there is nothing to compare. |
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:37)
+
+Now drawing the figures from those tables: one self-contained HTML report plus separate SVG files.
+
+**Tool call — `Write`**
+
+- **file_path**: `C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\figures-p11.js`
+- **content**:
+
+```
+// Draws the p11 figures (SVG) from report/summary.json, which holds only numbers copied from the
+// existing tools' outputs (see extract-p11.js). Writes report/fig-*.svg and report/figures.html.
+const fs = require('fs');
+const path = require('path');
+const out = path.join(__dirname, 'p11', 'report');
+const S = JSON.parse(fs.readFileSync(path.join(out, 'summary.json'), 'utf8'));
+
+const C = {text: '#191919', text2: '#666666', grid: '#e6e6e6', axis: '#bdbdbd', surface: '#ffffff',
+    R: '#ec4647', G: '#008a17', B: '#257de0', neutral: '#4d4d4d', s1: '#257de0', s2: '#f47230', s3: '#00b894',
+    seq: ['#f4f8fe', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e']};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = (v, d = 2) => v == null ? 'n/a' : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : (+v).toFixed(d));
+
+function niceTicks(lo, hi, n = 5) {
+    const span = hi - lo || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+    const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10));
+    return t;
+}
+const popBounds = S.familySupport.filter(b => b.population >= 0.5).map(b => ({tick: b.tick, strong: b.population >= 1}));
+
+// Line chart. series: [{name, color, points:[[x,y]], dash}], opts: {title, ylab, xlab, w, h, ymin, ymax, bounds, yfmt}
+function lineChart(series, o) {
+    const w = o.w || 760, h = o.h || 300, m = {l: 58, r: 120, t: 34, b: 44};
+    const xs = series.flatMap(s => s.points.map(p => p[0])), ys = series.flatMap(s => s.points.map(p => p[1])).filter(v => v != null);
+    const x0 = o.xmin ?? Math.min(...xs), x1 = o.xmax ?? Math.max(...xs);
+    let y0 = o.ymin ?? Math.min(0, ...ys), y1 = o.ymax ?? Math.max(...ys) * 1.05;
+    const X = x => m.l + (x - x0) / (x1 - x0) * (w - m.l - m.r), Y = y => h - m.b - (y - y0) / (y1 - y0) * (h - m.t - m.b);
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="system-ui,Segoe UI,Arial,sans-serif" role="img" aria-label="${esc(o.title)}">`;
+    s += `<rect width="${w}" height="${h}" fill="${C.surface}"/><text x="${m.l}" y="20" font-size="14" font-weight="600" fill="${C.text}">${esc(o.title)}</text>`;
+    for (const t of niceTicks(y0, y1)) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${C.grid}"/><text x="${m.l - 6}" y="${Y(t) + 4}" font-size="11" text-anchor="end" fill="${C.text2}">${o.yfmt ? o.yfmt(t) : t}</text>`;
+    for (const t of niceTicks(x0, x1, 8)) s += `<text x="${X(t)}" y="${h - m.b + 16}" font-size="11" text-anchor="middle" fill="${C.text2}">${o.xfmt ? o.xfmt(t) : t / 1000 + 'k'}</text>`;
+    s += `<line x1="${m.l}" x2="${w - m.r}" y1="${h - m.b}" y2="${h - m.b}" stroke="${C.axis}"/>`;
+    s += `<text x="${(m.l + w - m.r) / 2}" y="${h - 8}" font-size="11" text-anchor="middle" fill="${C.text2}">${esc(o.xlab || 'tick')}</text>`;
+    s += `<text transform="translate(14 ${(m.t + h - m.b) / 2}) rotate(-90)" font-size="11" text-anchor="middle" fill="${C.text2}">${esc(o.ylab || '')}</text>`;
+    for (const b of (o.bounds || [])) s += `<line x1="${X(b.tick)}" x2="${X(b.tick)}" y1="${m.t}" y2="${h - m.b}" stroke="#8c8c8c" stroke-width="1" ${b.strong ? '' : 'stroke-dasharray="4 3"'}><title>boundary ${b.tick}${b.strong ? ' (population support 1)' : ' (population support 0.5–0.75)'}</title></line>`;
+    const ends = [];
+    for (const se of series) {
+        const pts = se.points.filter(p => p[1] != null);
+        s += `<polyline fill="none" stroke="${se.color}" stroke-width="2" ${se.dash ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round" points="${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`;
+        for (const p of pts) s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="6" fill="transparent"><title>${esc(se.name)} · tick ${p[0]}: ${fmt(p[1], 3)}</title></circle>`;
+        const last = pts[pts.length - 1]; ends.push({y: Y(last[1]), name: se.name, color: se.color, x: X(last[0])});
+    }
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+    for (const e of ends) s += `<circle cx="${e.x + 8}" cy="${e.y}" r="4" fill="${e.color}"/><text x="${e.x + 16}" y="${e.y + 4}" font-size="11" fill="${C.text}">${esc(e.name)}</text>`;
+    return s + '</svg>';
+}
+
+// Horizontal-category dot/bar chart over phases.
+function barChart(cats, vals, o) {
+    const w = o.w || 760, h = o.h || 260, m = {l: 58, r: 20, t: 34, b: 50};
+    const y1 = o.ymax ?? Math.max(...vals) * 1.1, y0 = 0;
+    const bw = (w - m.l - m.r) / cats.length;
+    const Y = y => h - m.b - (y - y0) / (y1 - y0) * (h - m.t - m.b);
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="system-ui,Segoe UI,Arial,sans-serif" role="img" aria-label="${esc(o.title)}">`;
+    s += `<rect width="${w}" height="${h}" fill="${C.surface}"/><text x="${m.l}" y="20" font-size="14" font-weight="600" fill="${C.text}">${esc(o.title)}</text>`;
+    for (const t of niceTicks(y0, y1)) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${C.grid}"/><text x="${m.l - 6}" y="${Y(t) + 4}" font-size="11" text-anchor="end" fill="${C.text2}">${t}</text>`;
+    cats.forEach((c, i) => {
+        const x = m.l + i * bw + bw * 0.2, bwid = bw * 0.6, v = vals[i];
+        s += `<path d="M${x},${Y(0)} V${Y(v) + 4} q0,-4 4,-4 h${bwid - 8} q4,0 4,4 V${Y(0)} Z" fill="${o.color || C.s1}"><title>${esc(c)}: ${fmt(v, 3)}</title></path>`;
+        s += `<text x="${x + bwid / 2}" y="${Y(v) - 5}" font-size="10" text-anchor="middle" fill="${C.text}">${fmt(v, o.dp ?? 3)}</text>`;
+        s += `<text x="${x + bwid / 2}" y="${h - m.b + 15}" font-size="10" text-anchor="middle" fill="${C.text2}">
+… [10,679 more characters cut]
+```
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p" && node figures-p11.js && ls p11/report/*.svg | wc -l`
+- **description**: `Render the figures`
+
+<details><summary>Result</summary>
+
+```
+File created successfully at: C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\runs\p\figures-p11.js (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+wrote 11 figures
+11
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:38)
+
+Rendering the figures page to check for layout problems.
+
+**Tool call — `mcp__Claude_Browser__navigate`**
+
+- **url**: `file:///C:/Users/sncha/OneDrive%20-%20UW/Phase%20Transition%20research/Genome-Phase-Transition-git/analysis/runs/p/p11/report/figures.html`
+
+<details><summary>Result</summary>
+
+```
+opened file:///C:/Users/sncha/OneDrive%20-%20UW/Phase%20Transition%20research/Genome-Phase-Transition-git/analysis/runs/p/p11/report/figures.html in the Browser pane (files outside the project folder render as static snapshots). This preview may have no network access: if parts that it loads from the web are missing, that may be why, and is then no fault in the file.
+```
+
+</details>
+
+**Tool call — `mcp__Claude_Browser__computer`**
+
+- **action**: `screenshot`
+- **scale**: `0.6`
+
+<details><summary>Result</summary>
+
+```
+[image]
+[Image: source: C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\fca24047-a5d8-4271-b549-99d12aa3dc66\tool-results\mcp-Claude_Browser-blob-1797187101320-blmqd5.jpg]
+Screenshot size: 480x365 0.6-scale view; coordinate frame: 799x609.
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+```
+
+</details>
+
+**Tool call — `mcp__Claude_Browser__browser_batch`**
+
+- **actions**:
+
+```
+[
+ {
+  "name": "computer",
+  "input": {
+   "action": "scroll",
+   "coordinate": [
+    400,
+    400
+   ],
+   "scroll_direction": "down",
+   "scroll_amount": 10
+  }
+ },
+ {
+  "name": "computer",
+  "input": {
+   "action": "screenshot",
+   "scale": 0.6
+  }
+ },
+ {
+  "name": "computer",
+  "input": {
+   "action": "scroll",
+   "coordinate": [
+    400,
+    400
+   ],
+   "scroll_direction": "down",
+   "scroll_amount": 10
+  }
+ },
+ {
+  "name": "computer",
+  "input": {
+   "action": "screenshot",
+   "scale": 0.6
+  }
+ },
+ {
+  "name": "computer",
+  "input": {
+   "action": "scroll",
+   "coordinate": [
+    400,
+    400
+   ],
+   "scroll_direction": "down",
+   "scroll_amount": 10
+  }
+ },
+ {
+  "name": "computer",
+  "input": {
+   "action": "screenshot",
+   "scale": 0.6
+  }
+ },
+ {
+  "name": "computer",
+  "input": {
+   "action": "scroll",
+   "coordinate": [
+    400,
+    400
+   ],
+   "scroll_direction": "down",
+   "scroll_amount": 10
+  }
+ },
+ {
+  "name": "computer",
+  "input": {
+   "action": "screenshot",
+   "scale": 0.6
+  }
+ }
+]
+```
+
+<details><summary>Result</summary>
+
+```
+[computer:scroll] scrolled down at (400, 400)
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[computer:screenshot] Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[image]
+[Image: source: C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\fca24047-a5d8-4271-b549-99d12aa3dc66\tool-results\mcp-Claude_Browser-blob-1797187106991-o990mc.jpg]
+[computer:scroll] scrolled down at (400, 400)
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[computer:screenshot] Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[image]
+[Image: source: C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\fca24047-a5d8-4271-b549-99d12aa3dc66\tool-results\mcp-Claude_Browser-blob-1797187106991-06ghhq.jpg]
+[computer:scroll] scrolled down at (400, 400)
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[computer:screenshot] Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[image]
+[Image: source: C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\fca24047-a5d8-4271-b549-99d12aa3dc66\tool-results\mcp-Claude_Browser-blob-1797187106991-i1uw4h.jpg]
+[computer:scroll] scrolled down at (400, 400)
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[computer:screenshot] Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: tab-1
+- Available tabs:
+  • tabId tab-1: "p11 figures" ("data:")
+[image]
+[Image: source: C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\fca24047-a5d8-4271-b549-99d12aa3dc66\tool-results\mcp-Claude_Browser-blob-1797187106991-8gc2pg.jpg]
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:38)
+
+Small fix needed: the heatmap's row labels are cut off on the left. Widening that margin, and letting both scripts take the run directory as an argument so they can live with the committed results.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p" && sed -i "s/const cw = 52, rh = 24, m = {l: 190,/const cw = 52, rh = 24, m = {l: 240,/" figures-p11.js && sed -i "s#const out = path.join(__dirname, 'p11', 'report');#const out = path.join(path.resolve(process.argv[2] || path.join(__dirname, 'p11')), 'report');#" figures-p11.js && sed -i "s#const dir = path.join(__dirname, 'p11');#const dir = path.resolve(process.argv[2] || path.join(__dirname, 'p11'));#" extract-p11.js && grep -n "process.argv" extract-p11.js figures-p11.js && node figures-p11.js p11
+```
+- **description**: `Widen heatmap margin and parameterise run dir`
+
+<details><summary>Result</summary>
+
+```
+extract-p11.js:6:const dir = path.resolve(process.argv[2] || path.join(__dirname, 'p11'));
+figures-p11.js:5:const out = path.join(path.resolve(process.argv[2] || path.join(__dirname, 'p11')), 'report');
+wrote 11 figures
+[This command modified 2 files you've previously read: figures-p11.js, extract-p11.js. Call Read before editing.]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p" && node -e "const s=require('./p11/report/summary.json');for(const k in s.variants)console.log(k,s.variants[k].peakRssMB,s.variants[k].seconds);const v=s.variants.popOnly;console.log(v.consecutive.map(c=>c.from+'>'+c.to+' net='+c.netDivergence+' func='+c.functionalSimilarity+' coreLost='+c.coreLost_theta50+' gained='+c.coreGained_theta50+' newB='+c.clustersNewInB+' persisted='+c.clustersPersisted).join('\n'));console.log(v.phases.map(p=>p.phase+' FD='+p.functionalDiversity+' t32='+p.largestCluster_t32+' rich='+p.alleleRichness).join('\n'));console.log(JSON.stringify(s.founderLineages.pairs.map(p=>p.verdict).reduce((a,v)=>(a[v]=(a[v]||0)+1,a),{})))"; grep -c . p11/report/rule-trends-popOnly.csv; awk -F, 'NR>1{print $1}' p11/report/rule-trends-popOnly.csv | sort | uniq -c
+```
+- **description**: `Collect remaining numbers for the report`
+
+<details><summary>Result</summary>
+
+```
+popOnly 1700 294
+popStrong 1966 207.1
+default 1873 242.2
+P1>P2 net=8.2982 func=0.3778 coreLost=2 gained=16 newB=0 persisted=0
+P2>P3 net=3.3011 func=0.7138 coreLost=5 gained=6 newB=0 persisted=0
+P3>P4 net=0.7079 func=0.8496 coreLost=3 gained=4 newB=0 persisted=0
+P4>P5 net=1.0841 func=0.794 coreLost=3 gained=7 newB=0 persisted=0
+P5>P6 net=0.9325 func=0.7866 coreLost=6 gained=6 newB=0 persisted=0
+P6>P7 net=0.8011 func=0.7591 coreLost=4 gained=4 newB=0 persisted=0
+P7>P8 net=2.4337 func=0.636 coreLost=5 gained=2 newB=0 persisted=0
+P8>P9 net=3.4353 func=0.5545 coreLost=5 gained=13 newB=0 persisted=0
+P9>P10 net=4.9661 func=0.4301 coreLost=5 gained=12 newB=0 persisted=0
+P10>P11 net=11.3045 func=0.4963 coreLost=27 gained=4 newB=1 persisted=0
+P1 FD=82.1486 t32=0.027 rich=226
+P2 FD=58.4256 t32=0.0346 rich=253
+P3 FD=55.9009 t32=0.0501 rich=226
+P4 FD=54.056 t32=0.0345 rich=226
+P5 FD=53.6325 t32=0.0561 rich=217
+P6 FD=39.4285 t32=0.0496 rich=201
+P7 FD=28.2954 t32=0.2272 rich=183
+P8 FD=13.6895 t32=0.5834 rich=132
+P9 FD=10.0833 t32=0.4372 rich=123
+P10 FD=14.2317 t32=0.8761 rich=123
+P11 FD=14.0303 t32=0.9259 rich=65
+{"converging":16,"no clear change":11,"diverging":1}
+31
+     25 decreasing
+      5 increasing
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/runs/p/p11" && ls -la report/ *.log *.csv run.json; du -sh .`
+- **description**: `Check sizes of report files and logs`
+
+<details><summary>Result</summary>
+
+```
+-rw-r--r-- 1 Sudip 197121  84768 Dec 13 10:22 fgea-bundle.activity.csv
+-rw-r--r-- 1 Sudip 197121  49563 Dec 13 10:22 fgea-bundle.evolution.csv
+-rw-r--r-- 1 Sudip 197121 886695 Dec 13 10:22 fgea-bundle.pairs.csv
+-rw-r--r-- 1 Sudip 197121 136270 Dec 13 10:22 fgea-bundle.rules.csv
+-rw-r--r-- 1 Sudip 197121  16041 Dec 13 10:22 fgea-bundle.series.csv
+-rw-r--r-- 1 Sudip 197121    921 Dec 13 10:22 fgea-bundle.transitions.csv
+-rw-r--r-- 1 Sudip 197121    608 Dec 13 10:22 fgea.log
+-rw-r--r-- 1 Sudip 197121    148 Dec 13 10:32 memory-popOnly.csv
+-rw-r--r-- 1 Sudip 197121   1090 Dec 13 10:19 memory.csv
+-rw-r--r-- 1 Sudip 197121    777 Dec 13 10:26 phase-genomes.boundaries.csv
+-rw-r--r-- 1 Sudip 197121   9336 Dec 13 10:26 phase-genomes.log
+-rw-r--r-- 1 Sudip 197121  66623 Dec 13 10:26 phase-genomes.matrix.csv
+-rw-r--r-- 1 Sudip 197121    777 Dec 13 10:32 phase-genomes.popOnly.boundaries.csv
+-rw-r--r-- 1 Sudip 197121  10307 Dec 13 10:32 phase-genomes.popOnly.log
+-rw-r--r-- 1 Sudip 197121 117660 Dec 13 10:32 phase-genomes.popOnly.matrix.csv
+-rw-r--r-- 1 Sudip 197121   9185 Dec 13 10:32 phase-genomes.popOnly.units.csv
+-rw-r--r-- 1 Sudip 197121    777 Dec 13 10:35 phase-genomes.popStrong.boundaries.csv
+-rw-r--r-- 1 Sudip 197121   9485 Dec 13 10:35 phase-genomes.popStrong.log
+-rw-r--r-- 1 Sudip 197121  69699 Dec 13 10:35 phase-genomes.popStrong.matrix.csv
+-rw-r--r-- 1 Sudip 197121   7128 Dec 13 10:35 phase-genomes.popStrong.units.csv
+-rw-r--r-- 1 Sudip 197121   6980 Dec 13 10:26 phase-genomes.units.csv
+-rw-r--r-- 1 Sudip 197121   7643 Dec 13 10:22 prepare.log
+-rw-r--r-- 1 Sudip 197121  14218 Dec 13 10:19 run.json
+-rw-r--r-- 1 Sudip 197121    436 Dec 13 10:19 run.log
+
+report/:
+total 720
+drwxr-xr-x 1 Sudip 197121      0 Dec 13 10:38 .
+drwxr-xr-x 1 Sudip 197121      0 Dec 13 10:36 ..
+-rw-r--r-- 1 Sudip 197121    746 Dec 13 10:36 boundary-evidence.csv
+-rw-r--r-- 1 Sudip 197121    489 Dec 13 10:36 boundary-timing-default.csv
+-rw-r--r-- 1 Sudip 197121    690 Dec 13 10:36 boundary-timing-popOnly.csv
+-rw-r--r-- 1 Sudip 197121    569 Dec 13 10:36 boundary-timing-popStrong.csv
+-rw-r--r-- 1 Sudip 197121   1974 Dec 13 10:36 consecutive-phases-default.csv
+-rw-r--r-- 1 Sudip 197121   2699 Dec 13 10:36 consecutive-phases-popOnly.csv
+-rw-r--r-- 1 Sudip 197121   1968 Dec 13 10:36 consecutive-phases-popStrong.csv
+-rw-r--r-- 1 Sudip 197121  45710 Dec 13 10:38 fig1-population.svg
+-rw-r--r-- 1 Sudip 197121  68706 Dec 13 10:38 fig10-rule-trends.svg
+-rw-r--r-- 1 Sudip 197121  35432 Dec 13 10:38 
+… [1,612 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && R=runs/p/p11 && D=results/p11 && mkdir -p $D/tables $D/figures $D/logs $D/scripts && cp $R/report/*.csv $R/report/summary.json $D/tables/ && cp $R/report/*.svg $R/report/figures.html $D/figures/ && cp $R/run.json $R/run.log $R/memory.csv $R/memory-popOnly.csv $R/prepare.log $R/fgea.log $R/phase-genomes*.log $D/logs/ && cp $R/fgea-bundle.transitions.csv $R/fgea-bundle.activity.csv $R/phase-genomes*.boundaries.csv $R/phase-genomes*.units.csv $D/tables/ && cp runs/p/extract-p11.js runs/p/figures-p11.js runs/p/monitor.ps1 $D/scripts/ && (cd $R && sha256sum lineage-genomes.hxlg samples.json genome-snapshots.jsonl.gz activity.jsonl.gz profiles.jsonl.gz grids.json lineages.json checkpoints/*.hxck fgea-bundle.json phase-genomes*.json > ../../../results/p11/logs/sha256.txt) && cat $D/logs/sha256.txt | cut -c1-20,65- && du -sh $D
+```
+- **description**: `Copy report outputs into results and hash raw data`
+
+<details><summary>Result</summary>
+
+```
+5be92fda73f5f9458861 *lineage-genomes.hxlg
+e728db8edf9c0d72e990 *samples.json
+1ff0fbc03817db47438d *genome-snapshots.jsonl.gz
+45656ae85897e7f78ec8 *activity.jsonl.gz
+4d4cf3ddf26fdfacb20b *profiles.jsonl.gz
+e077a725df419efad7f6 *grids.json
+97b878ed3968ae5742e4 *lineages.json
+622e77d43532124935c9 *checkpoints/tick-10000.hxck
+a86d9ae69322be3e7e63 *checkpoints/tick-20000.hxck
+af3d9f39bb353ba36ff2 *checkpoints/tick-30000.hxck
+0d0c3389fc643ec49b0b *checkpoints/tick-40000.hxck
+74875d85c15c3154714c *checkpoints/tick-50000.hxck
+7eef028ae26d65f92aaa *checkpoints/tick-60000.hxck
+1bd4196ee0ae65260f54 *checkpoints/tick-70000.hxck
+08e08c2afdf92af1266b *checkpoints/tick-80000.hxck
+6a02ab5d31534a3b49c8 *fgea-bundle.json
+0a1ea4058069e75c137a *phase-genomes.json
+b383908c1cdebff571f9 *phase-genomes.popOnly.json
+f4276a87454e0899f1ea *phase-genomes.popStrong.json
+951K	results/p11
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:39)
+
+Now the report itself.
+
+**Tool call — `Write`**
+
+- **file_path**: `C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\results\p11\REPORT.md`
+- **content**:
+
+````
+# Run p11 (seed 11): a long headless run analysed for phase-resolved genome structure
+
+**Question.** Do distinct evolutionary phases correspond to distinct genome structures and rule configurations?
+
+**Short answer from this run.** Not demonstrated. Genome composition changes a lot over the run, and the
+phases defined from population dynamics alone differ genetically. But pairs of samples separated by a phase
+boundary are not more divergent than pairs at the same time lag separated by randomly placed boundaries
+(p = 0.14 for the population-only phases). Most of the genetic change follows one steady, directional
+trajectory (falling diversity, shrinking genomes) rather than steps at the phase boundaries. One exception
+stands out: the last boundary (tick 77 000, when the grid fills and births collapse) has by far the largest
+genetic step. This is one run; it cannot say how often that pattern occurs.
+
+Everything below comes from the existing tools: `run.js`, `prepare.js`, `fgea.js analyze --prepared` and
+`phase-genomes.js`. No new analysis code was written. `scripts/extract-p11.js` and `scripts/figures-p11.js`
+only copy numbers out of those tools' outputs and draw them.
+
+## 1. Execution environment
+
+| item | value |
+|---|---|
+| where it ran | the user's Windows laptop (8 logical CPUs, 7.4 GB RAM, ~1.3 GB free at the start). This Claude Code session runs on that machine; it had no separate remote machine. |
+| simulation code | the repository's own `params.js … hexca.js`, loaded unchanged into a Node VM by `analysis/sim.js` (seeded mulberry32 RNG). The same files the browser app runs. |
+| commit | `eba4dd6` (simulation source sha256 `e22954e3…51a1aa`, recorded in `run.json`) |
+| Node | v24.13.0 |
+| concurrency | one heavy job at a time; a watchdog (`scripts/monitor.ps1`) logged memory every 30 s and would have stopped the run if free memory stayed below 350 MB for three checks |
+
+Command:
+
+```
+node analysis/run.js --seed 11 --ticks 200000 --out analysis/runs/p/p11 --instrument --lineageGenomes --checkpointEvery 10000 --gridEvery 5000
+node analysis/prepare.js analysis/runs/p/p11
+node analysis/fgea.js analyze analysis/runs/p/p11 --prepared
+node analysis/phase-genomes.js analyze analysis/runs/p/p11
+node analysis/phase-genomes.js analyze analysis/runs/p/p11 --boundaryTicks 6000,12000,16000,25000,32000,40000,45000,65000,71000,77000 --out analysis/runs/p/p11/phase-genomes.popOnly.json
+node analysis/phase-genomes.js analyze analysis/runs/p/p11 --boundaryTicks 6000,12000,32000,40000,45000,71000,77000 --out analysis/runs/p/p11/phase-genomes.popStrong.json
+node analysis/results/p11/scripts/extract-p11.js analysis/runs/p/p11 && node analysis/results/p11/scripts/figures-p11.js analysis/runs/p/p11
+```
+
+| step | wall time | peak memory |
+|---|---|---|
+| simulation (85 000 ticks, 9 170 560 organisms) | 838 s | 813 MB private (30 s samples; the final export is not resolved by the sampling) |
+| `prepare.js` | 166 s | 206 MB RSS |
+| `fgea.js analyze --prepared` | 6 s | not measured |
+| `phase-genomes.js analyze` (3 boundary sets) | 242 / 294 / 207 s | 1.7–2.0 GB RSS |
+
+**Memory finding.** The simulation holds the whole organism log in RAM (about 30–35 bytes per organism plus
+array doubling), so a run's memory grows with its length. 85 000 ticks fitted. A 200 000-tick run with full
+genealogy would need roughly 2–2.5 GB, more than this machine had free with its usual apps open. This run
+settled long before the cap. `phase-genomes.js` is bounded while streaming (its capture stage stayed under
+the 768 MB target), but its analysis stage peaked at 1.7–2.0 GB RSS here, above that target. The target is
+only enforced in the streamed stages. With ~0.8 GB free that was safe, but close.
+
+## 2. Configuration
+
+Default parameters (identical to f1–f3 and c1–c10): 100 × 60 hex grid, n = 3 colours, 252 conditions, k = 0.1,
+pDeath = 0.001, mutationRate = 0.01, localAtrophyRate = 0.02, globalAtrophyRate = 0.1, positiveRate = 0.02,
+initialDensity = 0.2, genomeP = 0.05, synchronous update, reporting period 1 000 ticks. The full parameter set is in
+`logs/run.json`.
+
+- **Seed 11**: not used by any earlier run (c1–c10 used 1–10, f1–f3 used 1–3).
+- **Length**: cap 200 000 ticks with the stopping rule of the common-endpoint runs (stop when births and all
+  deaths are below 10 for 5 consecutive samples). It stopped at **tick 85 000** (`stopReason`
+  `births-and-deaths-below-threshold`), so the run covers the whole development to its endpoint rather than a
+  fixed window. The 40 000-tick f1–f3 runs stopped before settling.
+- **Recorded**: 85 samples; genome snapshots (every distinct genome with its count) at every sample; rule
+  activity per 1 000-tick window (`--instrument`); organism encounter profiles every 10 samples; the full
+  genealogy with genomes (`.hxlg`, every organism's parent, founder, birth and death tick and genome); grid
+  frames every 5 000 ticks; resumable checkpoints every 10 000 ticks.
+
+## 3. Original data (kept, not committed: `analysis/runs/` is git-ignored)
+
+In `analysis/runs/p/p11/` (1.2 GB with the prepared dataset). sha256 of every file: `logs/sha256.txt`.
+
+| file | what |
+|---|---|
+| `lineage-genomes.hxlg` (291 MB) | HXLG v1 genealogy + genomes, 9 170 560 organisms, plus the stats series |
+| `samples.json` | 85 samples: occupancy, colour shares, births, rule and random deaths, genome and founder statistics, consensus, rule-space P |
+| `genome-snapshots.jsonl.gz` | exact genome population at every sample |
+| `activity.jsonl.gz`, `profiles.jsonl.gz` | rule executions per window; lifetime encounter profiles |
+| `checkpoints/tick-10000 … 80000.hxck` | complete resumable state (RNG included) |
+| `grids.json`, `lineages.json`, `run.json`, `run.log`, `memory.csv` | grid frames, founder table, provenance, log, memory |
+| `prepared/` | the memory-bounded prepared dataset (`prepare.js`) |
+| `fgea-bundle.json` (+ CSVs), `phase-genomes*.json` (+ CSVs) | the analysis outputs (load in `functional-analyzer.html`) |
+
+This folder
+… [10,408 more characters cut]
+````
+
+<details><summary>Result</summary>
+
+```
+File created successfully at: C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\results\p11\REPORT.md (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:40)
+
+Checking a few claims in the draft against the data before committing.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis" && node -e "
+const s=require('./runs/p/p11/samples.json').samples;
+console.log('blue first zero:', (s.find(x=>x.colors[2]===0)||{}).tick, 'B>0 after:', s.filter(x=>x.tick>=50000&&x.colors[2]>0).map(x=>x.tick+':'+x.colors[2]).join(' '));
+console.log(s.filter(x=>x.tick>=9000&&x.tick<=13000).map(x=>x.tick+':'+x.foundersAlive).join(' '));
+const u=require('fs').readFileSync('results/p11/tables/phases-popOnly.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(','));
+" ; awk -F, 'NR>1 && $1=="decreasing"{print $2}' results/p11/tables/rule-trends-popOnly.csv | tr '\n' ';'; echo; node -e "
+const j=require('./results/p11/tables/summary.json');console.log(j.variants.popOnly.phases.map(p=>p.phase+' '+(p.uniqueGenomes/p.organismSamples).toFixed(3)).join(' '))"
+```
+- **description**: `Verify blue extinction, founder count and uniqueness claims`
+
+<details><summary>Result</summary>
+
+```
+blue first zero: 73000 B>0 after: 50000:0.0011587485515643105 51000:0.0004399472063352398 52000:0.000481000481000481 53000:0.0016055045871559634 54000:0.0017165277096615988 55000:0.00045475216007276033 56000:0.0004506534474988734 57000:0.00130718954248366 58000:0.0012124151309408342 59000:0.0013911430558775793 60000:0.0004538234626730202 61000:0.0009606147934678194 62000:0.0018223234624145787 63000:0.0010902747492368076 64000:0.002051048313582498 65000:0.00045662100456621003 66000:0.00022742779167614282 67000:0.0008227067050596463 68000:0.001265022137887413 69000:0.0006163961372508733 70000:0.001709726443768997 71000:0.0003755868544600939 72000:0.00029171528588098014 75000:0.00020742584526031943 77000:0.0003333333333333333 82000:0.00016666666666666666
+9000:2 10000:2 11000:2 12000:1 13000:1
+R|6· → G;B|1B 5· → R;B|1R 5· → R;B|6· → G;G|6· → R;R|1B 5· → R;G|1B 5· → B;G|1G 5· → R;B|6· → R;B|1G 5· → R;G|1R 1B 4· → R;R|1G 1B 4· → B;B|1G 5· → G;G|1G 1B 4· → B;R|1R 5· → G;B|1R 1G 4· → G;B|1G 1B 4· → B;R|1R 1B 4· → R;B|1R 1B 4· → R;R|2B 4· → B;B|2R 4· → R;R|1G 1B 4· → G;B|1R 1B 4· → B;R|1R 1B 4· → B;G|1B 5· → R;
+P1 0.991 P2 0.994 P3 0.985 P4 0.991 P5 0.990 P6 0.983 P7 0.988 P8 0.977 P9 0.953 P10 0.916 P11 0.947
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git/analysis/results/p11" && python -I - <<'EOF'
+p='REPORT.md'; s=open(p,encoding='utf8').read()
+rep=[
+("- Blue falls from 16 % of living cells at tick 5 000 to < 1 % by 15 000 and is extinct from tick 55 000. Green\n  rises to 92 % (tick 55 000) and then falls back to 53 % at the end; red ends at 47 %. The endpoint is a full grid,\n  two colours about 50/50, one extinct, the same kind of endpoint as the nine settled c-runs.",
+ "- Blue falls from 16 % of living cells at tick 5 000 to < 1 % by 15 000, stays below 0.2 % (a few cells) from\n  tick 50 000 and is absent in the final sample (85 000). Green rises to 92 % (tick 55 000) and then falls back to\n  53 % at the end; red ends at 47 %. The endpoint is a full grid, two colours about 50/50, the third gone: the\n  same kind of endpoint as the nine settled c-runs."),
+("- In every phase 95–99 % of organism-samples have a genome no other sampled organism shares. At t = 8 no\n  phase has a cluster above 2 %.",
+ "- Distinct genomes make up 92–99 % of each phase's organism-samples (99 % in P1–P7, 92–95 % in P9–P11).\n  At t = 8 no phase has a cluster above 2 %."),
+("- Many of the declining alleles are rules for blue cells or blue neighbourhoods, whose conditions stop occurring\n  once blue is extinct.",
+ "- 24 of the 25 declining alleles concern blue cells or blue neighbours, or neighbourhoods with 4–6 empty cells.\n  Those conditions become rare as blue disappears and the grid fills."),
+("- The genome clusters of the last phase are a new structure descended from the previous phase's population:\n  descent links P11's cluster to 134 ancestors alive at tick 74 000, with no genetic match in P10.",
+ "- P11's only cluster above 1 % (2.0 % at t = 8) is classified \"new structure (no genetic match in A)\"\n  relative to P10. Its members descend from 9 organisms alive at tick 74 000; the whole P11 sample descends\n  from 134."),
+("most executed are green self-maintenance rules (`G|6G → G` 45 M, `G|5G 1· → G` 25 M, `G|1R 5G → G` 25 M).",
+ "most executed conditions are green cells in green-dominated neighbourhoods (`G|6G` 45 M, `G|5G 1·` 25 M,\n  `G|1R 5G` 25 M; counts are per condition, all outputs)."),
+]
+for a,b in rep:
+    assert a in s, a[:60]; s=s.replace(a,b)
+open(p,'w',encoding='utf8').write(s)
+EOF
+echo ok
+```
+- **description**: `Apply verified corrections to the report`
+
+<details><summary>Result</summary>
+
+```
+ok
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:41)
+
+Report is ready. Committing it on a research branch, without pushing.
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && grep -n "Definitions, options, results on f1–f3 and limitations" analysis/README.md`
+- **description**: `Find where to link the new report`
+
+<details><summary>Result</summary>
+
+```
+84:Definitions, options, results on f1–f3 and limitations: [PHASE-GENOMES.md](PHASE-GENOMES.md).
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && sed -i '84a\
+A full-length run analysed with phases taken from population dynamics only (seed 11, 85 000 ticks to its endpoint, 9.2 M\
+organisms), with tables, figures and limitations: [results/p11/REPORT.md](results/p11/REPORT.md).' analysis/README.md && sed -n 83,87p analysis/README.md && git config user.name "sudip" && git config user.email "[email redacted]" && git checkout -b research/long-run-p11 && git add analysis/README.md analysis/results/p11 && git commit -q -m "Run seed 11 to its endpoint and compare genomes across population-defined phases
+
+Headless 85 000-tick run with instrumentation and full genealogy, analysed with
+prepare.js, fgea.js --prepared and phase-genomes.js using boundaries from the
+population-dynamics family only (plus two sensitivity sets). Report, tables,
+figures, logs and data hashes in analysis/results/p11; raw data stays in the
+git-ignored analysis/runs/p/p11." && git log --format='%h %an <%ae> %s' -1 && git show --stat HEAD | tail -5
+```
+- **description**: `Link report and commit on a research branch`
+
+<details><summary>Result</summary>
+
+```
+Definitions, options, results on f1–f3 and limitations: [PHASE-GENOMES.md](PHASE-GENOMES.md).
+A full-length run analysed with phases taken from population dynamics only (seed 11, 85 000 ticks to its endpoint, 9.2 M
+organisms), with tables, figures and limitations: [results/p11/REPORT.md](results/p11/REPORT.md).
+
+Switched to a new branch 'research/long-run-p11'
+warning: in the working copy of 'analysis/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/fgea.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/phase-genomes.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/phase-genomes.popOnly.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/phase-genomes.popStrong.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/prepare.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/run.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/run.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/logs/sha256.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/scripts/extract-p11.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/scripts/figures-p11.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/scripts/monitor.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/tables/boundary-evidence.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/tables/boundary-timing-default.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/tables/boundary-timing-popOnly.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'analysis/results/p11/tables/boundary-timing-popStrong.csv', LF will be replaced by CR
+… [3,990 more characters cut]
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:41)
+
+Committed as `d4ac397` on `research/long-run-p11`. Next: the course log for Artifact 4.
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 5 of 6 is in progress. App actions available now: create_pr, verify.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd /c/Users/sncha/Sudip-Portfolio && git status --short | head; git branch --show-current; F=logs/artifact-4-genome-phase-transition.md; grep -n -E "^#|Last updated" $F | head -40; wc -l $F`
+- **description**: `Read the Artifact 4 log structure`
+
+<details><summary>Result</summary>
+
+```
+artifact-logs
+1:# Artifact 4 Log: For Someone Else: Genome Phase Transition
+16:**Last updated:** 2026-12-12 (PR #19 merged: `CLAUDE.md` uses my noreply address)
+20:## 1. Origin: what started it and why
+30:## 2. Planning and analysis
+32:### The proposal (Sept 29 to Oct 1)
+36:### Understanding the code (Oct 9)
+40:### What Chris asked for, meeting by meeting
+51:### Experiments and measurements
+68:## 3. Timeline
+70:### Phase 1: Meetings, proposal and genome colouring, before this repo (Sept 28 to Oct 16)
+78:### Phase 2: The new repo, the merge and genealogy (Oct 17)
+89:### Phase 3: Moving to Claude Code, first real data (Oct 23)
+99:### Phase 4: Genome deltas and the lineage explorer (Oct 30)
+110:### Phase 5: The project log and the portfolio card (Oct 31)
+115:### Phase 6: Do runs reach the same endpoint? (Nov 2)
+126:### Phase 7: Authorship rules and the November batch (Nov 4)
+133:### Phase 8: Coarse genome clusters with a threshold slider (Nov 6)
+142:### Phase 9: Progress report for Chris, explorer fixes, grid frames (Nov 19)
+151:### Phase 10: Genome clusters vs lineage (Nov 27)
+158:### Phase 11: From what genomes carry to what rules do (Dec 4)
+169:### Phase 12: This log (Dec 6)
+173:### Phase 13: Do phases have their own genomes? (Dec 11)
+179:### Phase 14: Saving the full session history (Dec 12, PR #18)
+185:### Phase 15: Keeping my email out of the public repo (Dec 12, PR #19)
+192:## 4. Features
+223:## 5. Bug fixes
+238:## 6. Removed and abandoned
+255:## 7. Decisions
+274:## 8. Where it stands / next
+292:## 9. Update history
+302 logs/artifact-4-genome-phase-transition.md
+Shell cwd was reset to C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:41)
+
+The log mentions PR #19, which kept the user's email out of the public repo, but this checkout is behind origin. Checking which address the current `CLAUDE.md` wants before this commit goes anywhere.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git fetch -q origin && git log --oneline origin/main -4 && git show origin/main:CLAUDE.md | head -12; sed -n 185,191p /c/Users/sncha/Sudip-Portfolio/logs/artifact-4-genome-phase-transition.md
+```
+- **description**: `Fetch origin and read the updated CLAUDE.md`
+
+<details><summary>Result</summary>
+
+```
+2d2f94a Merge pull request #19 from SudipKing/chore/noreply-email
+d34085c HISTORY.md: add Dec 12 session (noreply email)
+304846a CLAUDE.md: commit with my GitHub noreply address
+eba4dd6 Merge pull request #18 from SudipKing/add-history
+# Instructions for Claude
+
+## Commit authorship
+
+- Every commit must be authored and committed solely by `sudip <73497429+SudipKing@users.noreply.github.com>`.
+  Before committing, set the repo identity:
+  `git config user.name "sudip" && git config user.email "73497429+SudipKing@users.noreply.github.com"`
+- Never add `Co-Authored-By`, `Claude-Session`, "Generated with Claude Code" or any other
+  Claude/Anthropic attribution to commit messages, PR titles or PR descriptions.
+- Claude must never appear as an author, committer or contributor on this repository.
+### Phase 15: Keeping my email out of the public repo (Dec 12, PR #19)
+
+I asked for my git email to be GitHub's noreply address, because this repo is public and should only be about the project. Claude set it globally and checked every repo. This one's `CLAUDE.md` still told agents to commit as my personal Gmail, so I picked that one to fix.
+
+- **Changed:** `CLAUDE.md`'s commit identity now uses my noreply address, on branch `chore/noreply-email`, in [PR #19](https://github.com/SudipKing/Genome-Phase-Transition/pull/19). Older commits keep the old author email: rewriting history would break old links and clones, and I chose not to.
+- **Changed:** merged #19 the same day (`2d2f94a`). I merged it locally instead of on GitHub, because a merge made on the website would use my account's main email.
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:41)
+
+My commit used the old Gmail address; the current `CLAUDE.md` (PR #19) asks for the noreply one. Rebasing onto the updated main and resetting the author. Nothing has been pushed.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git config user.name "sudip" && git config user.email "73497429+SudipKing@users.noreply.github.com" && git checkout -q main && git merge -q --ff-only origin/main && git checkout -q research/long-run-p11 && git rebase -q main && git commit -q --amend --no-edit --reset-author && git log --format='%h %an <%ae> | %cn <%ce> | %s' -3 && git status --short | head -3
+```
+- **description**: `Rebase branch on updated main with noreply author`
+
+<details><summary>Result</summary>
+
+```
+c1ff141 sudip <73497429+SudipKing@users.noreply.github.com> | sudip <73497429+SudipKing@users.noreply.github.com> | Run seed 11 to its endpoint and compare genomes across population-defined phases
+2d2f94a Sudip Chaudhary <73497429+SudipKing@users.noreply.github.com> | Sudip Chaudhary <73497429+SudipKing@users.noreply.github.com> | Merge pull request #19 from SudipKing/chore/noreply-email
+d34085c Sudip Chaudhary <73497429+SudipKing@users.noreply.github.com> | Sudip Chaudhary <73497429+SudipKing@users.noreply.github.com> | HISTORY.md: add Dec 12 session (noreply email)
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:42)
+
+Fixed: the commit is now `c1ff141`, with the noreply author, on top of the current main. Now the artifact log.
+
+**Tool call — `Bash`**
+
+- **command**: `cd /c/Users/sncha/Sudip-Portfolio && F=logs/artifact-4-genome-phase-transition.md; sed -n 14,18p $F; sed -n 173,178p $F; sed -n 192,200p $F; sed -n 255,302p $F; git log --format='%h %an <%ae> %s' -2`
+- **description**: `Read log voice, features, decisions and history`
+
+<details><summary>Result</summary>
+
+```
+Gaps: everything before Oct 23 was done in ChatGPT (planning, the meeting summaries, the Oct 17 commits through its GitHub connector), and I have no ChatGPT transcripts here; for that period I rely on `PHASE_LOG.md` and the diffs. The ten commits on the snapshot branch (Oct 30, merged as PR #3) were made in ChatGPT too; the Nov 2 Claude session calls it "ChatGPT's PR #3", and its description says no full run had been done. There is no transcript for the Nov 4 session that added `CLAUDE.md` and ran the 60-run November batch; only its commits and its log entry survive. The Oct 23 progress report, Nov 19 progress report and Nov 27 cluster report were Claude artifacts, which I reference by what the transcripts say about them.
+
+**Last updated:** 2026-12-12 (PR #19 merged: `CLAUDE.md` uses my noreply address)
+
+---
+### Phase 13: Do phases have their own genomes? (Dec 11)
+
+- **Added:** I asked for a phase-resolved genome comparison that ties together the clustering, rule conservation, rule origins, functional activity and prepared-data work instead of rebuilding any of it. Claude added section 8 of `fgea-core.js` (`FGEA.PG`), `analysis/phase-genomes.js` (also `fgea.js phases` and `phases-compare`) and tab 8 "Phase genomes" in the analyzer page. One streamed, resumable pass over the genealogy captures the living population at chosen ticks with organism, founder, parent and ancestor ids. Boundaries are graded as observed change, candidate or corroborated (backed by at least two of population dynamics, colour labels and genetic composition), and never called real phase transitions. Phases and transition checkpoints are compared with exact distances computed from rule counts (no pairwise genome comparisons), cluster fates matched by genome similarity and by descent, rules gained and lost (carried kept apart from executed), founder lineages and independent runs. The page can also capture phases from an uploaded `.hxlg` and re-analyse with other boundaries, ticks or thresholds. When I said *"Branch, commit, PR"*, Claude committed it as `e5bfbe4` on a new branch and opened [PR #17](https://github.com/SudipKing/Genome-Phase-Transition/pull/17). On *"merge the PR"*, Claude merged it (`66299d3`).
+- **Changed:** in the page, re-analysis first moved a checkpoint to the nearest captured tick. That could put a "before" checkpoint on its boundary, so a checkpoint that wasn't captured is now left out and listed instead.
+- **Analysis:** on f1 to f3, every run has corroborated boun
+… [6,835 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd /c/Users/sncha/Sudip-Portfolio && python -I - <<'EOF'
+p='logs/artifact-4-genome-phase-transition.md'; s=open(p,encoding='utf8').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a[:70]; s=s.replace(a,b)
+rep("**Last updated:** 2026-12-12 (PR #19 merged: `CLAUDE.md` uses my noreply address)",
+    "**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, phases tested against population-only boundaries)")
+rep("## 4. Features\n",
+"""### Phase 16: A long run, and phases taken from population dynamics only (Dec 13)
+
+I asked for less tooling and more data: run the existing engine headlessly, independently of my laptop if possible, long enough to see real development, and analyse it with the FGEA and prepared-data tools we already have, keeping measured results apart from interpretation.
+
+- **Analysis:** Claude checked first. `analysis/run.js` loads the app's own simulation files unchanged, so it is the same model. The session runs on my laptop, though, and had no separate machine. The limit is memory: the genealogy log stays in RAM, about 30 to 35 bytes per organism, and only about 1.3 GB was free. Claude ran one job at a time with a watchdog that would stop the run if free memory stayed below 350 MB.
+- **Analysis:** seed 11 (new), default parameters, instrumented, full `.hxlg`, checkpoints every 10 000 ticks, capped at 200 000 with the c-runs' settle rule. It settled at **tick 85 000** with 9.2 M organisms in 14 minutes, peaking at about 810 MB. It ended on a full grid with red and green about 50/50 and blue gone, the same kind of endpoint as the c runs. One founder lineage is left from tick 12 000.
+- **Analysis:** `prepare.js` (166 s, 206 MB), `fgea.js analyze --prepared` and `phase-genomes.js`. The tool's default boundaries partly use the genetic evidence family, so they can't be used to test whether genomes differ by phase. Claude reran it with boundaries from the **population-dynamics family only** (10 boundaries, 11 phases), plus a strict version and the default as checks. Pairs across a boundary are more different than pairs at the same time lag (excess 1.4 conditions), but random boundary placements do that often enough (p = 0.14; 0.11 strict, 0.08 default). Diversity falls steadily (π 68 → 32, alleles 253 → 65), so most change is one directional drift, not steps at boundaries. The exception is the last boundary (77 000, grid fills): differentiation 0.24, 27 core alleles lost (mostly rules for neighbourhoods with empty cells), genomes about 50 → 25 rules, and one cluster holds 93% at t = 32. Rule use changes between phases more than rule content (functional similarity 0.38 to 0.85, genetic 0.89 to 0.98).
+- **Added:** report, tables, figures, logs and data hashes in `analysis/results/p11/` (raw data stays in the git-ignored `analysis/runs/p/p11`). Committed as `c1ff141` on branch `research/long-run-p11`, not pushed. Claude first committed it with my old Gmail address because my local checkout was behind PR #19. It caught that, rebased onto the updated `main` and reset the author to my noreply address before anything left my machine.
+- **Analysis:** `phase-genomes.js` holds its 768 MB target while streaming, but its analysis stage peaked at 1.7 to 2.0 GB on this run. That needs fixing before longer runs.
+
+## 4. Features
+""")
+rep("- **Keep the full session history in the repo (Dec 12).**",
+"""- **Test phases against boundaries the genomes didn't help define (Dec 13).** Phases for the genome question come from population dynamics only; the tool's mixed-evidence boundaries are only a sensitivity check.
+- **One long run to its endpoint, on my laptop, one job at a time (Dec 13).** No remote machine was available to the session; a memory watchdog guards the run instead of a raised limit.
+
+- **Keep the full session history in the repo (Dec 12).**""")
+rep("Everything outside the one ablation experiment is correlation.",
+"Everything outside the one ablation experiment is correlation. The seed 11 run to its endpoint (Dec 13) agrees: with phases taken from population dynamics only, genomes differ across boundaries, but not more than at random boundaries (p = 0.14). The one big genetic step is when the grid fills.")
+rep("**Next:**\n\n",
+"""**Next:**
+
+- Merge `research/long-run-p11` (not pushed yet).
+- More long instrumented runs (other seeds) with population-only phases, so the null test has more than one trajectory; Chris's always-on machine would help, since my laptop fits about one 85k-tick run at a time.
+- Test the grid-fill step with ablation experiments from `checkpoints/tick-70000.hxck`.
+- Bound the memory of `phase-genomes.js`' analysis stage (1.7 to 2.0 GB here).
+""")
+rep("| 2026-12-12 | Phase 15: PR #19 merged (`2d2f94a`) |",
+"| 2026-12-12 | Phase 15: PR #19 merged (`2d2f94a`) |\n| 2026-12-13 | Phase 16: seed 11 long run, population-only phase test, `c1ff141` on `research/long-run-p11`; two decisions |")
+open(p,'w',encoding='utf8').write(s)
+EOF
+git -c user.name="sudip" -c user.email="73497429+SudipKing@users.noreply.github.com" commit -q -am "Artifact 4 log: seed 11 long run and population-only phase test" && git log --format='%h %an <%ae> %s' -1
+```
+- **description**: `Add Phase 16 to the Artifact 4 log and commit`
+
+<details><summary>Result</summary>
+
+```
+0ac50a6 sudip <73497429+SudipKing@users.noreply.github.com> Artifact 4 log: seed 11 long run and population-only phase test
+Shell cwd was reset to C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:42)
+
+Now the session history, then memory notes.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && python -I "C:\Users\sncha\.claude\tools\history\update_history.py" --repo "C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git" --title "Long headless run (seed 11) and population-only phase test" 2>&1 | tail -5; git diff --stat; grep -n "Note:" HISTORY.md | head -10
+```
+- **description**: `Add this session to HISTORY.md`
 
 ---
 

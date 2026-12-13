@@ -1,0 +1,4 @@
+variant,definition,boundaries,phases,excess,nullMean,nullSd,placements,p
+popOnly,Population-only boundaries (population family support ≥ 0.5),6000 12000 16000 25000 32000 40000 45000 65000 71000 77000,11,1.4268,-0.1244,1.4644,196,0.1371
+popStrong,Strong population boundaries (population family support = 1),6000 12000 32000 40000 45000 71000 77000,8,2.552,-0.0307,2.0877,200,0.1144
+default,"Tool default (corroborated: ≥ 2 evidence families, incl. genetic)",6000 12000 32000 45000 65000 71000 77000,8,2.8394,-0.0307,2.0877,200,0.0796
