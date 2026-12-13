@@ -8,9 +8,9 @@ images are left out, and emails or token-like strings are redacted.
 ## How to pick this up again
 
 - **Repo:** https://github.com/SudipKing/Genome-Phase-Transition
-- **Branch when this file was last updated:** `research/long-run-p11`, latest commit `c1ff141 Run seed 11 to its endpoint and compare genomes across population-defined phases (2026-12-13)`
+- **Branch when this file was last updated:** `main`, latest commit `4a4fe17 Merge pull request #20 from SudipKing/research/long-run-p11 (2026-12-13)`
 - **Last updated:** 2026-12-13, 10 Claude Code session(s) in this file
-- **Most recently active session:** "Long headless run (seed 11) and population-only phase test" (last active 2026-12-13)
+- **Most recently active session:** "Headless cellular automata simulation" (last active 2026-12-13)
 - **Note:** the first session ("Hex phase transition research access") ran from the parent folder `Phase Transition research`; the rest ran in this checkout. There's a second local clone at `C:\Users\sncha\Genome-Phase-Transition`. Research results and runs are under `analysis/`; committed run reports are in `analysis/results/` (seed 11: `analysis/results/p11/REPORT.md`), and the raw run data (`.hxlg`, checkpoints, prepared dataset) stays only on this laptop in the git-ignored `analysis/runs/`. Commit as the noreply address in `CLAUDE.md`.
 
 To continue with a new Claude account, open this repo folder in Claude Code and start with:
@@ -32,7 +32,7 @@ The full step-by-step record follows, oldest session first.
 | 6 | Genome Cluster rule conservation analysis | 2026-11-27 → 2026-11-27 | 3 |
 | 7 | Functional Genome Evolution Analyzer | 2026-12-04 → 2026-12-05 | 15 |
 | 8 | Phase-resolved genome comparison | 2026-12-11 → 2026-12-11 | 4 |
-| 9 | Long headless run (seed 11) and population-only phase test | 2026-12-11 → 2026-12-13 | 11 |
+| 9 | Headless cellular automata simulation | 2026-12-11 → 2026-12-13 | 13 |
 | 10 | AWS verification and D1 spike | 2026-12-13 → 2026-12-13 | 7 |
 
 ## Where each session ended
@@ -204,7 +204,7 @@ The full step-by-step record follows, oldest session first.
 
 > I pushed the three log commits (`0d543de`, `1a6ac77`, `1e9042a`) to the `artifact-logs` branch of Sudip-Portfolio on GitHub. That branch had no other unpushed commits or uncommitted changes. Nothing was merged into the portfolio's main branch.
 
-### 9. Long headless run (seed 11) and population-only phase test
+### 9. Headless cellular automata simulation
 
 **First prompt:**
 
@@ -219,7 +219,7 @@ The full step-by-step record follows, oldest session first.
 
 **Claude's last message:**
 
-> Now the session history, then memory notes.
+> PR #20 is merged (`4a4fe17`). I'm finishing the course-log update: two lines there still say "17 PRs", so I'm checking the real count on GitHub first.
 
 ### 10. AWS verification and D1 spike
 
@@ -58276,10 +58276,10 @@ I pushed the three log commits (`0d543de`, `1a6ac77`, `1e9042a`) to the `artifac
 
 ---
 
-## Session: Long headless run (seed 11) and population-only phase test
+## Session: Headless cellular automata simulation
 
 - Transcript id: `fca24047-a5d8-4271-b549-99d12aa3dc66`
-- Dates (UTC): 2026-12-11 22:07 → 2026-12-13 18:42
+- Dates (UTC): 2026-12-11 22:07 → 2026-12-13 18:46
 - Git branches seen: `main`, `research/long-run-p11`
 
 ### 🧑 Me (2026-12-11 22:07)
@@ -61453,6 +61453,862 @@ Now the session history, then memory notes.
 cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && python -I "C:\Users\sncha\.claude\tools\history\update_history.py" --repo "C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git" --title "Long headless run (seed 11) and population-only phase test" 2>&1 | tail -5; git diff --stat; grep -n "Note:" HISTORY.md | head -10
 ```
 - **description**: `Add this session to HISTORY.md`
+
+<details><summary>Result</summary>
+
+```
+C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\HISTORY.md: 10 session(s), 3.22 MB; updated 'Long headless run (seed 11) and population-only phase test' from fca24047-a5d8-4271-b549-99d12aa3dc66.jsonl
+warning: in the working copy of 'HISTORY.md', LF will be replaced by CRLF the next time Git touches it
+ HISTORY.md | 3096 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 3087 insertions(+), 9 deletions(-)
+14:- **Note:** the first session ("Hex phase transition research access") ran from the parent folder `Phase Transition research`; the rest ran in this checkout. There's a second local clone at `C:\Users\sncha\Genome-Phase-Transition`. Research results and runs are under `analysis/`.
+819:**Status (2026-10-23):** merge, genome coloring, lineage coloring, parent tracking, family-tree export all done and confirmed working by Sudip. genealogy.html was built but not browser-tested by Sudip in the chats. Note: ChatGPT's own Oct 23 status summary wrongly lists family-tree reconstruction as still "next".
+20018:- Note: this file's lines are too long for Read's offset/limit chunking. If a shell tool is available, slice by character range (e.g. python read()[A:B], dd, or cut -c) instead.
+49552:- Note: the page in this tab was served with HTTP status 404.
+61453:cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && python -I "C:\Users\sncha\.claude\tools\history\update_history.py" --repo "C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git" --title "Long headless run (seed 11) and population-only phase test" 2>&1 | tail -5; git diff --stat; grep -n "Note:" HISTORY.md | head -10
+62883:cd /c/Users/sncha/gametime-wt-history && grep -n -- "- \*\*Note:\*\*" HISTORY.md | head; git diff --stat; git diff | grep -E "^\+" | grep -n -i -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|[0-9]{12}|ghp_|sk-|ptswfee|AKIA|o-n8g|p-m9h" | grep -v -E "noreply@|gametime\.invalid|example" | head
+62890:14:- **Note:** these sessions were run from my Sudip-Portfolio folder but worked on this repo (local checkout `C:\Users\sncha\gametime`, which was on `feat/game-sessions-realtime` at save time, plus `gametime-wt-*` worktrees). This file lives on its own branch, `sudip/history`.
+62924:- **Note:** these sessions were run from my Sudip-Portfolio folder but worked on this repo (local checkout `C:\Users\sncha\gametime`, which was on `feat/game-sessions-realtime` at save t
+… [153 more characters cut]
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:42)
+
+The history script added about 3,000 lines, and some GameTime commands appear in the file. Checking whether they come from this session's section.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git diff HISTORY.md | grep -c "^+"; git diff HISTORY.md | grep "^+" | grep -c -i gametime; git diff HISTORY.md | grep "^+## \|^+### " | head -20; grep -n "^## " HISTORY.md | tail -6
+```
+- **description**: `Check what the history update added`
+
+<details><summary>Result</summary>
+
+```
+warning: in the working copy of 'HISTORY.md', LF will be replaced by CRLF the next time Git touches it
+3088
+warning: in the working copy of 'HISTORY.md', LF will be replaced by CRLF the next time Git touches it
+0
+warning: in the working copy of 'HISTORY.md', LF will be replaced by CRLF the next time Git touches it
++### 9. Long headless run (seed 11) and population-only phase test
++## Session: Long headless run (seed 11) and population-only phase test
++### 🧑 Me (2026-12-13 18:03)
++### 🤖 Claude (2026-12-13 18:04)
++### 🤖 Claude (2026-12-13 18:05)
++## 1. Definitions
++### Populations and units
++### 🤖 Claude (2026-12-13 18:06)
++### 🧑 Me (2026-12-13 18:08)
++### 🤖 Claude (2026-12-13 18:08)
++### 🧑 Me (2026-12-13 18:11)
++### 🤖 Claude (2026-12-13 18:11)
++### 🧑 Me (2026-12-13 18:14)
++### 🤖 Claude (2026-12-13 18:14)
++### 🧑 Me (2026-12-13 18:17)
++### 🤖 Claude (2026-12-13 18:17)
++### 🧑 Me (2026-12-13 18:19)
++### 🤖 Claude (2026-12-13 18:19)
++### 🧑 Me (2026-12-13 18:19)
++### 🤖 Claude (2026-12-13 18:22)
+62872:## sudip/history
+62927:## sudip/history
+62996:## artifact-logs...origin/artifact-logs
+62997:## sudip/history
+63728:## main...origin/main [behind 41]
+63908:## Commit authorship
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git diff HISTORY.md 2>/dev/null | grep "^+" | grep -o -i -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|ghp_[A-Za-z0-9]+|sk-[A-Za-z0-9-]{10,}|AKIA[A-Z0-9]+" | sort | uniq -c
+```
+- **description**: `Scan the new history section for emails and tokens`
+
+<details><summary>Result</summary>
+
+```
+11 73497429+SudipKing@users.noreply.github.com
+     14 sk-notification
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:42)
+
+Clean: only the noreply address appears (plus a false positive from "task-notification"), so the Gmail address was redacted. Refreshing the pick-up note.
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && sed -n 8,18p HISTORY.md | cut -c1-400`
+- **description**: `Read the pick-up notes in HISTORY.md`
+
+<details><summary>Result</summary>
+
+```
+## How to pick this up again
+
+- **Repo:** https://github.com/SudipKing/Genome-Phase-Transition
+- **Branch when this file was last updated:** `research/long-run-p11`, latest commit `c1ff141 Run seed 11 to its endpoint and compare genomes across population-defined phases (2026-12-13)`
+- **Last updated:** 2026-12-13, 10 Claude Code session(s) in this file
+- **Most recently active session:** "Long headless run (seed 11) and population-only phase test" (last active 2026-12-13)
+- **Note:** the first session ("Hex phase transition research access") ran from the parent folder `Phase Transition research`; the rest ran in this checkout. There's a second local clone at `C:\Users\sncha\Genome-Phase-Transition`. Research results and runs are under `analysis/`.
+
+To continue with a new Claude account, open this repo folder in Claude Code and start with:
+
+> Read HISTORY.md, especially "Where each session ended" and the last session in full, then check the
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && python -I - <<'EOF'
+p='HISTORY.md'; s=open(p,encoding='utf8').read()
+a="Research results and runs are under `analysis/`."
+assert s.count(a)>=1
+s=s.replace(a,"Research results and runs are under `analysis/`; committed run reports are in `analysis/results/` (seed 11: `analysis/results/p11/REPORT.md`), and the raw run data (`.hxlg`, checkpoints, prepared dataset) stays only on this laptop in the git-ignored `analysis/runs/`. Commit as the noreply address in `CLAUDE.md`.",1)
+open(p,'w',encoding='utf8').write(s)
+EOF
+git add HISTORY.md && git commit -q -m "HISTORY.md: add Dec 13 session (seed 11 long run)" && git log --format='%h %an <%ae> %s' -2
+```
+- **description**: `Refresh the note and commit HISTORY.md`
+
+<details><summary>Result</summary>
+
+```
+6355fbe sudip <73497429+SudipKing@users.noreply.github.com> HISTORY.md: add Dec 13 session (seed 11 long run)
+c1ff141 sudip <73497429+SudipKing@users.noreply.github.com> Run seed 11 to its endpoint and compare genomes across population-defined phases
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `M="/c/Users/sncha/.claude/projects/C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git/memory"; cat "$M/sole-author-genome-repo.md"`
+- **description**: `Read the authorship memory`
+
+<details><summary>Result</summary>
+
+```
+---
+name: sole-author-genome-repo
+description: In SudipKing/Genome-Phase-Transition the user must be the sole author — no Claude co-author trailers or "Generated with Claude Code" lines
+metadata:
+  type: feedback
+---
+
+In the Genome-Phase-Transition research repo (Chris Marriott's hex CA research), commits and PRs must show Sudip as the only author: no `Co-Authored-By: Claude` trailer in commit messages and no "🤖 Generated with Claude Code" line in PR descriptions. This overrides the default attribution reminder.
+
+**Why:** it is the user's undergraduate research work (TCSS 499); they asked to be sole author after I added a co-author trailer on 2026-11-02.
+
+**How to apply:** before every commit/PR in this repo, leave out attribution lines; if one slipped in on an unmerged branch, amend and force-push with lease.
+```
+
+</details>
+
+**Tool call — `Write`**
+
+- **file_path**: `C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\memory\p11-long-run.md`
+- **content**:
+
+```
+---
+name: p11-long-run
+description: Seed 11 run (85k ticks, settled) with population-only phase test done 2026-12-13; branch research/long-run-p11 unpushed
+metadata:
+  type: project
+---
+
+On 2026-12-13 the user asked for long, meaningful data instead of more tools. Seed 11 ran headlessly to its endpoint (settled at tick 85 000, 9.2 M organisms, ~810 MB peak, 14 min) with `--instrument --lineageGenomes --checkpointEvery 10000`. Raw data: git-ignored `analysis/runs/p/p11`. Report/tables/figures: `analysis/results/p11/` on branch `research/long-run-p11` (commits c1ff141 + 6355fbe HISTORY), **not pushed or merged** as of that day.
+
+- Key method choice: phases for the genome question use boundaries from the population-dynamics evidence family only (`--boundaryTicks`), because the tool's default "corroborated" tier includes the genetic family. Result: excess 1.4 conditions, p = 0.14 vs random placement — not shown; biggest genetic step at grid fill (77 000).
+- "Independently of my local computer": this session has no remote machine; the laptop fits about one ~85k-tick full-genealogy run at a time (log ~30–35 B/organism in RAM).
+- `phase-genomes.js` analysis stage peaked 1.7–2.0 GB RSS (over its 768 MB target) — watch free memory when running it.
+- The local checkout was behind PR #19; always `git fetch` and read origin's `CLAUDE.md` for the commit email (noreply) before committing. See [[sole-author-genome-repo]], [[memory-limits]].
+
+**Why:** next session should pick up the merge, more seeds, and the grid-fill ablation without re-deriving this.
+**How to apply:** start by checking whether `research/long-run-p11` was pushed/merged; more long runs should reuse the same population-only boundary procedure.
+```
+
+<details><summary>Result</summary>
+
+```
+File created successfully at: C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\memory\p11-long-run.md
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+M="/c/Users/sncha/.claude/projects/C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git/memory"; python -I - "$M" <<'EOF'
+import sys,os
+d=sys.argv[1]
+p=os.path.join(d,'MEMORY.md'); s=open(p,encoding='utf8').read().rstrip('\n')+'\n- [Seed 11 long run](p11-long-run.md) — 85k-tick run + population-only phase test (p=0.14); branch research/long-run-p11 unpushed\n'
+open(p,'w',encoding='utf8').write(s)
+q=os.path.join(d,'sole-author-genome-repo.md'); t=open(q,encoding='utf8').read()
+t=t.replace("**How to apply:** before every commit/PR in this repo, leave out attribution lines;","**How to apply:** before every commit/PR in this repo, leave out attribution lines and commit as the noreply address in origin's `CLAUDE.md` (PR #19, Dec 12; fetch first — the local copy may be stale);")
+open(q,'w',encoding='utf8').write(t)
+EOF
+tail -2 "$M/MEMORY.md"; grep -c noreply "$M/sole-author-genome-repo.md"
+```
+- **description**: `Index the new memory and update the authorship note`
+
+<details><summary>Result</summary>
+
+```
+- [Verified replay](verified-replay.md) — old runs have no execution data; replay.js re-measures exactly (c6 done)
+- [Seed 11 long run](p11-long-run.md) — 85k-tick run + population-only phase test (p=0.14); branch research/long-run-p11 unpushed
+1
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cat "/c/Users/sncha/.claude/projects/C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git/memory/report-word-export.md"`
+- **description**: `Read the Word-export memory`
+
+<details><summary>Result</summary>
+
+```
+---
+name: report-word-export
+description: "After every update to the progress report doc, re-export it as a Word file and send it"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: d7b6e62c-6d39-4abf-9809-2d3eb28ab36a
+  modified: 2026-11-20T03:30:00.414Z
+---
+
+After any change to the "Genome Phase Transition — Progress Report" doc (https://claude.ai/artifact/Lo8N9uvtPzBSszHpvBYfJt), export the full report as .docx and send it to the user. Save it at `C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-report.docx`, outside the git repo, overwriting the old copy.
+
+**Why:** the user asked on 2026-11-19 for a Word copy of the full report after every update.
+**How to apply:** use the docs `export` tool (format docx, tab 64d72659-f5cc). The result is too big to read inline, so decode its `bytes_b64` from the saved tool-result file with node, then send it with SendUserFile.
+```
+
+</details>
+
+**Tool call — `SendUserFile`**
+
+- **files**:
+
+```
+[
+ "analysis/results/p11/REPORT.md",
+ "analysis/results/p11/figures/figures.html"
+]
+```
+- **caption**: `Seed 11 report and all 11 figures (hover for values)`
+- **status**: `normal`
+- **display**: `render`
+
+**Tool call — `mcp__ccd_turn__wrap_up`**
+
+- **recap**:
+
+```
+Seed 11 ran headlessly to its endpoint (85,000 ticks, 9.2 M organisms) and was analysed with the existing FGEA and phase-genome tools, using phases from population dynamics only: genomes differ across boundaries, but not more than at random boundaries (p = 0.14). Report and data are committed on research/long-run-p11 with the noreply author, along with the course log and HISTORY.md; nothing is pushed.
+```
+- **ask**: `Push research/long-run-p11 and open a PR?`
+- **actions**:
+
+```
+[
+ {
+  "label": "Push and open PR"
+ },
+ {
+  "label": "Not yet"
+ }
+]
+```
+
+<details><summary>Result</summary>
+
+```
+2 files delivered to user.
+  C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\results\p11\REPORT.md → file_uuid: f863a357-f172-4b8a-b8bd-08610c5affdc
+  C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git\analysis\results\p11\figures\figures.html → file_uuid: ea3efa55-7cb1-4861-bc34-23baf786f6d4
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+Shown in the next-step box. Do not call wrap_up again this turn; the advice that follows is for your next call. recap is two or three sentences (about 300 characters); this one ran 404. Keep it to what is now true and where it stands. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box shows your question here, but someone following this session over Remote Control may see no box, so end the message with the question and its choices too, in one short sentence.
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:43)
+
+I ran one long simulation to its natural end and analysed it with the existing tools only. It does not show that distinct phases have distinct genomes: the genetic differences at the phase boundaries are no bigger than random boundaries would give.
+
+**Running it away from your computer.** I couldn't. This session runs on your laptop and has no remote machine. The run happened on the laptop, one job at a time, with a watchdog ready to stop it if free memory ran low. The headless runner (`analysis/run.js`) loads the app's own simulation files unchanged, so it is the same model, not a second implementation. The limit is memory: the full genealogy stays in RAM the whole run, and about 1.3 GB was free.
+
+**The run.** Seed 11 (new), default parameters, with rule-execution data, the full `.hxlg` and checkpoints every 10,000 ticks. It was capped at 200,000 ticks with the same stopping rule as c1–c10.
+- It settled at tick 85,000 with 9.2 million organisms, in 14 minutes, peaking around 810 MB. Nothing was shortened.
+- It ended on a full grid with red and green about 50/50 and blue gone, the same kind of endpoint as the c runs.
+- One founder lineage remains from tick 12,000 on, so the independent-emergence comparison covers only the first two phases.
+
+**The test.** The tool's default phase boundaries partly use genetic evidence, which would make the test circular. So I also ran it with boundaries taken from population dynamics only: 11 phases. A stricter population-only version and the default are included as checks.
+
+**Measured results:**
+- Pairs of samples across a boundary are more genetically different than pairs at the same time gap within a phase, by 1.4 conditions on average.
+- Random boundary placements produce a difference that large often enough: p = 0.14 (0.11 for the strict version, 0.08 for the default). f1–f3 gave the same picture.
+- Most of the change is one steady trend rather than steps at boundaries: diversity falls from 68 to 32 conditions and the number of distinct rules present from 253 to 65.
+- The exception is when the grid fills (boundary at tick 77,000). There, 27 widely carried rules are lost, mostly rules for neighbourhoods with empty cells. Genomes shrink from about 50 to 25 rules, and the biggest genome cluster at the coarsest threshold reaches 93% of the population. This is by far the largest step.
+- Which rules are actually used changes between phases more than which rules are carried (similarity 0.38–0.85 for use, 0.89–0.98 for content).
+
+**Interpretation, not shown:** filling the grid may be what makes those rules useless, so they are lost. An ablation experiment from the tick-70,000 checkpoint could test that. With one run, none of this generalises.
+
+**Limitations:**
+- **Analysis memory:** the phase-genome analysis peaked at 1.7–2.0 GB, above its 768 MB target. That needs fixing before longer runs.
+- **One run:** cross-run claims need more seeds. Chris's always-on machine would help, since your laptop fits about one run like this at a time.
+
+The rest of the limitations, with what wasn't measured, are in section 6 of the report.
+
+**Files:**
+- The report is [REPORT.md](analysis/results/p11/REPORT.md), and all 11 figures are in [figures.html](analysis/results/p11/figures/figures.html).
+- Numerical tables, logs and checksums of the raw data are in the same `analysis/results/p11/` folder.
+- The raw data (the `.hxlg`, checkpoints, prepared dataset and analysis outputs) stays in `analysis/runs/p/p11`, which git ignores.
+
+**Commits:** the report is `c1ff141` and the HISTORY.md update is `6355fbe`, both on branch `research/long-run-p11`. My first commit used your old Gmail address because this checkout was behind PR #19. I rebased onto the current main and redid it with your noreply address before anything was pushed. The Artifact 4 log has a new Phase 16, committed as `0ac50a6` in Sudip-Portfolio.
+
+Want me to push `research/long-run-p11` and open a PR, or leave it local for now?
+
+### 🧑 Me (2026-12-13 18:43)
+
+Push and open PR
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **intro**: `Pushing the branch and opening the PR, with no attribution lines.`
+- **items**:
+
+```
+[
+ {
+  "content": "Push research/long-run-p11",
+  "status": "in_progress"
+ },
+ {
+  "content": "Open the PR",
+  "status": "pending"
+ },
+ {
+  "content": "Update the Artifact 4 log",
+  "status": "pending"
+ }
+]
+```
+- **scope**: `continuation`
+
+<details><summary>Result</summary>
+
+```
+Plan shown (3 steps).
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git status --short | head -3; git log --format='%h %ae %s' origin/main..HEAD && git push -u origin research/long-run-p11 2>&1 | tail -3
+```
+- **description**: `Push the research branch`
+
+<details><summary>Result</summary>
+
+```
+6355fbe 73497429+SudipKing@users.noreply.github.com HISTORY.md: add Dec 13 session (seed 11 long run)
+c1ff141 73497429+SudipKing@users.noreply.github.com Run seed 11 to its endpoint and compare genomes across population-defined phases
+To https://github.com/SudipKing/Genome-Phase-Transition.git
+ * [new branch]      research/long-run-p11 -> research/long-run-p11
+branch 'research/long-run-p11' set up to track 'origin/research/long-run-p11'.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && cat > "C:/Users/sncha/AppData/Local/Temp/claude/s/210288682763/scratchpad/pr-body.md" <<'EOF'
+## What
+
+A long headless run analysed with the existing tools, to test whether phases identified from population dynamics alone correspond to distinct genome structures. No new analysis code: `run.js`, `prepare.js`, `fgea.js analyze --prepared` and `phase-genomes.js`. Two small scripts copy the tools' numbers into tables and figures.
+
+- **Run:** seed 11, default parameters, `--instrument --lineageGenomes --checkpointEvery 10000`. It settled at tick 85 000 (the c-runs' stop rule, cap 200 000) with 9.2 M organisms, in 14 min at about 810 MB.
+- **Phases:** boundaries from the population-dynamics evidence family only (11 phases), plus a strict population-only set and the tool's default as sensitivity checks.
+- **Result:** across-boundary sample pairs are more divergent than within-phase pairs at matched lags (excess 1.4 conditions), but not more than random boundary placements give (p = 0.14; 0.11 strict; 0.08 default). Diversity falls steadily (π 68 → 32, alleles 253 → 65). The largest genetic step is at grid fill (77 000): differentiation 0.24, 27 core alleles lost, genomes about 50 → 25 rules.
+- **Files:** report, tables, figures, logs and sha256 of the raw data in `analysis/results/p11/`. The raw data stays in the git-ignored `analysis/runs/p/p11`. `HISTORY.md` gets the Dec 13 session.
+
+## Limitations
+
+One run. Boundaries are descriptive, and the random-placement null is approximate. `phase-genomes.js` peaked at 1.7–2.0 GB in its analysis stage, above its 768 MB target. Section 6 of `analysis/results/p11/REPORT.md` has the full list.
+EOF
+gh pr create --base main --head research/long-run-p11 --title "Seed 11 run to its endpoint: genomes across population-defined phases" --body-file "C:/Users/sncha/AppData/Local/Temp/claude/s/210288682763/scratchpad/pr-body.md"
+```
+- **description**: `Open the pull request`
+
+<details><summary>Result</summary>
+
+```
+https://github.com/SudipKing/Genome-Phase-Transition/pull/20
+```
+
+</details>
+
+**Tool call — `ToolSearch`**
+
+- **query**: `select:mcp__ccd_pr__get_status,mcp__ccd_pr__bind_pr`
+
+<details><summary>Result</summary>
+
+```
+{"type": "tool_reference", "tool_name": "mcp__ccd_pr__get_status"}
+{"type": "tool_reference", "tool_name": "mcp__ccd_pr__bind_pr"}
+```
+
+</details>
+
+**Tool call — `mcp__ccd_pr__get_status`**
+
+
+
+<details><summary>Result</summary>
+
+```
+{
+  "bound": true,
+  "pr": {
+    "number": 20,
+    "url": "https://github.com/SudipKing/Genome-Phase-Transition/pull/20",
+    "repo": "SudipKing/Genome-Phase-Transition",
+    "host": "github.com",
+    "title": "Seed 11 run to its endpoint: genomes across population-defined phases",
+    "state": "open",
+    "draft": false,
+    "base": "main",
+    "head": "research/long-run-p11"
+  },
+  "checks": {
+    "available": true,
+    "passing": 0,
+    "failing": 0,
+    "pending": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "failingChecks": []
+  },
+  "mergeQueue": {
+    "enabled": false,
+    "queued": false
+  },
+  "monitor": {
+    "auto_fix": false,
+    "address_comments": false,
+    "auto_merge": false,
+    "auto_merge_unavailable": "The repository doesn't allow auto-merge; an admin can turn on \"Allow auto-merge\" in its settings on GitHub.",
+    "auto_archive_on_close": false
+  }
+}
+```
+
+</details>
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 2 of 3 is in progress.
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:44)
+
+PR is open and bound (no CI on this repo). Updating the Artifact 4 log with the PR link.
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 3 of 3 is in progress.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd /c/Users/sncha/Sudip-Portfolio && python -I - <<'EOF'
+p='logs/artifact-4-genome-phase-transition.md'; s=open(p,encoding='utf8').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a[:70]; s=s.replace(a,b)
+rep("**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, phases tested against population-only boundaries)",
+    "**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, PR #20 opened)")
+rep("Committed as `c1ff141` on branch `research/long-run-p11`, not pushed.",
+    "Committed as `c1ff141` on branch `research/long-run-p11`.")
+rep("before anything left my machine.",
+    "before anything left my machine. When I said *\"Push and open PR\"*, Claude pushed the branch (with `6355fbe`, this session in `HISTORY.md`) and opened [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20).")
+rep("- Merge `research/long-run-p11` (not pushed yet).", "- Review and merge [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20).")
+rep("two decisions |", "two decisions |\n| 2026-12-13 | Phase 16: branch pushed, PR #20 opened |")
+open(p,'w',encoding='utf8').write(s)
+EOF
+git -c user.name="sudip" -c user.email="73497429+SudipKing@users.noreply.github.com" commit -q -am "Artifact 4 log: PR #20 opened" && git log --format='%h %s' -1
+```
+- **description**: `Record PR #20 in the Artifact 4 log`
+
+<details><summary>Result (error)</summary>
+
+```
+Exit code 1
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+  File "<stdin>", line 4, in rep
+AssertionError: two decisions |
+On branch artifact-logs
+Your branch is ahead of 'origin/artifact-logs' by 1 commit.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd /c/Users/sncha/Sudip-Portfolio && python -I - <<'EOF'
+p='logs/artifact-4-genome-phase-transition.md'; s=open(p,encoding='utf8').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a[:70]; s=s.replace(a,b)
+rep("**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, phases tested against population-only boundaries)",
+    "**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, PR #20 opened)")
+rep("Committed as `c1ff141` on branch `research/long-run-p11`, not pushed.",
+    "Committed as `c1ff141` on branch `research/long-run-p11`.")
+rep("before anything left my machine.",
+    "before anything left my machine. When I said *\"Push and open PR\"*, Claude pushed the branch (with `6355fbe`, this session in `HISTORY.md`) and opened [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20).")
+rep("- Merge `research/long-run-p11` (not pushed yet).", "- Review and merge [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20).")
+rep("`research/long-run-p11`; two decisions |", "`research/long-run-p11`; two decisions |\n| 2026-12-13 | Phase 16: branch pushed, PR #20 opened |")
+open(p,'w',encoding='utf8').write(s)
+EOF
+git -c user.name="sudip" -c user.email="73497429+SudipKing@users.noreply.github.com" commit -q -am "Artifact 4 log: PR #20 opened" && git log --format='%h %s' -1
+```
+- **description**: `Record PR #20 in the Artifact 4 log`
+
+<details><summary>Result</summary>
+
+```
+12d6c66 Artifact 4 log: PR #20 opened
+Shell cwd was reset to C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+M="/c/Users/sncha/.claude/projects/C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git/memory"; sed -i 's/branch research\/long-run-p11 unpushed/PR #20 open (research\/long-run-p11)/; s/\*\*not pushed or merged\*\* as of that day/pushed and opened as PR #20 (not merged) that day/; s/checking whether `research\/long-run-p11` was pushed\/merged/checking whether PR #20 was merged/' "$M/p11-long-run.md" "$M/MEMORY.md"; grep -h "PR #20" "$M/p11-long-run.md" "$M/MEMORY.md" | cut -c1-120
+```
+- **description**: `Update the run memory with the PR`
+
+<details><summary>Result</summary>
+
+```
+description: "Seed 11 run (85k ticks, settled) with population-only phase test done 2026-12-13; PR #20 open (research/lo
+On 2026-12-13 the user asked for long, meaningful data instead of more tools. Seed 11 ran headlessly to its endpoint (se
+**How to apply:** start by checking whether PR #20 was merged; more long runs should reuse the same population-only boun
+- [Seed 11 long run](p11-long-run.md) — 85k-tick run + population-only phase test (p=0.14); PR #20 open (research/long
+[This command modified 1 file you've previously read: ..\..\..\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\memory\p11-long-run.md. Call Read before editing.]
+```
+
+</details>
+
+**Tool call — `mcp__ccd_turn__wrap_up`**
+
+- **recap**:
+
+```
+The research/long-run-p11 branch is pushed and open as PR #20, authored under your noreply address with no AI attribution. The repo has no CI checks. The Artifact 4 log has the PR link (local commit 12d6c66, not pushed). The PR is not merged.
+```
+
+<details><summary>Result</summary>
+
+```
+Nothing is pending, so the app draws no box; the recap is the session's status. Your closing message is your answer to the user: write it now, as the last thing you say this turn.
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:44)
+
+The branch is pushed and open as [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20). It is not merged.
+
+- **What it holds:** two commits, `c1ff141` (the seed 11 report, tables, figures and logs) and `6355fbe` (this session added to `HISTORY.md`). Both are under your noreply address, and neither the commits nor the PR description have any Claude lines.
+- **Checks:** the repo has no CI, so nothing runs automatically. Auto-merge is also turned off for this repo.
+- **Course log:** the Artifact 4 log now links PR #20 (`12d6c66` in Sudip-Portfolio). That commit is local only, since you asked for pushes in this repo, not the portfolio.
+
+When you merge it, merge locally as you did for #19 if you want the merge commit to use your noreply address.
+
+### 🧑 Me (2026-12-13 18:46)
+
+merge the PR
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **intro**: `Merging PR #20 locally (as with #19, so the merge commit uses your noreply address) and pushing main.`
+- **items**:
+
+```
+[
+ {
+  "content": "Merge PR #20 locally and push main",
+  "status": "in_progress"
+ },
+ {
+  "content": "Confirm GitHub shows it merged",
+  "status": "pending"
+ },
+ {
+  "content": "Update the Artifact 4 log",
+  "status": "pending"
+ }
+]
+```
+- **scope**: `continuation`
+
+<details><summary>Result</summary>
+
+```
+Plan shown (3 steps).
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git fetch -q origin && git status --short | head -3; git config user.email; git rev-parse origin/main main origin/research/long-run-p11 research/long-run-p11 && git log -1 --format='%P %s' 2d2f94a
+```
+- **description**: `Check branch state and the #19 merge format`
+
+<details><summary>Result</summary>
+
+```
+73497429+SudipKing@users.noreply.github.com
+2d2f94a53662c1c65b47e82477d7ffa578e211b1
+2d2f94a53662c1c65b47e82477d7ffa578e211b1
+6355fbe5aad3a4cd34b7882965d7e54274758630
+6355fbe5aad3a4cd34b7882965d7e54274758630
+eba4dd6ef8d44852d66a7285b58b306738cc7b38 d34085c99b2b2c8ccf383e41583c58d2f950593c Merge pull request #19 from SudipKing/chore/noreply-email
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && git checkout -q main && git merge -q --no-ff research/long-run-p11 -m "Merge pull request #20 from SudipKing/research/long-run-p11" && git log --format='%h %an <%ae> %s' -1 && git push origin main 2>&1 | tail -2
+```
+- **description**: `Merge locally and push main`
+
+<details><summary>Result</summary>
+
+```
+4a4fe17 sudip <73497429+SudipKing@users.noreply.github.com> Merge pull request #20 from SudipKing/research/long-run-p11
+To https://github.com/SudipKing/Genome-Phase-Transition.git
+   2d2f94a..4a4fe17  main -> main
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && gh pr view 20 --json state,mergedAt,mergeCommit --jq '.state+" "+.mergedAt+" "+.mergeCommit.oid[0:7]'`
+- **description**: `Confirm the PR shows as merged`
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+MERGED 2026-12-13T18:46:28Z 4a4fe17
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 2 of 3 is in progress.
+```
+
+</details>
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 3 of 3 is in progress.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd /c/Users/sncha/Sudip-Portfolio && python -I - <<'EOF'
+p='logs/artifact-4-genome-phase-transition.md'; s=open(p,encoding='utf8').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a[:70]; s=s.replace(a,b)
+rep("**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, PR #20 opened)",
+    "**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, PR #20 merged)")
+rep("and opened [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20).",
+    "and opened [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20). On *\"merge the PR\"*, Claude merged it locally, as with #19, so the merge commit carries my noreply address (`4a4fe17`).")
+rep("- Review and merge [PR #20](https://github.com/SudipKing/Genome-Phase-Transition/pull/20).\n", "")
+rep("| 2026-12-13 | Phase 16: branch pushed, PR #20 opened |", "| 2026-12-13 | Phase 16: branch pushed, PR #20 opened |\n| 2026-12-13 | Phase 16: PR #20 merged (`4a4fe17`) |")
+open(p,'w',encoding='utf8').write(s)
+EOF
+grep -n -E "All 17 PRs|17 were merged" logs/artifact-4-genome-phase-transition.md | cut -c1-200
+```
+- **description**: `Record the merge in the Artifact 4 log`
+
+<details><summary>Result</summary>
+
+```
+280:- **Branches and PRs.** Every change after Oct 17 went through a branch and a PR, and all 17 were merged under my GitHub account. I merged most of them myself after reading them; for PRs #9, #10, 
+291:**Now:** the simulator with genome and lineage colouring, the `.hxlg` export, the genealogy and lineage explorers, the Genome Cluster Explorer with its analysis panel, and the Functional Genome Ev
+Shell cwd was reset to C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `cd /c/Users/sncha/Sudip-Portfolio && sed -n '280p;291p' logs/artifact-4-genome-phase-transition.md`
+- **description**: `Read the two stale PR-count lines`
+
+<details><summary>Result</summary>
+
+```
+- **Branches and PRs.** Every change after Oct 17 went through a branch and a PR, and all 17 were merged under my GitHub account. I merged most of them myself after reading them; for PRs #9, #10, #15 and #17 I told Claude to merge (*"Push, megre, commit"*, *"create pr and merge"*).
+**Now:** the simulator with genome and lineage colouring, the `.hxlg` export, the genealogy and lineage explorers, the Genome Cluster Explorer with its analysis panel, and the Functional Genome Evolution Analyzer with eight tabs (tab 8 added by PR #17). All 17 PRs are merged on GitHub, and my local `main` is up to date with them.
+Shell cwd was reset to C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git
+```
+
+</details>
+
+### 🤖 Claude (2026-12-13 18:46)
+
+PR #20 is merged (`4a4fe17`). I'm finishing the course-log update: two lines there still say "17 PRs", so I'm checking the real count on GitHub first.
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && gh pr list --state all --limit 50 --json number,state --jq 'group_by(.state)|map("\(.[0].state): \(length) (\(map(.number)|sort|join(",")))")|.[]'
+```
+- **description**: `Count PRs by state`
+
+<details><summary>Result</summary>
+
+```
+MERGED: 20 (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20)
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd /c/Users/sncha/Sudip-Portfolio && python -I - <<'EOF'
+p='logs/artifact-4-genome-phase-transition.md'; s=open(p,encoding='utf8').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a[:70]; s=s.replace(a,b)
+rep("and all 17 were merged under my GitHub account.", "and all 20 were merged under my GitHub account.")
+rep("for PRs #9, #10, #15 and #17 I told Claude to merge (*\"Push, megre, commit\"*, *\"create pr and merge\"*).",
+    "for PRs #9, #10, #15, #17 and #20 I told Claude to merge (*\"Push, megre, commit\"*, *\"create pr and merge\"*, *\"merge the PR\"*).")
+rep("All 17 PRs are merged on GitHub, and my local `main` is up to date with them.", "All 20 PRs are merged on GitHub, and my local `main` is up to date with them (Dec 13).")
+open(p,'w',encoding='utf8').write(s)
+EOF
+git -c user.name="sudip" -c user.email="73497429+SudipKing@users.noreply.github.com" commit -q -am "Artifact 4 log: PR #20 merged" && git log --format='%h %s' -1; M="/c/Users/sncha/.claude/projects/C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git/memory"; sed -i 's/PR #20 open (research\/long-run-p11)/PR #20 merged (4a4fe17)/; s/pushed and opened as PR #20 (not merged) that day/merged to main as PR #20 (4a4fe17, local merge with noreply) that day/; s/start by checking whether PR #20 was merged; more/more/' "$M/p11-long-run.md" "$M/MEMORY.md"; grep -h "PR #20" "$M/MEMORY.md"
+```
+- **description**: `Fix PR counts in the log, commit, update memory`
+
+<details><summary>Result</summary>
+
+```
+6b7a4fe Artifact 4 log: PR #20 merged
+- [Seed 11 long run](p11-long-run.md) — 85k-tick run + population-only phase test (p=0.14); PR #20 merged (4a4fe17)
+Shell cwd was reset to C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git
+[This command modified 1 file you've previously read: ..\..\..\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\memory\p11-long-run.md. Call Read before editing.]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && python -I "C:\Users\sncha\.claude\tools\history\update_history.py" --repo "C:\Users\sncha\OneDrive - UW\Phase Transition research\Genome-Phase-Transition-git" 2>&1 | tail -1; git diff HISTORY.md 2>/dev/null | grep "^+" | grep -o -i -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|ghp_[A-Za-z0-9]+" | sort | uniq -c; grep -c "committed run reports are in" HISTORY.md
+```
+- **description**: `Refresh this session in HISTORY.md and scan it`
 
 ---
 
