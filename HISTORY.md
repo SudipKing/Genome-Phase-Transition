@@ -8,10 +8,11 @@ images are left out, and emails or token-like strings are redacted.
 ## How to pick this up again
 
 - **Repo:** https://github.com/SudipKing/Genome-Phase-Transition
-- **Branch when this file was last updated:** `main`, latest commit `4a4fe17 Merge pull request #20 from SudipKing/research/long-run-p11 (2026-12-13)`
-- **Last updated:** 2026-12-13, 10 Claude Code session(s) in this file
-- **Most recently active session:** "Headless cellular automata simulation" (last active 2026-12-13)
+- **Branch when this file was last updated:** `docs/neutral-tool-wording`, latest commit `3ba8c8e Docs: use neutral wording for the AI chat tool (2026-12-16)`
+- **Last updated:** 2026-12-16, 11 Claude Code session(s) in this file
+- **Most recently active session:** "Neutral tool wording cleanup" (last active 2026-12-17)
 - **Note:** the first session ("Hex phase transition research access") ran from the parent folder `Phase Transition research`; the rest ran in this checkout. There's a second local clone at `C:\Users\sncha\Genome-Phase-Transition`. Research results and runs are under `analysis/`; committed run reports are in `analysis/results/` (seed 11: `analysis/results/p11/REPORT.md`), and the raw run data (`.hxlg`, checkpoints, prepared dataset) stays only on this laptop in the git-ignored `analysis/runs/`. Commit as the noreply address in `CLAUDE.md`.
+- **Note:** on 2026-12-16 the wording of older entries (prompts and replies included) was edited: one AI chat product's name was replaced with neutral terms and links to its chats were removed.
 
 To continue with a new Claude account, open this repo folder in Claude Code and start with:
 
@@ -34,6 +35,7 @@ The full step-by-step record follows, oldest session first.
 | 8 | Phase-resolved genome comparison | 2026-12-11 → 2026-12-11 | 4 |
 | 9 | Headless cellular automata simulation | 2026-12-11 → 2026-12-13 | 13 |
 | 10 | AWS verification and D1 spike | 2026-12-13 → 2026-12-13 | 7 |
+| 11 | Neutral tool wording cleanup | 2026-12-17 → 2026-12-17 | 1 |
 
 ## Where each session ended
 
@@ -230,6 +232,16 @@ The full step-by-step record follows, oldest session first.
 **Claude's last message:**
 
 > Only a piece of your UW email inside my own search commands is left. Adding a rule to the history tool for it and running it again.
+
+### 11. Neutral tool wording cleanup
+
+**First prompt:**
+
+> https://github.com/SudipKing/Genome-Phase-Transition can u go thru the repo and delete anything that mentions the AI chat. like in the genome-cluster-plan.md, history.md or PHASE_LOG.md. Anywhere the AI chat is mentioned, delete it, then rewrite the sentence so it doesnt feel weird.
+
+**Claude's last message:**
+
+> All the mentions are out of the three files. Next I'm committing on a branch, updating your artifact log, then adding this session to `HISTORY.md`, with the same cleanup run on that new section.
 
 ---
 
@@ -65008,5 +65020,643 @@ The file C:\Users\sncha\.claude\tools\history\tohistory.py has been updated succ
 ```
 
 </details>
+
+---
+
+## Session: Neutral tool wording cleanup
+
+- Transcript id: `82996c2a-b1b2-4bd7-9667-8df1a741e72f`
+- Dates (UTC): 2026-12-17 02:00 → 2026-12-17 02:03
+- Git branches seen: `main`
+
+### 🧑 Me (2026-12-17 02:00)
+
+https://github.com/SudipKing/Genome-Phase-Transition can u go thru the repo and delete anything that mentions the AI chat. like in the genome-cluster-plan.md, history.md or PHASE_LOG.md. Anywhere the AI chat is mentioned, delete it, then rewrite the sentence so it doesnt feel weird.
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **intro**: `I'll find every AI chat mention in the repo, then rewrite each one so it reads naturally.`
+- **scope**: `first_task`
+- **items**:
+
+```
+[
+ {
+  "content": "Find every AI chat mention",
+  "status": "in_progress"
+ },
+ {
+  "content": "Rewrite the affected sentences",
+  "status": "pending"
+ },
+ {
+  "content": "Check nothing is left over",
+  "status": "pending"
+ },
+ {
+  "content": "Update logs and commit",
+  "status": "pending"
+ }
+]
+```
+
+<details><summary>Result</summary>
+
+```
+Plan shown (4 steps).
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+git fetch -q; git status -sb | head; git branch -a; echo; git grep -icE 'chat ?-?gpt|openai|\bgpt\b'; echo ---; git ls-files | grep -iE 'gpt|docx|pdf|pptx'; echo ---; git grep -noiE '.{0,220}(chat[ -]?gpt|openai|\bgpt\b).{0,220}'
+```
+- **description**: `Search tracked files for AI chat mentions`
+
+<details><summary>Result</summary>
+
+```
+<persisted-output>
+Output too large (64.3KB). Full output saved to: C:\Users\sncha\.claude\projects\C--Users-sncha-OneDrive---UW-Phase-Transition-research-Genome-Phase-Transition-git\82996c2a-b1b2-4bd7-9667-8df1a741e72f\tool-results\bg5cgx8dj.txt
+
+Preview (first 2KB):
+## main...origin/main
+  fix/cluster-explorer-hxlg
+  fix/explorer-standalone
+  fix/hxlg-upload
+* main
+  research/allele-origins
+  research/coarse-genome-clusters
+  research/common-endpoints
+  research/explorer-lineage
+  research/functional-activity
+  research/functional-analyzer
+  research/grid-frames
+  research/long-run-p11
+  research/phase-genomes
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/add-history
+  remotes/origin/claude/happy-wozniak-5o7fks
+  remotes/origin/fix/cluster-explorer-hxlg
+  remotes/origin/fix/explorer-standalone
+  remotes/origin/fix/hxlg-upload
+  remotes/origin/main
+  remotes/origin/pr/1
+  remotes/origin/pr/2
+  remotes/origin/pr/3
+  remotes/origin/research/allele-origins
+  remotes/origin/research/coarse-genome-clusters
+  remotes/origin/research/common-endpoints
+  remotes/origin/research/explorer-lineage
+  remotes/origin/research/functional-activity
+  remotes/origin/research/functional-analyzer
+  remotes/origin/research/grid-frames
+  remotes/origin/research/long-run-p11
+  remotes/origin/research/phase-genomes
+
+HISTORY.md:345
+PHASE_LOG.md:10
+research-notes/genome-clusters-plan.md:2
+---
+---
+HISTORY.md:28:| 2 | Research chat build | 2026-11-03 → 2026-11-03 | 12 |
+HISTORY.md:44:> [link removed] can you access everything in this
+HISTORY.md:69:### 2. Research chat build
+HISTORY.md:73:> their is a new chat in the project file, read it and start building it for the new goal
+HISTORY.md:120:> In ur borswer i have the github repo open and the AI chat, which analyzed the 35400 tick run. The chat is called Browser Tab Review in the research folder. Go through that and write a detailed report about it and what improvements and new discovery been made with cluster genom
+HISTORY.md:244:[link removed] can you access everything in this
+...
+</persisted-output>
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**: `git grep -nE -i 'chat ?-?gpt|openai|\bgpt\b' -- PHASE_LOG.md research-notes; echo; wc HISTORY.md; grep -noiE '.{0,110}(chat ?-?gpt|openai|\bgpt\b).{0,110}' HISTORY.md | head -190`
+- **description**: `Show the mentions in context, first half`
+
+**Tool call — `Bash`**
+
+- **command**: `grep -noiE '.{0,110}(chat ?-?gpt|openai|\bgpt\b).{0,110}' HISTORY.md | tail -n +191; echo; sed -n 1,75p HISTORY.md | cut -c1-600`
+- **description**: `Show the mentions in context, second half`
+
+<details><summary>Result</summary>
+
+```
+PHASE_LOG.md:3:How this repo came to be: what I set out to build, what I asked the AI agents for, what I decided, and what I dropped along the way. I've kept it in date order. Quotes from me are copied from my prompts, typos and all. Quotes from Chris come from the meeting transcripts I pasted into my the AI chat project, "Hex Phase Transition Research - Chris Mariott".
+PHASE_LOG.md:6:- **Repo:** [SudipKing/Genome-Phase-Transition](https://github.com/SudipKing/Genome-Phase-Transition). In my prompts I call it "GPT".
+PHASE_LOG.md:9:  - **The AI chat, with its GitHub connector, from Sept 28 to Oct 23.** I used it for planning, to read the transcripts of my meetings with Chris, and for the commits on Oct 12 and Oct 17.
+PHASE_LOG.md:36:Before the meeting I asked the AI chat how my interests lined up with Chris's:
+PHASE_LOG.md:61:**First draft.** I didn't have Claude Code yet, so I asked the AI chat: "So first review the repo, i dont have claude but i have u bro. then lets do the proposal".
+PHASE_LOG.md:98:**Chris's update.** On Oct 15 he pushed "Add rule-space visualizers and genotype coloring" to his repo: `rulespace.js` and `views.js`, with four stats pages (population, rule space, rasters, PCA trajectory). Before our call I asked the AI chat:
+PHASE_LOG.md:113:### Oct 17: a new repo, the merge, IDs, genealogy export and explorer (the AI chat + GitHub connector)
+PHASE_LOG.md:116:> "Since the 1st current goal is to merge both versions, i made a new repo called Genome-Phase-Transition. Since Chris doesnt wanna do any work on his repo, merge his one and the one i forked, combine both making sure his and my codes dont conflict, commit it to GPT"
+PHASE_LOG.md:143:**Catching Claude Code up.** I moved the project into Claude Code and pointed it at the history: "go thru all the chats so youre udate don the project". It read all 9 chats in the research project through the browser, after I signed in myself. It noted that the AI chat's own status summary was out of date: it still listed family-tree reconstruction as "next", although that work was done.
+PHASE_LOG.md:181:> "their is a new chat in the poject file, read that and start working on the goal"
+research-notes/genome-clusters-plan.md:3:Source: the two most recent chats in the research project "Hex Phase Transition Research - Chris Mariott"
+research-notes/genome-clusters-plan.md:46:| Clustering method | **Connected components** (single linkage): genomes within *t* are linked, and links chain | This is the method the AI chat recommend
+… [23,910 more characters cut]
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+9936:Title: Hex Phase Transition Research - Chris Mariott
+9937:URL: [link removed]
+9985:  • tabId seed: "Hex Phase Transition Research - Chris Mariott" ("[link removed]")
+10011:  • tabId seed: "Hex Phase Transition Research - Chris Mariott" ("[link removed]")
+10018:I'm opening the newest chat in that project ("AI Project Reflection", Nov 1) to read the new goal.
+10022:- **url**: `[link removed]`
+10031:navigated to [link removed]
+10037:  • tabId seed: "Chat" ("[link removed]")
+10045:Title: The AI chat
+10046:URL: [link removed]
+10049:the AI chat
+10063:  • tabId seed: "Chat" ("[link removed]")
+10086:  • tabId seed: "New chat" ("[link removed]")
+10095:URL: [link removed]
+10099:AI can make mistakes. Check important info.
+10108:  • tabId seed: "New chat" ("[link removed]")
+10131:  • tabId seed: "AI Project Reflection" ("[link removed]
+10140:URL: [link removed]
+10149:AI said:
+10150:AI can make mistakes. Check important info.
+10159:  • tabId seed: "AI Project Reflection" ("[link removed]
+10180:  • tabId seed: "AI Project Reflection" ("[link removed]
+10187:- **url**: `[link removed]`
+10196:navigated to [link removed]
+… [24,960 more characters cut]
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cat /c/Users/sncha/.claude/tools/history/update_history.py | head -400; file HISTORY.md PHASE_LOG.md research-notes/genome-clusters-plan.md; grep -nic the AI chat /c/Users/sncha/Sudip-Portfolio/logs/artifact-4-genome-phase-transition.md
+```
+- **description**: `Read the history updater and check file encodings`
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+sed -n '1,14p;30,40p;58,64p;94,120p;140,146p;176,184p' PHASE_LOG.md; echo ------; sed -n 1,12p research-notes/genome-clusters-plan.md; echo -----; sed -n '61360,61380p' HISTORY.md | cut -c1-3000; sed -n '58915,58926p' HISTORY.md
+```
+- **description**: `Read surrounding context for the mentions`
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+tail -60 /c/Users/sncha/Sudip-Portfolio/logs/artifact-4-genome-phase-transition.md | cut -c1-700; grep -n '^## \|Last updated' /c/Users/sncha/Sudip-Portfolio/logs/artifact-4-genome-phase-transition.md; git -C /c/Users/sncha/Sudip-Portfolio status -sb
+```
+- **description**: `Read the portfolio log for this artifact`
+
+<details><summary>Result</summary>
+
+```
+# Project Log: Genome-Phase-Transition
+
+How this repo came to be: what I set out to build, what I asked the AI agents for, what I decided, and what I dropped along the way. I've kept it in date order. Quotes from me are copied from my prompts, typos and all. Quotes from Chris come from the meeting transcripts I pasted into my the AI chat project, "Hex Phase Transition Research - Chris Mariott".
+
+- **Course:** TCSS 499 directed research, 2 credits, autumn 2026, with Prof. Chris Marriott (UW Tacoma). Logged for TCSS 490 as Artifact 4.
+- **Repo:** [SudipKing/Genome-Phase-Transition](https://github.com/SudipKing/Genome-Phase-Transition). In my prompts I call it "GPT".
+- **Built on:** Chris's [algorithm0r/hex-het-CA](https://github.com/algorithm0r/hex-het-CA) and my earlier fork [SudipKing/hex-het-CA-sudip](https://github.com/SudipKing/hex-het-CA-sudip).
+- **Agents used:**
+  - **The AI chat, with its GitHub connector, from Sept 28 to Oct 23.** I used it for planning, to read the transcripts of my meetings with Chris, and for the commits on Oct 12 and Oct 17.
+  - **Claude Code, from Oct 23 on.** I used it for the batch runs and analysis, the large-export fix, the genome deltas and the lineage explorer.
+- **Authorship:** every commit is authored as me, with no co-author lines. That was my explicit instruction (see Oct 23).
+
+---
+
+
+---
+
+## 2. Brainstorm and getting started (Sept 28 – Oct 1)
+
+### Sept 28: first meeting with Chris
+Before the meeting I asked the AI chat how my interests lined up with Chris's:
+
+> "I have a meeting today with one of my professors Chris Marriott … I want to do some research opportunities … how can I talk to him so I can do research with him"
+
+**The projects he showed me.** In the meeting Chris walked me through his "simulation zoo":
+### Sept 29 – Oct 1: proposal
+Chris agreed by email and sent the repo. He suggested I use Claude to understand "the way the genes select the rules and how the rules work", then write a one-page proposal and a 10-week plan with one goal per week.
+
+**First draft.** I didn't have Claude Code yet, so I asked the AI chat: "So first review the repo, i dont have claude but i have u bro. then lets do the proposal".
+
+**Decisions while revising:**
+- "put 8 in simple terms, also not doing a presentation, just a research paper is the final". The deliverable is a research paper only, with no presentation.
+- Press **G** to toggle between cell colours and genome colours.
+- I ran it to check that it worked, then asked "it does, how wil this
+… [7,284 more characters cut]
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+"""Add (or refresh) one Claude Code session in a repo's HISTORY.md.
+
+usage: python -I update_history.py [--repo PATH] [--transcript FILE.jsonl] [--title TITLE] [--note TEXT]
+
+  --repo        repo to write HISTORY.md in (default: git top level of the current folder)
+  --transcript  session transcript (default: the newest .jsonl in ~/.claude/projects/<current folder>)
+  --title       session title (default: the title saved in the transcript)
+  --note        extra "Note:" line for the "How to pick this up again" section
+
+If HISTORY.md already has this session (same transcript id) its section is replaced, so running
+this again at the end of a session is safe. Sessions already in the file are kept even when their
+transcripts are no longer on this machine. The header (resume section, session table, where each
+session ended) is rebuilt from the sessions in the file.
+"""
+import argparse, glob, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tohistory as th  # noqa: E402
+
+sys.stdout.reconfigure(encoding="utf-8")
+SPLIT = re.compile(r"\n---\n\n(?=## Session: )")
+
+
+def git(repo, *a):
+    return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+
+def newest_transcript(folder):
+    enc = re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(folder))
+    files = glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "projects", enc, "*.jsonl"))
+    if not files:
+        sys.exit(f"no transcripts found for {folder} (looked for project folder {enc})")
+    return max(files, key=os.path.getmtime)
+
+
+def meta_from_md(md):
+    title = md.split("\n", 1)[0].replace("## Session: ", "").strip()
+    sid = (re.search(r"- Transcript id: `([^`]+)`", md) or [None, "?"])[1]
+    d = re.search(r"- Dates \(UTC\): (.+?) → (.+)", md)
+    t0, t1 = (d[1].strip(), d[2].strip()) if d else ("?", "?")
+    me = re.findall(r"### 🧑 Me \([^)]*\)\n\n(.*?)(?=\n### |\n\*\*Tool call|\n<details>|\Z)", md, re.S)
+    cl = re.findall(r"### 🤖 Claude \([^)]*\)\n\n(.*?)(?=\n### |\n\*\*Tool call|\n<details>|\Z)", md, re.S)
+    return {"title": title, "sid": sid, "t0": t0, "t1": t1, "turns": len(me),
+            "first": me[0].strip() if me else "", "last": cl[-1].strip() if cl else ""}
+
+
+def header(project, metas, repo, notes):
+    remote = re.sub(r"\.git$", "", git(repo, "remote", "get-url", "origin")) or "(no remote)"
+    branch = git(repo, "branch", "--show-current")
+    last = git(repo, "log", "-1", "--format=%h %s 
+… [3,981 more characters cut]
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+- **Linked (chaining) clusters as the only view** (Nov 6). They merge into one giant cluster with no plateau; the representative method without chaining was added next to them.
+- **One giant implementation prompt** (Dec 4). After the out-of-memory crashes I split the work into smaller requests, and parallel heavy analyses are off by default.
+
+## 7. Decisions
+
+- **Build it for Chris's question, not mine.** Each phase starts from his latest meeting or chat, and I take questions back to him (the Nov 19 report ends with four).
+- **3 colours, 252 conditions.** More colours died out or barely survived in his tests.
+- **A new repo with Chris's code as the base.** I add research features on top and leave his repo alone.
+- **Track lineage and genome separately.** A lineage can persist while its genome mutates, as Chris pointed out.
+- **Measure before building.** I tested the genome-to-IDs idea on real data before building it, and chose parent deltas instead.
+- **Compare runs under colour relabelling.** Red-blue, red-green and green-blue endings turned out to be the same rules under different colour names.
+- **Seeded, reproducible runs, with bulky data kept out of git.** Any run can be regenerated from its seed, and the replay tool depends on that.
+- **Instrumentation must not change the simulation.** Every measurement layer is checked to keep runs bit-identical, and quirks found in the simulation are documented, not fixed, because existing results depend on them.
+- **Label what each number can and can't show.** The FGEA docs separate observed counts from associations and experiments, and say plainly that rule use is not evidence a rule helps.
+- **Bounded memory over bigger limits.** After the crashes, I asked for streaming and chunking, and explicitly not a raised Node memory limit.
+- **Phase boundaries are graded, not assumed.** A boundary counts as corroborated only when two independent kinds of evidence agree, runs may have different numbers of phases, and none of it is called a dynamical phase transition.
+- **Compare clusters by their genomes, not their numbers.** Clusters in different phases are matched by genetic similarity, and descent from the family tree is reported separately, so similar genomes aren't taken as a shared history.
+- **I am the sole author.** Commits and PRs carry only my name with no AI attribution. I said it on Oct 23, enforced it with a force-push on Nov 2, and wrote it into `CLAUDE.md` on Nov 4.
+- **Branches and PRs.** 
+… [4,426 more characters cut]
+```
+
+</details>
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 2 of 4 is in progress.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+S="/c/Users/sncha/AppData/Local/Temp/claude/s/974464910093/scratchpad"; mkdir -p "$S"
+cat > "$S/scrub.py" <<'EOF'
+import re, sys
+I = re.I
+P = r'chat ?gpt'
+Q = r"(?:'s|’s|&apos;s)"
+def sub(t, pat, rep, flags=I): return re.sub(pat, rep, t, flags=flags)
+
+def scrub(t):
+    # links, page titles and tool output
+    t = sub(t, r'https?://(?:www\.)?the AI chat\.com[^\s"\'`)\]<>\\]*', '[link removed]')
+    t = sub(t, r'the AI chat\.com', '[link removed]')
+    t = t.replace('Research chat build', 'Research chat build')
+    t = sub(t, r'^the AI chat {2,}\d+\r?\n', '', I | re.M)
+    t = sub(t, P + r' - Hex Phase', 'Hex Phase')
+    t = sub(t, r'Get started \| ' + P, 'Get started')
+    t = sub(t, r'(tabId \w+: ")' + P + '"', r'\1Chat"')
+    t = sub(t, r'^(Title: )?' + P + r'(\r?)$', r'\1Chat\2', I | re.M)
+    t = sub(t, P + r' said:', 'AI said:')
+    t = sub(t, P + r' can make mistakes', 'AI can make mistakes')
+    t = sub(t, r'data-chat-', 'data-chat-')
+    t = t.replace('AI chat', 'AI chat')
+    t = sub(t, r'\\?\|the AI chat(?=\\?\|)', '')
+    t = t.replace(r'\|GPT"', r'\|GPT"')
+    # prose: specific phrases first
+    for a, b in [
+        ("new chat in the project file", "new chat in the project file"),
+        ("new chat in the poject file", "new chat in the poject file"),
+        ("open and the AI chat, which", "open and the AI chat, which"),
+        ("the site's login page", "the site's login page"),
+        ("The login page", "The login page"),
+        ("Those projects are private", "Those projects are private"),
+        ("signed in there in Chrome", "signed in there in Chrome"),
+        ("export your chat data", "export your chat data"),
+        ("Give the AI more context", "Give the AI more context"),
+        ("to give the AI deeper context", "to give the AI deeper context"),
+        ("without re-reading the chat history", "without re-reading the chat history"),
+        ("the new chat", "the new chat"),
+        ("recent chat exports", "recent chat exports"),
+        ('chat then work', 'chat then work'),
+        ("Opening the chat site in the", "Opening the chat site in the"),
+        ("Yes, I can interact", "Yes, I can interact"),
+        ("you're using me in a browser", "you're using me in a browser"),
+        ("Computer Use", "Computer Use"),
+        ("were made in that AI chat too", "were made in that AI chat too"),
+        ("was done in an AI chat (", "was done in an AI chat ("),
+        ("I have no transcripts of it", "I have no transcripts of it"),
+        ("the research chat", "the research chat"),
+        ("The research chat", "The research chat"),
+        ("the 'Browser", "the 'Browser"),
+        ("the &apos;Browser", "the &apos;Browser"),
+    ]:
+        t = t.replace(a, b)
+    t = sub(t, r'\b(the|a) the AI chat project', r'\1 chat project')
+    t = sub(t, r'\b(the) the AI chat (review|reading|report)', r"\1 AI chat's \2")
+    # defaults, capitalised at the start of a sentence, cell, line or heading
+    start = r'(^|[.:!?] |[.!?]\*\* |\| |\*\*|^#+ |\\n|"|\'>|>)'
+    t = re.sub(start + r'(?i:chat ?gpt)', lambda m: m[1] + 'The AI chat', t, flags=re.M)
+    t = sub(t, P, 'the AI chat')
+    return t
+
+if __name__ == '__main__':
+    f = sys.argv[1]
+    s = open(f, encoding='utf-8', newline='').read()
+    open(f, 'w', encoding='utf-8', newline='').write(scrub(s))
+EOF
+cat > "$S/docs.py" <<'EOF'
+import sys
+def ed(f, pairs):
+    s = open(f, encoding='utf-8', newline='').read()
+    for a, b in pairs:
+        assert s.count(a) == 1, (f, a, s.count(a))
+        s = s.replace(a, b)
+    open(f, 'w', encoding='utf-8', newline='').write(s)
+ed('PHASE_LOG.md', [
+ ('I pasted into my the AI chat project, "Hex', 'I pasted into my research chat project, "Hex'),
+ ('**The AI chat, with its GitHub connector, from', '**An AI chat assistant with a GitHub connector, from'),
+ ('Before the meeting I asked the AI chat how', 'Before the meeting I asked the AI assistant how'),
+ ("so I asked the AI chat: \"So first", "so I asked the AI assistant I was using: \"So first"),
+ ('Before our call I asked the AI chat:', 'Before our call I asked the AI assistant:'),
+ ('explorer (the AI chat + GitHub connector)', 'explorer (AI chat + GitHub connector)'),
+ ('all 9 chats in the research project through', 'all 9 chats in the research project through'),
+ ("It noted that the AI chat's own status summary", "It noted that the status summary in those chats"),
+ ('chat in the gpt poject file', 'chat in the … poject file'),
+])
+ed('research-notes/genome-clusters-plan.md', [
+ ('chats in the research project "Hex', 'chats in the research project "Hex'),
+ ('This is the method the AI chat recommended documenting.', 'This is the method recommended for documenting in those chats.'),
+])
+EOF
+python -I "$S/docs.py" && python -I "$S/scrub.py" HISTORY.md
+git diff --stat; git diff -U0 PHASE_LOG.md research-notes | grep '^+' | cut -c1-330
+echo ======; git diff -U0 HISTORY.md | grep '^+' | grep -vE '^\+(  • tabId|\(captured|URL:|- \*\*url|navigated to|      "origin)' | grep -oiE '.{0,130}(the AI chat|AI said|chat project|research chat|AI can|\bthe AI\b|link removed|^\+.{0,140}$).{0,130}' | sort | uniq -c
+```
+- **description**: `Rewrite the mentions and review the changed sentences`
+
+<details><summary>Result</summary>
+
+```
+warning: in the working copy of 'HISTORY.md', LF will be replaced by CRLF the next time Git touches it
+ HISTORY.md                             | 429 ++++++++++++++++-----------------
+ PHASE_LOG.md                           |  16 +-
+ research-notes/genome-clusters-plan.md |   4 +-
+ 3 files changed, 224 insertions(+), 225 deletions(-)
++++ b/PHASE_LOG.md
++How this repo came to be: what I set out to build, what I asked the AI agents for, what I decided, and what I dropped along the way. I've kept it in date order. Quotes from me are copied from my prompts, typos and all. Quotes from Chris come from the meeting transcripts I pasted into my research chat project, "Hex Phase Transit
++  - **An AI chat assistant with a GitHub connector, from Sept 28 to Oct 23.** I used it for planning, to read the transcripts of my meetings with Chris, and for the commits on Oct 12 and Oct 17.
++Before the meeting I asked the AI assistant how my interests lined up with Chris's:
++**First draft.** I didn't have Claude Code yet, so I asked the AI assistant I was using: "So first review the repo, i dont have claude but i have u bro. then lets do the proposal".
++**Chris's update.** On Oct 15 he pushed "Add rule-space visualizers and genotype coloring" to his repo: `rulespace.js` and `views.js`, with four stats pages (population, rule space, rasters, PCA trajectory). Before our call I asked the AI assistant:
++### Oct 17: a new repo, the merge, IDs, genealogy export and explorer (AI chat + GitHub connector)
++**Catching Claude Code up.** I moved the project into Claude Code and pointed it at the history: "go thru all the chats so youre udate don the project". It read all 9 chats in the research project through the browser, after I signed in myself. It noted that the status summary in those chats was out of date: it still listed fami
++> "their is a new chat in the … poject file, read that and start working on the goal"
++++ b/research-notes/genome-clusters-plan.md
++Source: the two most recent chats in the research project "Hex Phase Transition Research - Chris Mariott"
++| Clustering method | **Connected components** (single linkage): genomes within *t* are linked, and links chain | This is the method recommended for documenting in those chats. It shows clusters merging as *t* rises, which is what the slider is for. Chaining (A–B = 1, B–C = 1 puts A and C together even at distance 2) is rep
+======
+warning: in the working copy of 'HISTORY.md', LF will be replaced by CRLF the next time Git touch
+… [12,219 more characters cut]
+```
+
+</details>
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 3 of 4 is in progress.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+S="/c/Users/sncha/AppData/Local/Temp/claude/s/974464910093/scratchpad"
+python -I - "$S/scrub.py" <<'EOF'
+import sys
+f=sys.argv[1]; s=open(f,encoding='utf-8').read()
+s=s.replace("    return t\n\nif __name__", r'''    for a, b in [
+        ("in that project", "in that project"),
+        ("- The AI chat's PR #3", "- The AI chat's PR #3"),
+        ("## The AI chat's own report", "## The AI chat's own report"),
+        ("| The AI chat's claim |", "| The AI chat's claim |"),
+        ("| The AI chat's report |", "| The AI chat's report |"),
+        ("new chat in the research project", "new chat in the research project"),
+        ("chats in the research project", "chats in the research project"),
+        ("lives in a research chat project", "lives in a research chat project"),
+        ("Note: the AI chat's own", "Note: the AI chat's own"),
+        ('calls it "the AI chat', 'calls it "the AI chat'),
+    ]:
+        t = t.replace(a, b)
+    return t
+
+if __name__''')
+open(f,'w',encoding='utf-8').write(s)
+EOF
+python -I "$S/scrub.py" HISTORY.md
+echo "The AI chat left:"; git grep -niE 'chat[ _-]?gpt' ; echo "other gpt/openai (not repo folder):"; git grep -niE 'openai|gpt' | grep -viE '[\\/ ]gpt[\\/]|\.\./gpt|cd gpt' | cut -c1-230
+echo; grep -nE 'the the |a the |The AI chat project|that the AI chat project|The AI chat[a-z]' HISTORY.md | cut -c1-200 | head
+git diff --stat; git diff HISTORY.md | grep -c '^-[^-]'; git diff HISTORY.md | grep '^-[^-]' | grep -viE 'chat ?gpt|gpt poject' | head
+```
+- **description**: `Fix rough phrasing and confirm no mentions remain`
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+cd /c/Users/sncha/Sudip-Portfolio; F=logs/artifact-4-genome-phase-transition.md; grep -n '^### Phase' $F | tail -4; sed -n 180,201p $F | cut -c1-900; grep -niE 'the AI chat' $F | cut -c1-200; git log -3 --format='%h %an <%ae> %s'; file $F; gh pr list --repo SudipKing/Genome-Phase-Transition --state all --limit 50 --json number,title,body --jq '.[]|select((.title+.body)|test("chat ?gpt";"i"))|[.number,.title]|@tsv'; git -C - log 2>/dev/null; cd - >/dev/null; git log --all --oneline -i --grep='the AI chat'
+```
+- **description**: `Read log format and check PRs and commit messages for mentions`
+
+<details><summary>Result</summary>
+
+```
+The AI chat left:
+other gpt/openai (not repo folder):
+HISTORY.md:1416:const repo = path.resolve(args.repo || path.join(__dirname, '..', 'gpt'));
+HISTORY.md:1553:Session cwd remains C:\Users\sncha\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\59c74407-e9ac-4b6a-8718-f7aa0a25db30\04392c18-c955-4ba7-826d-61dbe3714439\scratch-2026-10-23-69c1c6\gpt; director
+HISTORY.md:5852:/usr/bin/bash: line 32: cd: gpt: No such file or directory
+HISTORY.md:5887:/c/Users/sncha/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/59c74407-e9ac-4b6a-8718-f7aa0a25db30/04392c18-c955-4ba7-826d-61dbe3714439/scratch-2026-10-23-69c1c6/gpt
+HISTORY.md:9183:node analysis/test-lineage-export.js && git status --short && git config user.name && git config user.email && (grep -rniE "claude|anthropic|openai|co-authored|generated with" organismlog.js lineage-analysis.js lin
+HISTORY.md:9621:drwxr-xr-x 1 Sudip 197121 0 Oct 30 12:05 gpt
+HISTORY.md:9623:655K	gpt
+HISTORY.md:10453:origin	https://github.com/YOUR_USERNAME/gpt_excercise2_sudipc.git (fetch)
+HISTORY.md:10454:origin	https://github.com/YOUR_USERNAME/gpt_excercise2_sudipc.git (push)
+HISTORY.md:10457:fatal: repository 'https://github.com/YOUR_USERNAME/gpt_excercise2_sudipc.git/' not found
+HISTORY.md:10779:cd "/c/Users/sncha/OneDrive - UW/Phase Transition research/Genome-Phase-Transition-git" && S=$(cygpath -w "$TEMP")/gpt-smoke; time node analysis/run.js --seed 1 --ticks 5000 --out "$S" --historyTicks 0 && ls -la "
+HISTORY.md:10830:cd "$TEMP/gpt-smoke" && node -e "
+HISTORY.md:11136:cd "/c/Users/sncha/OneDrive - UW/Phase Transition research" && git rev-parse --show-toplevel 2>&1; cd /c/Users/sncha && git rev-parse --show-toplevel 2>&1; ls -a /c/Users/sncha | head -50; find /c/Users/sncha -max
+HISTORY.md:11138:- **description**: `Locate the gpt_excercise2_sudipc repo`
+HISTORY.md:11281:**About `gpt_excercise2_sudipc`:** it isn't a real project folder. Your whole home folder (`C:\Users\sncha`) was accidentally made into a git repo with a placeholder remote (`YOUR_USERNAME/gpt_excercise2_sudipc`) 
+HISTORY.md:11429:Your home folder is no longer a git repo. The empty gpt_excercise2_sudipc .git went to the Recycle Bin, and the Genome-Phase-Transition and Biosphere repos are unchanged. The five 50k-tick runs are still going, an
+HISTORY.md:11442:I removed the accidental repo. Your home folder (`C:\Users\sncha`) is no longer a git repo, so `gpt_excercise2_sudipc` won't show up as a project anymore.
+HISTORY.md:35433:  42066
+… [2,968 more characters cut]
+```
+
+</details>
+
+<details><summary>Result</summary>
+
+```
+173:### Phase 13: Do phases have their own genomes? (Dec 11)
+179:### Phase 14: Saving the full session history (Dec 12, PR #18)
+185:### Phase 15: Keeping my email out of the public repo (Dec 12, PR #19)
+192:### Phase 16: A long run, and phases taken from population dynamics only (Dec 13)
+
+I'm losing access to this Claude account, so I asked Claude to make a history file for the Hex Phase Transition Research sessions the same way it had for my other projects. It converted the 9 saved session transcripts, from the Oct 23 session that first read the chat project through the Dec 11 phase-resolved genome comparison, into `HISTORY.md`: every prompt, reply and tool call in order, long output cut short, emails and token-like strings redacted, and a "How to pick this up again" section at the top.
+
+- **Added:** `HISTORY.md` (2.9 MB), committed on the branch `add-history` (`98c8e93`, `3e79bd8`) and merged into `main` through [PR #18](https://github.com/SudipKing/Genome-Phase-Transition/pull/18) (`eba4dd6`).
+
+### Phase 15: Keeping my email out of the public repo (Dec 12, PR #19)
+
+I asked for my git email to be GitHub's noreply address, because this repo is public and should only be about the project. Claude set it globally and checked every repo. This one's `CLAUDE.md` still told agents to commit as my personal Gmail, so I picked that one to fix.
+
+- **Changed:** `CLAUDE.md`'s commit identity now uses my noreply address, on branch `chore/noreply-email`, in [PR #19](https://github.com/SudipKing/Genome-Phase-Transition/pull/19). Older commits keep the old author email: rewriting history would break old links and clones, and I chose not to.
+- **Changed:** merged #19 the same day (`2d2f94a`). I merged it locally instead of on GitHub, because a merge made on the website would use my account's main email.
+
+### Phase 16: A long run, and phases taken from population dynamics only (Dec 13)
+
+I asked for less tooling and more data: run the existing engine headlessly, independently of my laptop if possible, long enough to see real development, and analyse it with the FGEA and prepared-data tools we already have, keeping measured results apart from interpretation.
+
+- **Analysis:** Claude checked first. `analysis/run.js` loads the app's own simulation files unchanged, so it is the same model. The session runs on my laptop, though, and had no separate machine. The limit is memory: the genealogy log stays in RAM, about 30 to 35 bytes per organism, and only about 1.3 GB was free. Cl
+… [5,555 more characters cut]
+```
+
+</details>
+
+### 🤖 Claude (2026-12-17 02:02)
+
+All the mentions are out of the three files. Next I'm committing on a branch, updating your artifact log, then adding this session to `HISTORY.md`, with the same cleanup run on that new section.
+
+**Tool call — `mcp__ccd_turn__update_plan`**
+
+- **advance**: `true`
+
+<details><summary>Result</summary>
+
+```
+Plan updated: step 4 of 4 is in progress.
+```
+
+</details>
+
+**Tool call — `Bash`**
+
+- **command**:
+
+```
+set -e
+S="/c/Users/sncha/AppData/Local/Temp/claude/s/974464910093/scratchpad"; R="$PWD"; L=/c/Users/sncha/Sudip-Portfolio
+git config user.name "sudip"; git config user.email "73497429+SudipKing@users.noreply.github.com"
+git switch -q -c docs/neutral-tool-wording
+git add PHASE_LOG.md research-notes/genome-clusters-plan.md HISTORY.md 2>/dev/null
+git commit -q -m "Docs: use neutral wording for the AI chat tool"
+H=$(git rev-parse --short HEAD)
+python -I - "$L/logs/artifact-4-genome-phase-transition.md" "$H" <<'EOF'
+import sys
+f,h=sys.argv[1:]
+s=open(f,encoding='utf-8',newline='').read()
+nl='\r\n'
+def r(a,b):
+    global s
+    assert s.count(a)==1,(a,s.count(a)); s=s.replace(a,b)
+r("**Last updated:** 2026-12-13 (Phase 16: seed 11 run to its endpoint, PR #20 merged)","**Last updated:** 2026-12-16 (Phase 17: neutral wording for the AI chat tool in the repo docs)")
+r(nl+"## 4. Features", nl.join(["","### Phase 17: Neutral wording in the docs (Dec 16)","",
+ "I asked Claude to go through the repo, delete every mention of one AI chat product by name, and rewrite the sentences so they still read naturally.","",
+ f"- **Changed:** `PHASE_LOG.md`, `research-notes/genome-clusters-plan.md` and `HISTORY.md` now say \"AI assistant\", \"AI chat\" or \"research project\" instead, and links to those chats are removed. The docs still say an AI assistant was used and for what. A note at the top of `HISTORY.md` says the wording was edited. Committed as `{h}` on branch `docs/neutral-tool-wording`, not pushed yet. Older commits still have the original wording.","","## 4. Features"]))
+r("## 8. Where it stands / next"+nl, "## 8. Where it stands / next"+nl+nl+"**Open (Dec 16):** the docs wording change is on the local branch `docs/neutral-tool-wording`, waiting to be pushed and merged."+nl)
+s=s.rstrip()+nl+f"| 2026-12-16 | Phase 17: neutral wording for the AI chat tool in the repo docs (`{h}`) |"+nl
+open(f,'w',encoding='utf-8',newline='').write(s)
+EOF
+git -C "$L" diff --stat; git -C "$L" config user.email
+git -C "$L" add logs/artifact-4-genome-phase-transition.md
+git -C "$L" commit -q -m "Artifact 4 log: neutral wording in the repo docs"
+cd "$R"
+python -I "C:/Users/sncha/.claude/tools/history/update_history.py" --repo "$(cygpath -w "$R")" --title "Neutral tool wording cleanup" --note "on 2026-12-16 the wording of older entries (prompts and replies included) was edited: one AI chat product's name was replaced with neutral terms and links to its chats were removed."
+python -I "$S/scrub.py" HISTORY.md
+echo "left: $(grep -ciE 'chat[ _-]?gpt' HISTORY.md || true)"
+git diff --stat; git diff HISTORY.md | grep '^-[^-]' | cut -c1-200
+N=$(grep -n '^## Session: Neutral' HISTORY.md | cut -d: -f1); echo "section at $N"; tail -n +$N HISTORY.md | head -60 | cut -c1-400
+tail -n +$N HISTORY.md | grep -noE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]+|gh[pousr]_[A-Za-z0-9]+|sk-[A-Za-z0-9-]{10,}' | sort | uniq -c | head
+```
+- **description**: `Commit the cleanup, update the artifact log, and add this session to the history`
 
 ---
