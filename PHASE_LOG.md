@@ -1,12 +1,12 @@
 # Project Log: Genome-Phase-Transition
 
-How this repo came to be: what I set out to build, what I asked the AI agents for, what I decided, and what I dropped along the way. I've kept it in date order. Quotes from me are copied from my prompts, typos and all. Quotes from Chris come from the meeting transcripts I pasted into my ChatGPT project, "Hex Phase Transition Research - Chris Mariott".
+How this repo came to be: what I set out to build, what I asked the AI agents for, what I decided, and what I dropped along the way. I've kept it in date order. Quotes from me are copied from my prompts, typos and all. Quotes from Chris come from the meeting transcripts I pasted into my research chat project, "Hex Phase Transition Research - Chris Mariott".
 
 - **Course:** TCSS 499 directed research, 2 credits, autumn 2026, with Prof. Chris Marriott (UW Tacoma). Logged for TCSS 490 as Artifact 4.
 - **Repo:** [SudipKing/Genome-Phase-Transition](https://github.com/SudipKing/Genome-Phase-Transition). In my prompts I call it "GPT".
 - **Built on:** Chris's [algorithm0r/hex-het-CA](https://github.com/algorithm0r/hex-het-CA) and my earlier fork [SudipKing/hex-het-CA-sudip](https://github.com/SudipKing/hex-het-CA-sudip).
 - **Agents used:**
-  - **ChatGPT, with its GitHub connector, from Sept 28 to Oct 23.** I used it for planning, to read the transcripts of my meetings with Chris, and for the commits on Oct 12 and Oct 17.
+  - **An AI chat assistant with a GitHub connector, from Sept 28 to Oct 23.** I used it for planning, to read the transcripts of my meetings with Chris, and for the commits on Oct 12 and Oct 17.
   - **Claude Code, from Oct 23 on.** I used it for the batch runs and analysis, the large-export fix, the genome deltas and the lineage explorer.
 - **Authorship:** every commit is authored as me, with no co-author lines. That was my explicit instruction (see Oct 23).
 
@@ -33,7 +33,7 @@ How this repo came to be: what I set out to build, what I asked the AI agents fo
 ## 2. Brainstorm and getting started (Sept 28 – Oct 1)
 
 ### Sept 28: first meeting with Chris
-Before the meeting I asked ChatGPT how my interests lined up with Chris's:
+Before the meeting I asked the AI assistant how my interests lined up with Chris's:
 
 > "I have a meeting today with one of my professors Chris Marriott … I want to do some research opportunities … how can I talk to him so I can do research with him"
 
@@ -58,7 +58,7 @@ Before the meeting I asked ChatGPT how my interests lined up with Chris's:
 ### Sept 29 – Oct 1: proposal
 Chris agreed by email and sent the repo. He suggested I use Claude to understand "the way the genes select the rules and how the rules work", then write a one-page proposal and a 10-week plan with one goal per week.
 
-**First draft.** I didn't have Claude Code yet, so I asked ChatGPT: "So first review the repo, i dont have claude but i have u bro. then lets do the proposal".
+**First draft.** I didn't have Claude Code yet, so I asked the AI assistant I was using: "So first review the repo, i dont have claude but i have u bro. then lets do the proposal".
 
 **Decisions while revising:**
 - "put 8 in simple terms, also not doing a presentation, just a research paper is the final". The deliverable is a research paper only, with no presentation.
@@ -95,7 +95,7 @@ I asked:
 - I ran it to check that it worked, then asked "it does, how wil this help identify the behavior". The answer: the colours show which genomes spread or disappear, but similar colours don't prove similar behaviour.
 
 ### Oct 15–16: Chris's new visualizers, third meeting
-**Chris's update.** On Oct 15 he pushed "Add rule-space visualizers and genotype coloring" to his repo: `rulespace.js` and `views.js`, with four stats pages (population, rule space, rasters, PCA trajectory). Before our call I asked ChatGPT:
+**Chris's update.** On Oct 15 he pushed "Add rule-space visualizers and genotype coloring" to his repo: `rulespace.js` and `views.js`, with four stats pages (population, rule space, rasters, PCA trajectory). Before our call I asked the AI assistant:
 
 > "Chris pushed some new changes to his version … and here is mine after the color changer … explain what the new chnages are. after that ill start my call with chris"
 
@@ -110,7 +110,7 @@ I asked:
 
 **His longer-term idea:** "if every time we run this simulation certain lineages or genomes are always dying off and other ones are not that's the data we eventually [want]".
 
-### Oct 17: a new repo, the merge, IDs, genealogy export and explorer (ChatGPT + GitHub connector)
+### Oct 17: a new repo, the merge, IDs, genealogy export and explorer (AI chat + GitHub connector)
 **Decision: a new repo.** Rather than working in Chris's repo or my old fork, I started this one:
 
 > "Since the 1st current goal is to merge both versions, i made a new repo called Genome-Phase-Transition. Since Chris doesnt wanna do any work on his repo, merge his one and the one i forked, combine both making sure his and my codes dont conflict, commit it to GPT"
@@ -140,7 +140,7 @@ I asked:
 - The README notes that these are descriptive measures, not proof that a lineage caused a phase change.
 
 ### Oct 23 (morning): moving to Claude Code, first real data
-**Catching Claude Code up.** I moved the project into Claude Code and pointed it at the history: "go thru all the chats so youre udate don the project". It read all 9 chats in the ChatGPT project through the browser, after I signed in myself. It noted that ChatGPT's own status summary was out of date: it still listed family-tree reconstruction as "next", although that work was done.
+**Catching Claude Code up.** I moved the project into Claude Code and pointed it at the history: "go thru all the chats so youre udate don the project". It read all 9 chats in the research project through the browser, after I signed in myself. It noted that the status summary in those chats was out of date: it still listed family-tree reconstruction as "next", although that work was done.
 
 **First runs.** I asked: "run genealogy and some simulations and analyze it".
 
@@ -178,7 +178,7 @@ I recorded this meeting in the "Research status update" chat. Chris asked for:
 ### Oct 30: genome deltas, lineage explorer, lineage analysis (Claude Code)
 I pointed Claude at the new meeting notes:
 
-> "their is a new chat in the gpt poject file, read that and start working on the goal"
+> "their is a new chat in the … poject file, read that and start working on the goal"
 
 **I measured before building Chris's idea.**
 - `analysis/measure-genomes.js` showed that 98% of 1.8M organisms in a 10k-tick run have a genome no other organism shares. The inverted map would save only about 2%, the case Chris had warned about.

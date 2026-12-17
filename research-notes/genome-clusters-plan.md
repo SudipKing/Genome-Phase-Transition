@@ -1,6 +1,6 @@
 # Coarse genome clustering — plan (week of Nov 6, 2026)
 
-Source: the two most recent chats in the ChatGPT project "Hex Phase Transition Research - Chris Mariott"
+Source: the two most recent chats in the research project "Hex Phase Transition Research - Chris Mariott"
 ("Genome Rule Analysis" and "Weekly Project Reflection"), plus the current `Genome-Phase-Transition` repo.
 
 ## What Chris asked for
@@ -43,7 +43,7 @@ it unchanged.
 | Decision | Choice | Why |
 |---|---|---|
 | Distance | Hamming over 252 presence bits | Chris's coarse measure; no weights |
-| Clustering method | **Connected components** (single linkage): genomes within *t* are linked, and links chain | This is the method ChatGPT recommended documenting. It shows clusters merging as *t* rises, which is what the slider is for. Chaining (A–B = 1, B–C = 1 puts A and C together even at distance 2) is reported through each cluster's spread and diameter, so it can't hide. |
+| Clustering method | **Connected components** (single linkage): genomes within *t* are linked, and links chain | This is the method recommended for documenting in those chats. It shows clusters merging as *t* rises, which is what the slider is for. Chaining (A–B = 1, B–C = 1 puts A and C together even at distance 2) is reported through each cluster's spread and diameter, so it can't hide. |
 | Scale | Group organisms into unique presence patterns with counts, compare patterns, then weight by count | ~6,000 survivors → ~5,700 patterns → ~16M pairs. Bit-packed popcount takes about a second. |
 | Every threshold at once | Build the minimum spanning tree once. Clusters at *t* = MST with edges > *t* cut out. | The slider updates instantly in the browser, and the merge curve (clusters vs *t*) comes for free. |
 | Original genomes | Kept: each pattern keeps its exact genomes and counts | Output colours stay available for the cluster viewer and for the fine measure later |
